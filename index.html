@@ -524,9 +524,9 @@ select,input[type=text]{
 .qall{display:block;margin:16px auto 4px;background:transparent;border:0;font:inherit;font-size:13px;color:rgba(246,243,234,.5);text-decoration:underline;text-underline-offset:4px;padding:8px;cursor:pointer}
 
 /* chapter rail under the stage */
-.rail{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:11px var(--pad) 3px}
+.rail{display:flex;direction:ltr;gap:6px;overflow-x:auto;scrollbar-width:none;padding:11px var(--pad) 3px}
 .rail::-webkit-scrollbar{display:none}
-.rpill{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;border:1px solid rgba(246,243,234,.14);background:transparent;color:rgba(246,243,234,.55);font-size:11.5px;white-space:nowrap;transition:color .2s,background .2s,border-color .2s}
+.rpill{flex:none;direction:rtl;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;border:1px solid rgba(246,243,234,.14);background:transparent;color:rgba(246,243,234,.55);font-size:11.5px;white-space:nowrap;transition:color .2s,background .2s,border-color .2s}
 .rpill .rn{font-family:var(--mono);font-size:9.5px;opacity:.7}
 .rpill.done{color:rgba(246,243,234,.85);border-color:rgba(246,243,234,.26)}
 .rpill.on{background:#8FE0B0;color:#0E2016;border-color:#8FE0B0;font-weight:600}
@@ -539,6 +539,27 @@ select,input[type=text]{
 .endbtns{display:flex;gap:8px;margin-top:6px}
 .endbtns button{font-size:12.5px;padding:9px 14px;border-radius:99px;border:1px solid rgba(246,243,234,.22);color:#F6F3EA;background:transparent}
 .endbtns #endqa{background:#8FE0B0;color:#0E2016;border-color:#8FE0B0;font-weight:600}
+
+/* fullscreen stage */
+html.fs-lock,html.fs-lock body{overflow:hidden;background:#000}
+.stage.fs{position:fixed;inset:0;z-index:999;aspect-ratio:auto;width:100vw;height:100vh;height:100dvh;border-radius:0;display:flex;align-items:center;justify-content:center}
+.stage.fs video{width:100%;height:100%;object-fit:contain}
+.stage.fs .bigplay{display:none}
+.stage.fs .endcard{display:none}
+.stage.fs .fsbar{display:flex}
+.fsbar{display:none;position:absolute;left:0;right:0;bottom:0;align-items:center;gap:14px;padding:12px 16px 14px;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0));z-index:6}
+.fsbar .pp{width:34px;height:34px;border-radius:50%;background:rgba(246,243,234,.14);display:grid;place-items:center;flex:none;color:#F6F3EA}
+.fsbar .time{font-family:var(--mono);font-size:11px;color:rgba(246,243,234,.75);direction:ltr;unicode-bidi:isolate;margin-inline-start:auto}
+.fsbar .fsexit{width:30px;height:30px;border-radius:50%;background:rgba(246,243,234,.14);color:#F6F3EA;display:grid;place-items:center;font-size:12px;flex:none}
+/* in-video ticker */
+.vtick{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);
+  padding:7px 11px;border-radius:10px;background:rgba(8,12,9,.72);backdrop-filter:blur(8px);
+  opacity:0;transform:translateY(6px);transition:opacity .35s var(--ease),transform .35s var(--ease);pointer-events:none;z-index:4}
+.vtick.on{opacity:1;transform:none}
+.vtick .vt-n{font-family:var(--mono);font-size:9.5px;color:#8FE0B0}
+.vtick .vt-t{font-size:12.5px;color:#F6F3EA;font-weight:600}
+.vtick .vt-e{font-family:var(--mono);font-size:10px;color:rgba(246,243,234,.6);padding-left:8px;border-left:1px solid rgba(246,243,234,.22)}
+.stage.fs .vtick{bottom:66px;left:18px}
 
 </style>
 </head>
@@ -927,10 +948,16 @@ function viewPlayer(id) {
     <div class="stage" id="stage">
       <video id="vid" playsinline preload="metadata" poster="${posterSrc(posterOf(l))}" src="${vSrc(l)}"></video>
       <button class="bigplay" id="bigplay" aria-label="شغل"><i>${IC.playBig}</i></button>
+      <div class="fsbar" id="fsbar">
+        <button class="pp" id="fspp" aria-label="تشغيل">${IC.play}</button>
+        <span class="time" id="fstime">0:00</span>
+        <button class="fsexit" id="fsexit" aria-label="اقفل">&#10005;</button>
+      </div>
+      <div class="vtick" id="vtick"></div>
       <div class="endcard" id="endcard">
         <b>خلصت الشرح</b>
         <p>${plural(l.questions?.[lv]?.length || 0, ["سؤال متوقع واحد مستنيك", "سؤالين متوقعين مستنيينك", "أسئلة متوقعة مستنياك", "سؤال متوقع مستنيك"])} على نفس المحاضرة.</p>
-        <div class="endbtns"><button id="endqa">اختبر نفسك</button><button id="endreplay">من الأول</button></div>
+        <div class="endbtns"><button id="endqa">اختبر نفسك</button><button id="endreplay">من الأول</button><button id="endfs" aria-label="ملء الشاشة">ملء الشاشة</button></div>
       </div>
     </div>
 
@@ -1137,9 +1164,62 @@ function afterPlayer(id) {
     });
   }
   paintRail();
+
+  /* ---- fullscreen stage: tap the video, tap again to come back ---- */
+  let fsOn = false;
+  function fsEnter() {
+    if (fsOn) return;
+    fsOn = true;
+    stage.classList.add("fs");
+    document.documentElement.classList.add("fs-lock");
+    try { if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {}); } catch (e) {}
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } catch (e) {}
+    try { history.pushState({ fs: 1 }, ""); } catch (e) {}
+  }
+  function fsExit() {
+    if (!fsOn) return;
+    fsOn = false;
+    stage.classList.remove("fs");
+    document.documentElement.classList.remove("fs-lock");
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  }
+  window.addEventListener("popstate", () => fsExit());
+  vid.addEventListener("click", () => { if (fsOn) fsExit(); else fsEnter(); });
+  const fspp = document.getElementById("fspp");
+  const fstime = document.getElementById("fstime");
+  const fsExitBtn = document.getElementById("fsexit");
+  if (fspp) fspp.addEventListener("click", e => { e.stopPropagation(); vid.paused ? play() : pause(); });
+  if (fsExitBtn) fsExitBtn.addEventListener("click", e => { e.stopPropagation(); fsExit(); });
+  const endfs = document.getElementById("endfs");
+  if (endfs) endfs.addEventListener("click", () => { if (endcard) endcard.classList.remove("on"); fsEnter(); });
+
+  /* ---- in-video ticker: part title + the English term in it ---- */
+  const vtick = document.getElementById("vtick");
+  let vtickAt = -1, vtickTimer = null;
+  function latinTerm(txt) {
+    const m = (txt || "").match(/[A-Za-z][A-Za-z0-9 \-\/]{2,26}/);
+    return m ? m[0].trim().replace(/[\s\-\/\.]+$/, "") : "";
+  }
+  function paintTick() {
+    if (!vtick) return;
+    const chs = l.chapters?.[state.level] || [];
+    let ai = 0;
+    chs.forEach((c, i) => { if ((vid.currentTime || 0) >= c.t) ai = i; });
+    if (ai === vtickAt) return;
+    vtickAt = ai;
+    const c = chs[ai];
+    if (!c) return;
+    const term = latinTerm(c.text);
+    vtick.innerHTML = `<span class="vt-n">${String(ai + 1).padStart(2, "0")}</span><span class="vt-t">${esc(c.title)}</span>${term ? `<span class="vt-e" dir="ltr">${esc(term)}</span>` : ""}`;
+    vtick.classList.add("on");
+    clearTimeout(vtickTimer);
+    vtickTimer = setTimeout(() => vtick.classList.remove("on"), 4200);
+  }
+  paintTick();
+
   document.getElementById("bigplay").addEventListener("click", play);
   pp.addEventListener("click", () => (vid.paused ? play() : pause()));
-  vid.addEventListener("click", () => (vid.paused ? play() : pause()));
   vid.addEventListener("play", () => { stage.classList.add("playing"); });
   vid.addEventListener("pause", () => { stage.classList.remove("playing"); pp.innerHTML = IC.play; });
   vid.addEventListener("timeupdate", () => {
@@ -1149,6 +1229,8 @@ function afterPlayer(id) {
     if (time) time.textContent = fmt(vid.currentTime) + " / " + fmt(d);
     if (tab === "video") paintChapters();
     paintRail();
+    paintTick();
+    if (fstime) fstime.textContent = fmt(vid.currentTime) + " / " + fmt(d);
     const chs = l.chapters?.[state.level] || [];
     let ai = 0;
     chs.forEach((c, i) => { if ((vid.currentTime || 0) >= c.t) ai = i; });
@@ -1567,7 +1649,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v2.0",
+  version: "v2.1",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
