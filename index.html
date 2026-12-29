@@ -436,6 +436,25 @@ select,input[type=text]{
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
 
+/* ---- v1.0 motion + chrome ---- */
+::view-transition-old(root){animation:vt-out .18s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:vt-in .30s cubic-bezier(.16,1,.3,1) both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-6px) scale(.995)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(10px) scale(.995)}}
+.hero img{view-transition-name:cover}
+.stage{view-transition-name:cover;border-radius:0 0 18px 18px;overflow:hidden}
+.nowchap{display:flex;align-items:center;gap:8px;padding:10px var(--pad) 0;font-size:12px;color:rgba(246,243,234,.55)}
+.nowchap .mono{color:#8FE0B0;font-size:10px}
+.nowchap span:last-child{color:rgba(246,243,234,.8);font-weight:500}
+.scrub .ctick{position:absolute;top:-2px;width:1px;height:7px;background:rgba(246,243,234,.32);border-radius:1px}
+.lec{position:relative;padding-right:12px}
+.lec::before{content:"";position:absolute;right:0;top:18px;bottom:18px;width:2px;border-radius:2px;background:transparent;transition:background .25s var(--ease)}
+.lec.spine-ready::before{background:rgba(20,96,63,.55)}
+.lec.spine-working::before{background:rgba(185,106,36,.6)}
+.lec.spine-queued::before{background:rgba(20,18,14,.12)}
+.lec:active::before{background:var(--ink)}
+.lec-state.ready{box-shadow:0 6px 16px -6px rgba(20,18,14,.6)}
+
 </style>
 </head>
 <body>
@@ -819,6 +838,7 @@ function viewPlayer(id) {
       <button class="bigplay" id="bigplay" aria-label="شغل"><i>${IC.playBig}</i></button>
     </div>
 
+    <div class="nowchap"><span class="mono" id="nowchapNum">01</span><span id="nowchapTitle">الفكرة</span></div>
     <div class="ctrl">
       <button class="pp" id="pp" aria-label="تشغيل">${IC.play}</button>
       <div class="scrub" id="scrub"><div class="track"><div class="buf" id="buf"></div><div class="fill" id="fill"></div></div></div>
@@ -937,6 +957,12 @@ function afterPlayer(id) {
     if (fill) fill.style.width = (p * 100) + "%";
     if (time) time.textContent = fmt(vid.currentTime) + " / " + fmt(d);
     if (tab === "video") paintChapters();
+    const chs = l.chapters?.[state.level] || [];
+    let ai = 0;
+    chs.forEach((c, i) => { if ((vid.currentTime || 0) >= c.t) ai = i; });
+    const numEl = document.getElementById("nowchapNum"), ttlEl = document.getElementById("nowchapTitle");
+    if (numEl && chs[ai]) numEl.textContent = String(ai + 1).padStart(2, "0");
+    if (ttlEl && chs[ai]) ttlEl.textContent = chs[ai].title;
     state.progress = state.progress || {};
     state.progress[l.id] = p;
     if (Math.floor(vid.currentTime) % 5 === 0) save();
@@ -973,6 +999,21 @@ function afterPlayer(id) {
     if (p) { p.style.opacity = ".25"; }
     setTimeout(() => { paintPanel(); if (p) p.style.opacity = "1"; }, 420);
   }));
+  function drawTicks() {
+    const d = vid.duration || l.secs;
+    const track = document.querySelector(".scrub .track");
+    if (!track || !d) return;
+    track.querySelectorAll(".ctick").forEach(t => t.remove());
+    (l.chapters?.[state.level] || []).forEach(c => {
+      const s = document.createElement("span");
+      s.className = "ctick";
+      s.style.right = ((c.t / d) * 100) + "%";
+      track.appendChild(s);
+    });
+  }
+  vid.addEventListener("loadedmetadata", drawTicks, { once: true });
+  drawTicks();
+
   paintPanel();
   if (state.progress[l.id] > 0.02) {
     vid.addEventListener("loadedmetadata", () => seekTo(state.progress[l.id] * (vid.duration || l.secs)), { once: true });
@@ -1155,7 +1196,7 @@ function lecRow(l, i) {
     : st === "working"
       ? `<span class="chip amber">بيتعمل · ${l.progress || 40}%</span><span class="chip">${esc(l.step || "بنسجل الصوت")}</span>`
       : `<span class="chip">في الطابور</span>`;
-  return `<${tag} class="lec" ${href ? `href="${href}"` : ""}>
+  return `<${tag} class="lec spine-${st}" ${href ? `href="${href}"` : ""}>
     <span class="lec-idx">${idx}</span>
     <span class="lec-main">
       <span class="lec-title">${esc(l.title)}</span>
@@ -1197,6 +1238,11 @@ function route() {
   bindCommon();
 }
 
+function routeWithTransition() {
+  if (document.startViewTransition) document.startViewTransition(route);
+  else route();
+}
+
 function bindCommon() {
   document.querySelectorAll("[data-open-sheet]").forEach(b => b.addEventListener("click", openSheet));
   document.querySelectorAll("[data-seg] [data-level]").forEach(b => {
@@ -1210,7 +1256,7 @@ function bindCommon() {
   });
 }
 
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", routeWithTransition);
 document.addEventListener("DOMContentLoaded", () => { if (!location.hash) location.replace("#/"); route(); });
 
 </script>
