@@ -269,6 +269,10 @@ a{color:inherit;text-decoration:none}
 .resume-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--line-soft)}
 .resume-bar i{display:block;height:100%;background:var(--green)}
 
+/* lecture row: partial-watch progress */
+.lec-prog{display:block;height:2px;background:var(--line-soft);border-radius:2px;margin-top:10px;overflow:hidden}
+.lec-prog i{display:block;height:100%;background:var(--green);border-radius:2px}
+
 /* ============ overlay + sheet ============ */
 #overlay{position:fixed;inset:0;z-index:200;pointer-events:none}
 #overlay.open{pointer-events:auto}
@@ -1417,8 +1421,10 @@ function lecRow(l, i) {
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="14" height="14"><circle cx="12" cy="12" r="7.5"/><path d="M12 8v4.2l2.6 1.6" stroke-linecap="round"/></svg>';
   const href = st === "ready" ? `#/l/${l.id}` : st === "working" ? `#/gen/${l.id}?resume=1` : null;
   const tag = href ? "a" : "div";
+  const pr = state.progress[l.id] || 0;
+  const partial = st === "ready" && pr > 0.02 && pr < 0.97;
   const chips = st === "ready"
-    ? `<span class="chip">${fmt(dur(l))}</span><span class="chip green">${l.questions?.[state.level]?.length || 0} أسئلة</span><span class="chip">مستوى ${state.level}</span>`
+    ? `<span class="chip">${fmt(dur(l))}</span><span class="chip green">${l.questions?.[state.level]?.length || 0} أسئلة</span>${partial ? `<span class="chip amber">كمّل · ${fmt(Math.round(pr * dur(l)))}</span>` : `<span class="chip">مستوى ${state.level}</span>`}`
     : st === "working"
       ? `<span class="chip amber">بيتعمل · ${l.progress || 40}%</span><span class="chip">${esc(l.step || "بنسجل الصوت")}</span>`
       : `<span class="chip">في الطابور</span>`;
@@ -1428,6 +1434,7 @@ function lecRow(l, i) {
       <span class="lec-title">${esc(l.title)}</span>
       <span class="lec-ar">${esc(l.ar || "")}</span>
       <span class="lec-chips">${chips}</span>
+      ${partial ? `<span class="lec-prog"><i style="width:${Math.round(pr * 100)}%"></i></span>` : ""}
     </span>
     <span class="lec-state ${st}">${stateIcon}</span>
   </${tag}>`;
@@ -1492,7 +1499,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v1.7",
+  version: "v1.9c",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
