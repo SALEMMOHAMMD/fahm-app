@@ -27,4 +27,4 @@ jobs:
           SUPABASE_URL: https://yxdigojoyneujiwewsaa.supabase.co
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           VOICE: ar-EG-ShakirNeural
-        run: python .github/scripts/voice_scenes.py
+        run: python .github/workflows/voice_scenes.py
