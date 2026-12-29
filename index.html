@@ -785,7 +785,7 @@ const SEED = {
       ar: "استبدال الصفحات",
       status: "ready",
       placeholder: false,
-      source: { name: "محاضرة Page Replacement", kind: "pipeline", pages: 0 },
+      source: { name: "", kind: "pipeline", pages: 0 },
       video: { src: "pagerank-720.mp4", poster: "C", duration: 501 },
       chapters: PAGING_CH,
       questions: { 18: PAGING_Q, 12: PAGING_Q },
@@ -1072,7 +1072,7 @@ function viewPlayer(id) {
       </div>
     </div>
 
-    <div class="rail" id="rail">${(l.chapters?.[lv] || []).map((c, i) => `<button class="rpill" data-t="${c.t}"><span class="rn">${String(i + 1).padStart(2, "0")}</span><span class="rt">${esc(c.title)}</span></button>`).join("")}</div>
+    <div class="rail" id="rail">${(l.chapters?.[lv] || []).map((c, i) => `<button class="rpill" data-t="${c.t}"><span class="rn">${String(i + 1).padStart(2, "0")}</span><span class="rt">${bidi(esc(c.title))}</span></button>`).join("")}</div>
     <div class="ctrl">
       <button class="pp" id="pp" aria-label="تشغيل">${IC.play}</button>
       <div class="scrub" id="scrub"><div class="track"><div class="buf" id="buf"></div><div class="fill" id="fill"></div></div></div>
@@ -1082,7 +1082,7 @@ function viewPlayer(id) {
     </div>
 
     <div class="phead">
-      <span class="mono" style="display:inline-block">محاضرة · <span style="direction:ltr;unicode-bidi:isolate">${esc(l.source?.name || l.source || "ملف المحاضرة")}</span></span>
+      <span class="mono" style="display:inline-block">محاضرة · <span style="direction:ltr;unicode-bidi:isolate">${esc(l.source?.name || subjById(l.subjectId)?.name || "ملف المحاضرة")}</span></span>
       <h1>${esc(l.title)}</h1>
       <p class="ar">${esc(l.ar || "")}</p>
       <div class="pmeta">
@@ -1140,7 +1140,7 @@ function afterPlayer(id) {
     const chapters = l.chapters?.[state.level] || [];
     return chapters.map((c, i) => `<button class="chap" data-t="${c.t}">
       <span class="t">${fmt(c.t)}</span>
-      <span class="c"><b>${String(i + 1).padStart(2, "0")} · ${esc(c.title)}</b><p>${mathHTML(c.text)}</p></span>
+      <span class="c"><b>${String(i + 1).padStart(2, "0")} · ${bidi(esc(c.title))}</b><p>${mathHTML(c.text)}</p></span>
     </button>`).join("");
   }
   function seenKey() { return l.id + ":" + state.level; }
@@ -1190,7 +1190,7 @@ function afterPlayer(id) {
       return `<div class="tcard" data-en="${esc(t.en)}">
         <b class="ten" dir="ltr">${esc(t.en)}</b>
         <span class="tar">${esc(t.ar)}</span>
-        ${w ? `<button class="twhere" data-t="${w.t}"><span class="mono">${String(w.i + 1).padStart(2, "0")}</span><span>${esc(w.title)}</span><span class="mono">${fmt(w.t)}</span></button>` : ""}
+        ${w ? `<button class="twhere" data-t="${w.t}"><span class="mono">${String(w.i + 1).padStart(2, "0")}</span><span>${bidi(esc(w.title))}</span><span class="mono">${fmt(w.t)}</span></button>` : ""}
       </div>`;
     }).join("");
     return `<div class="qhead">
@@ -1361,7 +1361,7 @@ function afterPlayer(id) {
     const own = (l.terms || []).find(t => t.part === ai + 1);
     const term = own ? own.en : latinTerm(c.text);
     vtick.dataset.term = term || "";
-    vtick.innerHTML = `<span class="vt-n">${String(ai + 1).padStart(2, "0")}</span><span class="vt-t">${esc(c.title)}</span>${term ? `<span class="vt-e" dir="ltr">${esc(term)}</span><span class="vt-go">المصطلح</span>` : ""}`;
+    vtick.innerHTML = `<span class="vt-n">${String(ai + 1).padStart(2, "0")}</span><span class="vt-t">${bidi(esc(c.title))}</span>${term ? `<span class="vt-e" dir="ltr">${esc(term)}</span><span class="vt-go">المصطلح</span>` : ""}`;
     vtick.classList.add("on");
     clearTimeout(vtickTimer);
     vtickTimer = setTimeout(() => vtick.classList.remove("on"), 4200);
@@ -1826,7 +1826,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v3.0",
+  version: "v3.0b",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
