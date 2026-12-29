@@ -1510,7 +1510,7 @@ function fmt(s) {
 }
 function posterSrc(p){ return p === "B" ? (window.__POSTER_B || "") : p === "C" ? (window.__POSTER_C || window.__POSTER || "") : (window.__POSTER || ""); }
 function bidi(str) {
-  return String(str).replace(/[A-Za-z0-9][A-Za-z0-9 .,+\-=()\/:\u00d7%]*/g, function (m) {
+  return String(str).replace(/[A-Za-z0-9][A-Za-z0-9 .,+\-=()\/:'\u2019\u00d7%]*/g, function (m) {
     var trail = m.match(/\s+$/); trail = trail ? trail[0] : "";
     return "\u2068" + m.slice(0, m.length - trail.length) + "\u2069" + trail;
   });
@@ -1826,7 +1826,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v3.0b",
+  version: "v3.0c",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
