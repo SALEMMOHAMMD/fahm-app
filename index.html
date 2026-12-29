@@ -319,7 +319,7 @@ select,input[type=text]{
 .ringpct{display:flex;align-items:flex-end;gap:2px}
 .ringpct span{font-family:var(--mono);font-size:52px;line-height:.9;letter-spacing:-.05em}
 .ringpct i{font-family:var(--mono);font-size:14px;font-style:normal;color:rgba(246,243,234,.4);margin-bottom:6px}
-.stage{font-size:17px;font-weight:600;color:#8FE0B0;text-align:center;margin:0 0 26px;min-height:26px}
+.genstage{font-size:17px;font-weight:600;color:#8FE0B0;text-align:center;margin:0 0 26px;min-height:26px;background:none}
 .pct{font-family:var(--mono);font-size:64px;line-height:1;letter-spacing:-.04em;font-weight:400;display:flex;align-items:baseline;gap:4px}
 .pct i{font-size:17px;font-style:normal;color:rgba(246,243,234,.45);align-self:flex-end;margin-bottom:12px}
 .gen-rule{height:2px;background:rgba(246,243,234,.16);margin:22px 0 26px;position:relative;overflow:hidden}
@@ -734,7 +734,7 @@ function viewGen(id) {
         </svg>
         <div class="ringpct"><span id="genPct">0</span><i>%</i></div>
       </div>
-      <p class="stage" id="genStage">${esc(GEN_STEPS[0])}</p>
+      <p class="genstage" id="genStage">${esc(GEN_STEPS[0])}</p>
       <ul class="steps" id="genSteps">
         ${GEN_STEPS.map((s, i) => `<li data-i="${i}"><span class="tick">${IC.tick}</span><span>${esc(s)}</span></li>`).join("")}
       </ul>
