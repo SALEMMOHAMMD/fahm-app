@@ -1324,6 +1324,7 @@ function afterPlayer(id) {
   const finishCard = document.getElementById("finish");
   vid.addEventListener("ended", () => {
     stage.classList.remove("playing");
+    if (vtick) { clearTimeout(vtickTimer); vtick.classList.remove("on"); }
     if (finishCard) {
       finishCard.hidden = false;
       setTimeout(() => finishCard.scrollIntoView({ block: "nearest", behavior: "smooth" }), 250);
@@ -1876,7 +1877,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v3.3d",
+  version: "v3.3e",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
