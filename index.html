@@ -1243,6 +1243,13 @@ function afterPlayer(id) {
     else vid.addEventListener("loadedmetadata", jump, { once: true });
   }
 
+  function chapterAt(t) {
+    const chs = l.chapters?.[state.level] || [];
+    let hit = null;
+    chs.forEach(c => { if (Number(t) >= c.t - 0.5) hit = c; });
+    return hit;
+  }
+
   function paintChapters() {
     const chapters = l.chapters?.[state.level] || [];
     const cur = vid.currentTime || 0;
@@ -1296,7 +1303,7 @@ function afterPlayer(id) {
         <div class="anslab">الإجابة</div>
         <div class="ans">${mathHTML(q.a)}</div>
         <div class="why"><span class="whylab">ليه؟ </span>${mathHTML(q.why)}</div>
-        ${q.at_sec != null ? `<button class="qa-hear" data-t="${q.at_sec}">اسمع الجزء ده · ${fmt(q.at_sec)}</button>` : ""}
+        ${q.at_sec != null ? `<button class="qa-hear" data-t="${q.at_sec}">اسمع الجزء: ${bidi(esc(chapterAt(q.at_sec)?.title || "اللي بيجاوب عليه"))}</button>` : ""}
       </div>
     </div>`;
     }).join("");
@@ -1669,7 +1676,7 @@ function afterQuiz(id) {
         <div class="anslab">الإجابة</div>
         <div class="ans">${mathHTML(q.a)}</div>
         <div class="why"><span class="whylab">ليه؟ </span>${mathHTML(q.why)}</div>
-        ${q.at_sec != null ? `<button class="qz-hear" data-t="${q.at_sec}">اسمع الجزء ده · ${fmt(q.at_sec)}</button>` : ""}
+        ${q.at_sec != null ? `<button class="qz-hear" data-t="${q.at_sec}">اسمع الجزء: ${bidi(esc(chapterAt(q.at_sec)?.title || "اللي بيجاوب عليه"))}</button>` : ""}
         <div class="qz-grade">
           <span class="qz-glab">جبتها؟</span>
           <button class="qz-ok" data-ok="1">صح</button>
