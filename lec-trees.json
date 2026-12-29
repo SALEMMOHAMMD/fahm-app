@@ -1,0 +1,99 @@
+{
+ "meta": {
+  "id": "trees",
+  "title": "Trees",
+  "subject": "Data Structures",
+  "video": "trees.mp4",
+  "duration_sec": 24,
+  "thumbnail_sec": 6.0,
+  "source": "DS Lecture 4 (demo)",
+  "generated_by": "hand test",
+  "poster": "trees.jpg"
+ },
+ "parts": [
+  {
+   "id": "p1",
+   "title": "الفكرة",
+   "start_sec": 0,
+   "summary": "قبل ما أي جهازين يتكلموا، لازم يتفقوا إنهم سامعين بعض. الفكرة زي ما حد يفتح باب ويقول أنا هنا، والتاني يرد أنا سامعك، والأول يأكد تمام.",
+   "beats": [
+    {
+     "start_sec": 0.0,
+     "text": "قبل أي كلام بين جهازين، لازم سلام الأول."
+    },
+    {
+     "start_sec": 5.2,
+     "text": "التلات خطوات اسمهم TCP handshake."
+    }
+   ]
+  },
+  {
+   "id": "p2",
+   "title": "الخطوات",
+   "start_sec": 11,
+   "summary": "الخطوة الأولى SYN، والتانية SYN-ACK، والتالتة ACK. بعدهم الاتصال بيبقى مفتوح.",
+   "beats": [
+    {
+     "start_sec": 11.0,
+     "text": "SYN من العميل، ومعناها عايز أبدأ."
+    },
+    {
+     "start_sec": 17.5,
+     "text": "SYN-ACK من السيرفر، وبعدها ACK من العميل."
+    }
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "title": "الفكرة",
+   "start_sec": 0,
+   "part_ids": [
+    "p1"
+   ]
+  },
+  {
+   "title": "الخطوات",
+   "start_sec": 11,
+   "part_ids": [
+    "p2"
+   ]
+  }
+ ],
+ "terms": [
+  {
+   "term": "SYN",
+   "definition": "Synchronize: the first packet, asking to open a connection.",
+   "definition_ar": "أول باكت، بيطلب فتح الاتصال.",
+   "part_id": "p2",
+   "at_sec": 11.0
+  },
+  {
+   "term": "ACK",
+   "definition": "Acknowledgment: confirms the other side was heard.",
+   "definition_ar": "تأكيد إن الطرف التاني اتسمع.",
+   "part_id": "p2",
+   "at_sec": 17.5
+  }
+ ],
+ "questions": [
+  {
+   "question": "إيه الفرق بين SYN و SYN-ACK؟",
+   "answer": "SYN بيطلب بدء الاتصال، و SYN-ACK بيرد بالموافقة ويأكد إن السيرفر سامع.",
+   "reason": "السؤال ده بيتكرر لأن الفرق بينهم هو اللي بيتلخبط فيه الطلبة.",
+   "part_ids": [
+    "p2"
+   ],
+   "at_sec": 11.0
+  },
+  {
+   "question": "ليه الـ handshake تلات خطوات مش اتنين؟",
+   "answer": "لأن كل طرف لازم يتأكد إنه سامع وإن الطرف التاني سامعه، وده محتاج خطوة زيادة.",
+   "reason": "بيختبر فهم سبب التلات خطوات مش حفظهم.",
+   "part_ids": [
+    "p1"
+   ],
+   "at_sec": 0.0
+  }
+ ]
+}
