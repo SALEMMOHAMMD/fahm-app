@@ -883,7 +883,7 @@ function viewPlayer(id) {
     </div>
 
     <div class="phead">
-      <span class="mono" style="direction:ltr;display:inline-block">LECTURE · ${esc(l.source || "SAMPLE")}</span>
+      <span class="mono" style="display:inline-block">محاضرة · <span style="direction:ltr;unicode-bidi:isolate">${esc(l.source?.name || l.source || "ملف المحاضرة")}</span></span>
       <h1>${esc(l.title)}</h1>
       <p class="ar">${esc(l.ar || "")}</p>
       <div class="pmeta">
@@ -1210,7 +1210,7 @@ function viewHome() {
       <span class="hero-play">${IC.playBig}</span>
       <div class="hero-body">
         <h3 class="hero-title">${esc(last.title)}</h3>
-        <div class="hero-meta">${esc(subjById(last.subjectId)?.name || "")} · ${fmt(last.secs)}</div>
+        <div class="hero-meta">${esc(subjById(last.subjectId)?.name || "")} · ${fmt(dur(last))}</div>
         <span class="hero-pill">${IC.play} اسمع الشرح</span>
       </div>
       <span class="hero-bar"><i style="width:${Math.round((state.progress[last.id] || 0) * 100)}%"></i></span>
