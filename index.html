@@ -1273,13 +1273,20 @@ function afterPlayer(id) {
     if (!tt) return;
     tt.click();
     if (!want) return;
-    const card = [...document.querySelectorAll(".tcard")].find(c => (c.dataset.en || "").toLowerCase() === want)
-      || [...document.querySelectorAll(".tcard")].find(c => want.includes((c.dataset.en || "").toLowerCase()));
-    if (card) {
+    // the tab switch re-renders the panel, so wait for the cards to exist
+    let tries = 0;
+    const mark = () => {
+      const cards = [...document.querySelectorAll(".tcard")];
+      if (!cards.length && tries++ < 8) return setTimeout(mark, 90);
+      const card = cards.find(c => (c.dataset.en || "").toLowerCase() === want)
+        || cards.find(c => want.includes((c.dataset.en || "").toLowerCase()))
+        || cards.find(c => (c.dataset.en || "").toLowerCase().includes(want));
+      if (!card) return;
       card.classList.add("hit");
       card.scrollIntoView({ block: "center", behavior: "smooth" });
-      setTimeout(() => card.classList.remove("hit"), 2600);
-    }
+      setTimeout(() => card.classList.remove("hit"), 2800);
+    };
+    setTimeout(mark, 60);
   });
 
   document.getElementById("bigplay").addEventListener("click", play);
@@ -1713,7 +1720,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v2.4",
+  version: "v2.4b",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
