@@ -523,6 +523,23 @@ select,input[type=text]{
 .qa-h .q .eq,.qa-h .q bdi{display:inline;background:none;padding:0;margin:0;font-family:inherit;font-size:inherit;color:inherit}
 .qall{display:block;margin:16px auto 4px;background:transparent;border:0;font:inherit;font-size:13px;color:rgba(246,243,234,.5);text-decoration:underline;text-underline-offset:4px;padding:8px;cursor:pointer}
 
+/* chapter rail under the stage */
+.rail{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:11px var(--pad) 3px}
+.rail::-webkit-scrollbar{display:none}
+.rpill{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;border:1px solid rgba(246,243,234,.14);background:transparent;color:rgba(246,243,234,.55);font-size:11.5px;white-space:nowrap;transition:color .2s,background .2s,border-color .2s}
+.rpill .rn{font-family:var(--mono);font-size:9.5px;opacity:.7}
+.rpill.done{color:rgba(246,243,234,.85);border-color:rgba(246,243,234,.26)}
+.rpill.on{background:#8FE0B0;color:#0E2016;border-color:#8FE0B0;font-weight:600}
+.rpill.on .rn{opacity:.75}
+.skip{font-family:var(--mono);font-size:10.5px;padding:4px 7px;border:1px solid rgba(246,243,234,.2);border-radius:6px;color:rgba(246,243,234,.75);flex:none;line-height:1}
+.endcard{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;gap:9px;background:rgba(9,13,10,.88);text-align:center;padding:22px;z-index:5}
+.endcard.on{display:flex}
+.endcard b{font-size:19px;font-weight:600;color:#F6F3EA}
+.endcard p{margin:0;font-size:12.5px;color:rgba(246,243,234,.6);line-height:1.6;max-width:250px}
+.endbtns{display:flex;gap:8px;margin-top:6px}
+.endbtns button{font-size:12.5px;padding:9px 14px;border-radius:99px;border:1px solid rgba(246,243,234,.22);color:#F6F3EA;background:transparent}
+.endbtns #endqa{background:#8FE0B0;color:#0E2016;border-color:#8FE0B0;font-weight:600}
+
 </style>
 </head>
 <body>
@@ -910,13 +927,19 @@ function viewPlayer(id) {
     <div class="stage" id="stage">
       <video id="vid" playsinline preload="metadata" poster="${posterSrc(posterOf(l))}" src="${vSrc(l)}"></video>
       <button class="bigplay" id="bigplay" aria-label="شغل"><i>${IC.playBig}</i></button>
+      <div class="endcard" id="endcard">
+        <b>خلصت الشرح</b>
+        <p>${plural(l.questions?.[lv]?.length || 0, ["سؤال متوقع واحد مستنيك", "سؤالين متوقعين مستنيينك", "أسئلة متوقعة مستنياك", "سؤال متوقع مستنيك"])} على نفس المحاضرة.</p>
+        <div class="endbtns"><button id="endqa">اختبر نفسك</button><button id="endreplay">من الأول</button></div>
+      </div>
     </div>
 
-    <div class="nowchap"><span class="mono" id="nowchapNum">01</span><span id="nowchapTitle">الفكرة</span></div>
+    <div class="rail" id="rail">${(l.chapters?.[lv] || []).map((c, i) => `<button class="rpill" data-t="${c.t}"><span class="rn">${String(i + 1).padStart(2, "0")}</span><span class="rt">${esc(c.title)}</span></button>`).join("")}</div>
     <div class="ctrl">
       <button class="pp" id="pp" aria-label="تشغيل">${IC.play}</button>
       <div class="scrub" id="scrub"><div class="track"><div class="buf" id="buf"></div><div class="fill" id="fill"></div></div></div>
       <span class="time" id="time">0:00 / ${fmt(dur(l))}</span>
+      <button class="skip" id="skip" aria-label="الجزء اللي بعده"><svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13" style="transform:scaleX(-1)"><path d="M6 5.5v13l9-6.5-9-6.5Z"/><rect x="16" y="5.5" width="2.4" height="13" rx="1"/></svg></button>
       <button class="rate" id="rate">1×</button>
     </div>
 
@@ -1070,6 +1093,50 @@ function afterPlayer(id) {
     stage.classList.remove("playing");
     pp.innerHTML = IC.play;
   }
+  const rail = document.getElementById("rail");
+  const endcard = document.getElementById("endcard");
+  let railAt = -1;
+  function paintRail() {
+    if (!rail) return;
+    const chs = l.chapters?.[state.level] || [];
+    let ai = 0;
+    chs.forEach((c, i) => { if ((vid.currentTime || 0) >= c.t) ai = i; });
+    if (ai === railAt) return;
+    railAt = ai;
+    [...rail.children].forEach((el, i) => {
+      el.classList.toggle("on", i === ai);
+      el.classList.toggle("done", i < ai);
+    });
+    const act = rail.children[ai];
+    if (act) act.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }
+  if (rail) {
+    rail.querySelectorAll(".rpill").forEach(el => el.addEventListener("click", () => {
+      seekTo(Number(el.dataset.t) + 0.05);
+      play();
+    }));
+  }
+  const skipBtn = document.getElementById("skip");
+  if (skipBtn) skipBtn.addEventListener("click", () => {
+    const chs = l.chapters?.[state.level] || [];
+    const cur = vid.currentTime || 0;
+    const nxt = chs.find(c => c.t > cur + 0.6);
+    if (nxt) { seekTo(nxt.t + 0.05); play(); }
+  });
+  vid.addEventListener("ended", () => {
+    stage.classList.remove("playing");
+    if (endcard) endcard.classList.add("on");
+  });
+  vid.addEventListener("play", () => { if (endcard) endcard.classList.remove("on"); });
+  if (endcard) {
+    document.getElementById("endreplay").addEventListener("click", () => { seekTo(0); play(); });
+    document.getElementById("endqa").addEventListener("click", () => {
+      const t = document.querySelector('[data-tab="qa"]');
+      if (t) t.click();
+      endcard.classList.remove("on");
+    });
+  }
+  paintRail();
   document.getElementById("bigplay").addEventListener("click", play);
   pp.addEventListener("click", () => (vid.paused ? play() : pause()));
   vid.addEventListener("click", () => (vid.paused ? play() : pause()));
@@ -1081,6 +1148,7 @@ function afterPlayer(id) {
     if (fill) fill.style.width = (p * 100) + "%";
     if (time) time.textContent = fmt(vid.currentTime) + " / " + fmt(d);
     if (tab === "video") paintChapters();
+    paintRail();
     const chs = l.chapters?.[state.level] || [];
     let ai = 0;
     chs.forEach((c, i) => { if ((vid.currentTime || 0) >= c.t) ai = i; });
@@ -1499,7 +1567,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v1.9c",
+  version: "v2.0",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
