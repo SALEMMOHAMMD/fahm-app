@@ -1085,9 +1085,10 @@ function viewPlayer(id) {
     <div class="finish" id="finish" hidden>
       <div class="finish-k">خلصت المحاضرة</div>
       <div class="finish-stats">
-        <div><b>${(l.chapters?.[lv] || []).length}</b><span>أجزاء</span></div>
-        <div><b>${(l.questions?.[lv] || []).length}</b><span>أسئلة متوقعة</span></div>
-        <div><b>${(l.terms || []).length}</b><span>مصطلح</span></div>
+        ${(() => { const a = statCount((l.chapters?.[lv] || []).length, ["جزء واحد", "جزئين", "أجزاء", "جزءًا"]);
+                   const q = statCount((l.questions?.[lv] || []).length, ["سؤال متوقع", "سؤالين متوقعين", "أسئلة متوقعة", "سؤال متوقع"]);
+                   const m = statCount((l.terms || []).length, ["مصطلح واحد", "مصطلحين", "مصطلحات", "مصطلحًا"]);
+                   return `<div><b>${a.num}</b><span>${a.label}</span></div><div><b>${q.num}</b><span>${q.label}</span></div><div><b>${m.num}</b><span>${m.label}</span></div>`; })()}
       </div>
       <div class="finish-btns">
         <button id="finishQa" class="finish-main">اختبر نفسك</button>
@@ -1875,7 +1876,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v3.3c",
+  version: "v3.3d",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
