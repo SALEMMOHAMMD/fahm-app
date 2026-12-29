@@ -485,6 +485,24 @@ select,input[type=text]{
 .lec:active::before{background:var(--ink)}
 .lec-state.ready{box-shadow:0 6px 16px -6px rgba(20,18,14,.6)}
 
+/* questions study surface */
+.qhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:4px 2px 12px}
+.qhead h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.qhead .sub{display:block;font-size:12px;line-height:1.6;color:rgba(246,243,234,.45);margin-top:5px;max-width:30ch}
+.qcount{font-family:var(--mono);font-size:11px;color:rgba(246,243,234,.55);flex:none;padding-top:3px}
+.qbar{height:2px;border-radius:2px;background:rgba(246,243,234,.1);overflow:hidden;margin:0 2px 6px}
+.qbar i{display:block;height:100%;background:#8FE0B0;transition:width .35s var(--ease-out)}
+.qa{border:0;border-top:1px solid rgba(246,243,234,.1);border-radius:0;background:transparent;margin:0}
+.qa:last-of-type{border-bottom:1px solid rgba(246,243,234,.1)}
+.qa-h{padding:16px 2px;gap:12px;align-items:flex-start}
+.qa-h .n{font-family:var(--mono);font-size:10px;color:rgba(246,243,234,.4);padding-top:2px;flex:none;min-width:16px}
+.qa-h .q{font-size:14px;line-height:1.55;font-weight:500;flex:1}
+.qa-b{padding:0 2px 18px}
+.qa-b .anslab{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:rgba(246,243,234,.32);margin-bottom:5px}
+.qa-b .ans{font-size:15px;font-weight:600;color:#8FE0B0;line-height:1.55;margin-bottom:14px}
+.qa-b .why{font-size:13px;line-height:1.75;color:rgba(246,243,234,.62)}
+.qall{display:block;margin:16px auto 4px;background:transparent;border:0;font:inherit;font-size:13px;color:rgba(246,243,234,.5);text-decoration:underline;text-underline-offset:4px;padding:8px;cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -944,12 +962,34 @@ function afterPlayer(id) {
       <span class="c"><b>${String(i + 1).padStart(2, "0")} · ${esc(c.title)}</b><p>${esc(c.text)}</p></span>
     </button>`).join("");
   }
+  function seenKey() { return l.id + ":" + state.level; }
+  function seenSet() {
+    state.qaSeen = state.qaSeen || {};
+    if (!Array.isArray(state.qaSeen[seenKey()])) state.qaSeen[seenKey()] = [];
+    return state.qaSeen[seenKey()];
+  }
   function qaHTML() {
     const qs = l.questions?.[state.level] || [];
-    return qs.map((q, i) => `<div class="qa">
-      <button class="qa-h"><span class="n">Q${i + 1}</span><span class="q">${esc(q.q)}</span><span class="cv">${IC.down}</span></button>
-      <div class="qa-b"><div class="ans">${esc(q.a)}</div><div class="why">${esc(q.why)}</div></div>
-    </div>`).join("");
+    const seen = seenSet();
+    const cards = qs.map((q, i) => {
+      const open = seen.indexOf(i) >= 0;
+      return `<div class="qa${open ? " open" : ""}" data-i="${i}">
+      <button class="qa-h"><span class="n">${String(i + 1).padStart(2, "0")}</span><span class="q">${esc(q.q)}</span><span class="cv">${IC.down}</span></button>
+      <div class="qa-b">
+        <div class="anslab">الإجابة</div>
+        <div class="ans">${esc(q.a)}</div>
+        <div class="anslab">ليه؟</div>
+        <div class="why">${esc(q.why)}</div>
+      </div>
+    </div>`;
+    }).join("");
+    return `<div class="qhead">
+      <div><h3>الأسئلة المتوقعة</h3><span class="sub">اضغط على السؤال تشوف الإجابة والسبب. الأسئلة دي متوقعة من المحاضرة نفسها.</span></div>
+      <span class="qcount" id="qcount">${seen.length} من ${qs.length}</span>
+    </div>
+    <div class="qbar"><i id="qfill" style="width:${qs.length ? Math.round((seen.length / qs.length) * 100) : 0}%"></i></div>
+    ${cards}
+    <button class="qall" id="qall">${seen.length === qs.length && qs.length ? "اقفل الكل" : "افتح الكل"}</button>`;
   }
   function termsHTML() {
     return (l.terms || []).map(t => `<div class="term"><b>${esc(t.en)}</b><span>${esc(t.ar)}</span></div>`).join("");
@@ -967,7 +1007,36 @@ function afterPlayer(id) {
       }));
     }
     if (tab === "qa") {
-      p.querySelectorAll(".qa-h").forEach(h => h.addEventListener("click", () => h.parentElement.classList.toggle("open")));
+      const qs = l.questions?.[state.level] || [];
+      const countEl = document.getElementById("qcount");
+      const fillEl = document.getElementById("qfill");
+      const allBtn = document.getElementById("qall");
+      function sync() {
+        const seen = seenSet();
+        if (countEl) countEl.textContent = seen.length + " من " + qs.length;
+        if (fillEl) fillEl.style.width = (qs.length ? Math.round((seen.length / qs.length) * 100) : 0) + "%";
+        if (allBtn) allBtn.textContent = (qs.length && seen.length === qs.length) ? "اقفل الكل" : "افتح الكل";
+      }
+      p.querySelectorAll(".qa-h").forEach(h => h.addEventListener("click", () => {
+        const card = h.parentElement;
+        const i = Number(card.dataset.i);
+        card.classList.toggle("open");
+        const seen = seenSet();
+        const at = seen.indexOf(i);
+        if (card.classList.contains("open") && at < 0) seen.push(i);
+        if (!card.classList.contains("open") && at >= 0) seen.splice(at, 1);
+        save();
+        sync();
+      }));
+      if (allBtn) allBtn.addEventListener("click", () => {
+        const seen = seenSet();
+        const openAll = !(qs.length && seen.length === qs.length);
+        p.querySelectorAll(".qa").forEach(card => card.classList.toggle("open", openAll));
+        state.qaSeen[seenKey()] = openAll ? qs.map((_, i) => i) : [];
+        save();
+        sync();
+      });
+      sync();
     }
   }
 
