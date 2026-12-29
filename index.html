@@ -261,7 +261,7 @@ a{color:inherit;text-decoration:none}
 
 /* resume strip */
 .resume{display:grid;grid-template-columns:1fr auto;grid-template-areas:"k go" "t go" "m go";align-items:center;gap:2px 12px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;padding:14px 16px 16px;background:rgba(255,255,255,.45);margin:0 0 14px}
-.resume-k{grid-area:k;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--green);direction:ltr;text-align:right;unicode-bidi:isolate}
+.resume-k{grid-area:k;font-size:12px;font-weight:600;letter-spacing:0;color:var(--green)}
 .resume-t{grid-area:t;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .resume-m{grid-area:m;font-family:var(--mono);font-size:11px;color:var(--ink-55)}
 .resume-go{grid-area:go;width:36px;height:36px;border-radius:50%;background:var(--green);color:var(--paper);display:grid;place-items:center;flex:none}
@@ -513,6 +513,8 @@ select,input[type=text]{
 .qa-b .why{font-size:13px;line-height:1.75;color:rgba(246,243,234,.62)}
 .qa-b .whylab{color:rgba(246,243,234,.42);font-weight:500}
 .eq{display:block;direction:ltr;unicode-bidi:isolate;text-align:left;font-family:var(--mono);font-size:12.5px;line-height:1.7;color:rgba(246,243,234,.92);background:rgba(246,243,234,.055);border-radius:9px;padding:8px 11px;margin:7px 0;white-space:pre-wrap;word-spacing:.06em}
+.eqlab{display:block;text-align:right;font-size:12px;line-height:1.5;color:rgba(246,243,234,.45);margin:11px 0 3px}
+.eqlab + .eq{margin-top:3px}
 .qa-b .ans .eq{color:#8FE0B0;background:rgba(143,224,176,.07);margin:4px 0 10px}
 .qa-h .q .eq,.qa-h .q bdi{display:inline;background:none;padding:0;margin:0;font-family:inherit;font-size:inherit;color:inherit}
 .qall{display:block;margin:16px auto 4px;background:transparent;border:0;font:inherit;font-size:13px;color:rgba(246,243,234,.5);text-decoration:underline;text-underline-offset:4px;padding:8px;cursor:pointer}
@@ -1193,18 +1195,32 @@ function escRaw(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, c => (
 function mathHTML(text) {
   const s = String(text == null ? "" : text);
   const re = /[0-9][0-9A-Za-z\s.,+\-\u2212\u00d7\u00f7*\/=()%]*[0-9)%.]/g;
-  let out = "", last = 0, m;
+  const parts = [];
+  let last = 0, m;
   while ((m = re.exec(s)) !== null) {
-    const run = m[0];
-    out += escRaw(s.slice(last, m.index));
-    if (/[=+\u00d7\u00f7]/.test(run) && run.trim().length > 3) {
-      out += `<b class="eq" dir="ltr">${escRaw(run.trim())}</b>`;
-    } else {
-      out += `<bdi dir="ltr">${escRaw(run)}</bdi>`;
-    }
-    last = m.index + run.length;
+    if (m.index > last) parts.push({ t: "ar", v: s.slice(last, m.index) });
+    const raw = m[0];
+    parts.push({ t: "math", v: raw.trim(), eq: /[=+\u00d7\u00f7]/.test(raw) && raw.trim().length > 3 });
+    last = m.index + raw.length;
   }
-  out += escRaw(s.slice(last));
+  if (last < s.length) parts.push({ t: "ar", v: s.slice(last) });
+
+  let out = "";
+  parts.forEach((p, i) => {
+    if (p.t === "math") {
+      out += p.eq
+        ? `<b class="eq" dir="ltr">${escRaw(p.v)}</b>`
+        : `<bdi dir="ltr">${escRaw(p.v)}</bdi>`;
+      return;
+    }
+    const txt = p.v.replace(/\s+$/, "");
+    const nxt = parts[i + 1];
+    const bare = txt.replace(/[\u060c,:\s]/g, "");
+    const shortConnector = bare.length <= 14 && !/[.:]/.test(txt) && nxt && nxt.t === "math" && nxt.eq;
+    out += shortConnector
+      ? `<span class="eqlab">${escRaw(txt.replace(/^[\u060c,\s]+/, ""))}</span>`
+      : escRaw(p.v);
+  });
   return out;
 }
 function statCount(n, forms) {
