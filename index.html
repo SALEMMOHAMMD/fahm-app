@@ -596,6 +596,21 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000}
 .steps li.now .st{color:#8FE0B0}
 .gen-what{margin:18px auto 12px;max-width:300px;font-size:11.5px;line-height:1.7;color:rgba(246,243,234,.42);text-align:center}
 
+/* finish card under the stage */
+.finish{margin:12px var(--pad) 0;padding:16px;border-radius:var(--r-m);background:rgba(143,224,176,.08);border:1px solid rgba(143,224,176,.22)}
+.finish[hidden]{display:none}
+.finish-k{font-size:15px;font-weight:600;color:#8FE0B0}
+.finish-stats{display:flex;gap:20px;margin-top:12px}
+.finish-stats b{display:block;font-family:var(--mono);font-size:19px;color:var(--cine-ink);line-height:1}
+.finish-stats span{display:block;margin-top:4px;font-size:10.5px;color:rgba(246,243,234,.5)}
+.finish-btns{display:flex;gap:8px;margin-top:14px}
+.finish-btns button{font-size:12.5px;padding:9px 14px;border-radius:99px;border:1px solid rgba(246,243,234,.2);color:var(--cine-ink);background:transparent}
+.finish-btns .finish-main{background:#8FE0B0;color:#0E2016;border-color:#8FE0B0;font-weight:600}
+.finish-next{display:block;margin-top:14px;padding-top:13px;border-top:1px solid rgba(246,243,234,.12)}
+.finish-next .mono{font-size:9.5px;color:rgba(246,243,234,.4);display:block;margin-bottom:4px}
+.finish-next .fn-t{display:block;font-size:13.5px;font-weight:600;color:var(--cine-ink)}
+.finish-next .fn-m{display:block;margin-top:2px;font-size:11px;color:rgba(246,243,234,.45)}
+
 </style>
 </head>
 <body>
@@ -1077,6 +1092,23 @@ function viewPlayer(id) {
       </div>
     </div>
 
+    <div class="finish" id="finish" hidden>
+      <div class="finish-k">خلصت المحاضرة</div>
+      <div class="finish-stats">
+        <div><b>${(l.chapters?.[lv] || []).length}</b><span>أجزاء</span></div>
+        <div><b>${(l.questions?.[lv] || []).length}</b><span>أسئلة متوقعة</span></div>
+        <div><b>${(l.terms || []).length}</b><span>مصطلح</span></div>
+      </div>
+      <div class="finish-btns">
+        <button id="finishQa" class="finish-main">اختبر نفسك</button>
+        <button id="finishAgain">من الأول</button>
+      </div>
+      ${nextLec(l) ? `<a class="finish-next" href="#/l/${nextLec(l).id}">
+        <span class="mono">بعدها</span>
+        <span class="fn-t">${esc(nextLec(l).title)}</span>
+        <span class="fn-m">${esc(nextLec(l).ar || "")} · ${fmt(dur(nextLec(l)))}</span>
+      </a>` : ""}
+    </div>
     <div class="rail" id="rail">${(l.chapters?.[lv] || []).map((c, i) => `<button class="rpill" data-t="${c.t}"><span class="rn">${String(i + 1).padStart(2, "0")}</span><span class="rt">${bidi(esc(c.title))}</span></button>`).join("")}</div>
     <div class="ctrl">
       <button class="pp" id="pp" aria-label="تشغيل">${IC.play}</button>
@@ -1298,10 +1330,25 @@ function afterPlayer(id) {
     const nxt = chs.find(c => c.t > cur + 0.6);
     if (nxt) { seekTo(nxt.t + 0.05); play(); }
   });
+  const finishCard = document.getElementById("finish");
   vid.addEventListener("ended", () => {
     stage.classList.remove("playing");
     if (endcard) endcard.classList.add("on");
+    if (finishCard) {
+      finishCard.hidden = false;
+      setTimeout(() => finishCard.scrollIntoView({ block: "nearest", behavior: "smooth" }), 250);
+    }
   });
+  if (finishCard) {
+    const fq = document.getElementById("finishQa");
+    const fa = document.getElementById("finishAgain");
+    if (fq) fq.addEventListener("click", () => {
+      const t = document.querySelector('[data-tab="qa"]');
+      if (t) t.click();
+      finishCard.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+    if (fa) fa.addEventListener("click", () => { if (endcard) endcard.classList.remove("on"); seekTo(0); play(); });
+  }
   vid.addEventListener("play", () => { if (endcard) endcard.classList.remove("on"); });
   if (endcard) {
     document.getElementById("endreplay").addEventListener("click", () => { seekTo(0); play(); });
@@ -1591,6 +1638,12 @@ function statusOf(l) { return (l && (l.status || l.state)) || "queued"; }
 function vSrc(l) { return (l && (l.video?.src || l.media)) || ""; }
 function posterOf(l) { return (l && (l.video?.poster || l.poster)) || "A"; }
 function subjById(id) { return state.subjects.find(s => s.id === id); }
+function nextLec(l) {
+  if (!l) return null;
+  const ls = lecturesOf(l.subjectId).filter(x => statusOf(x) === "ready");
+  const i = ls.findIndex(x => x.id === l.id);
+  return i >= 0 && ls[i + 1] ? ls[i + 1] : null;
+}
 function lecturesOf(sid) { return state.lectures.filter(l => l.subjectId === sid); }
 function readyCount(sid) { return lecturesOf(sid).filter(l => statusOf(l) === "ready").length; }
 function allReady() { return state.lectures.filter(l => statusOf(l) === "ready"); }
@@ -1840,7 +1893,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v3.2",
+  version: "v3.3",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
