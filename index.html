@@ -1167,9 +1167,13 @@ function afterPlayer(id) {
 
   /* ---- fullscreen stage: tap the video, tap again to come back ---- */
   let fsOn = false;
+  const stageHome = stage.parentElement;
+  let stageAnchor = stage.nextElementSibling;
   function fsEnter() {
     if (fsOn) return;
     fsOn = true;
+    stageAnchor = stage.nextElementSibling;
+    document.body.appendChild(stage); // outside any transformed ancestor, so fixed = viewport
     stage.classList.add("fs");
     document.documentElement.classList.add("fs-lock");
     try { if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {}); } catch (e) {}
@@ -1180,6 +1184,7 @@ function afterPlayer(id) {
     if (!fsOn) return;
     fsOn = false;
     stage.classList.remove("fs");
+    if (stageHome && stage.parentElement !== stageHome) stageHome.insertBefore(stage, stageAnchor);
     document.documentElement.classList.remove("fs-lock");
     try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
     try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
@@ -1649,7 +1654,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v2.2",
+  version: "v2.3",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
