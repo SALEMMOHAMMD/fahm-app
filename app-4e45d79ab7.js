@@ -1,0 +1,1646 @@
+window.__POSTER = "poster-fallback.jpg";
+window.__LECTURES = [{"schema_version": "1.0", "meta": {"title": "CPU Scheduling", "subject": "Operating Systems", "source": "OS_Lecture7.pdf", "lang": "ar-EG", "duration_sec": 272, "video": "os-scheduling.mp4", "generated_by": "hand-authored sample (converted from the earlier seed data)"}, "chapters": [{"id": "c1", "title": "الفكرة", "start_sec": 1, "end_sec": 15, "part_ids": ["s1"]}, {"id": "c2", "title": "مثال من الحياة", "start_sec": 15, "end_sec": 50, "part_ids": ["s2"]}, {"id": "c3", "title": "ليه مهم", "start_sec": 50, "end_sec": 66, "part_ids": ["s3"]}, {"id": "c4", "title": "المقياسين", "start_sec": 66, "end_sec": 96, "part_ids": ["s4"]}, {"id": "c5", "title": "نحط الأرقام", "start_sec": 96, "end_sec": 116, "part_ids": ["s5"]}, {"id": "c6", "title": "FCFS", "start_sec": 116, "end_sec": 153, "part_ids": ["s6"]}, {"id": "c7", "title": "SJF", "start_sec": 153, "end_sec": 188, "part_ids": ["s7"]}, {"id": "c8", "title": "Round Robin", "start_sec": 188, "end_sec": 238, "part_ids": ["s8"]}, {"id": "c9", "title": "المقارنة", "start_sec": 238, "end_sec": 260, "part_ids": ["s9"]}, {"id": "c10", "title": "الخلاصة", "start_sec": 260, "end_sec": 272, "part_ids": ["s10"]}], "parts": [{"id": "s1", "chapter_id": "c1", "kind": "concept", "title": "الفكرة", "start_sec": 1, "end_sec": 15, "summary": null, "beats": []}, {"id": "s2", "chapter_id": "c2", "kind": "concept", "title": "مثال من الحياة", "start_sec": 15, "end_sec": 50, "summary": null, "beats": []}, {"id": "s3", "chapter_id": "c3", "kind": "concept", "title": "ليه مهم", "start_sec": 50, "end_sec": 66, "summary": null, "beats": []}, {"id": "s4", "chapter_id": "c4", "kind": "concept", "title": "المقياسين", "start_sec": 66, "end_sec": 96, "summary": null, "beats": []}, {"id": "s5", "chapter_id": "c5", "kind": "concept", "title": "نحط الأرقام", "start_sec": 96, "end_sec": 116, "summary": null, "beats": []}, {"id": "s6", "chapter_id": "c6", "kind": "concept", "title": "FCFS", "start_sec": 116, "end_sec": 153, "summary": null, "beats": []}, {"id": "s7", "chapter_id": "c7", "kind": "concept", "title": "SJF", "start_sec": 153, "end_sec": 188, "summary": null, "beats": []}, {"id": "s8", "chapter_id": "c8", "kind": "concept", "title": "Round Robin", "start_sec": 188, "end_sec": 238, "summary": null, "beats": []}, {"id": "s9", "chapter_id": "c9", "kind": "concept", "title": "المقارنة", "start_sec": 238, "end_sec": 260, "summary": null, "beats": []}, {"id": "s10", "chapter_id": "c10", "kind": "concept", "title": "الخلاصة", "start_sec": 260, "end_sec": 272, "summary": null, "beats": []}], "terms": [{"id": "t01", "term": "CPU Scheduling", "definition": "", "definition_ar": "اختيار مين يشتغل على CPU دلوقتي.", "part_id": null, "at_sec": null}, {"id": "t02", "term": "ready queue", "definition": "", "definition_ar": "طابور الـ processes اللي مستنية دورها.", "part_id": null, "at_sec": null}, {"id": "t03", "term": "burst time", "definition": "", "definition_ar": "الوقت اللي الـ process محتاجاه في الـ CPU.", "part_id": null, "at_sec": null}, {"id": "t04", "term": "waiting time", "definition": "", "definition_ar": "من لحظة الوصول لحد ما تبدأ.", "part_id": null, "at_sec": null}, {"id": "t05", "term": "turnaround time", "definition": "", "definition_ar": "من لحظة الوصول لحد ما تخلص.", "part_id": null, "at_sec": null}, {"id": "t06", "term": "response time", "definition": "", "definition_ar": "من لحظة الوصول لحد أول مرة تاخد الـ CPU.", "part_id": null, "at_sec": null}, {"id": "t07", "term": "Gantt chart", "definition": "", "definition_ar": "شريط زمني بيوضح مين ماسك الـ CPU في كل لحظة.", "part_id": null, "at_sec": null}, {"id": "t08", "term": "convoy effect", "definition": "", "definition_ar": "وظيفة طويلة بتعطّل كل اللي وراها.", "part_id": null, "at_sec": null}, {"id": "t09", "term": "starvation", "definition": "", "definition_ar": "process ممكن متاخدش الـ CPU خالص.", "part_id": null, "at_sec": null}, {"id": "t10", "term": "quantum", "definition": "", "definition_ar": "شريحة الوقت اللي بياخدها كل process في Round Robin.", "part_id": null, "at_sec": null}], "questions": [{"id": "q01", "question": "احسب متوسط الـ waiting time في FCFS للأربع processes (burst = 8, 4, 2, 6) وكلهم arrival = 0.", "answer": "8.5", "reason": "الـ waiting لكل واحد = مجموع اللي قبله: 0 + 8 + 12 + 14 = 34، على 4 = 8.5.", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}, {"id": "q02", "question": "نفس المثال بـ SJF — المتوسط كام؟", "answer": "5.0", "reason": "الترتيب بقى 2, 4, 6, 8، فالـ waiting: 0 + 2 + 6 + 12 = 20، على 4 = 5.0.", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}, {"id": "q03", "question": "ليه SJF مش مستخدم في الأنظمة الحقيقية؟", "answer": "لأنه مش عملي", "reason": "الـ burst time مش معروف قبل التنفيذ، والـ process الطويلة ممكن تستنى للأبد (starvation).", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}, {"id": "q04", "question": "إيه الفرق بين الـ waiting time والـ turnaround time؟", "answer": "waiting = start − arrival، turnaround = finish − arrival", "reason": "وبالتالي turnaround = waiting + burst. الـ turnaround دايمًا أكبر أو يساوي الـ waiting.", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}, {"id": "q05", "question": "إزاي Round Robin بيقلل الـ response time مع إن الـ waiting أعلى؟", "answer": "لأن كل process بتاخد الـ CPU في أول quantum", "reason": "الـ waiting 9.0 (أعلى من 8.5) بس كلهم بدأوا في أول شوية، فالـ response time أقل بكتير.", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}, {"id": "q06", "question": "يعني إيه convoy effect؟", "answer": "وظيفة طويلة بتعمل زحمة وراها", "reason": "في FCFS أول process طويلة بتخلي كل اللي بعدها يستنى، فالـ waiting المتوسط بيكبر.", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}, {"id": "q07", "question": "لو الـ quantum بقى 1 بدل 2 في Round Robin، إيه اللي يتغير؟", "answer": "context switches أكتر", "reason": "الـ response بيبقى أحسن، بس الـ overhead بيزيد والـ waiting المتوسط غالبًا بيكبر.", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}, {"id": "q08", "question": "إيه التلات مقاييس اللي بنقارن بيهم بين الـ algorithms؟", "answer": "waiting time · turnaround time · response time", "reason": "الأول والثاني بيقيسوا العدل والكفاءة، والتالت بيقيس إحساس المستخدم إن الجهاز سريع.", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}]}, {"schema_version": "1.0", "meta": {"id": "lec_d2e784bc6cba", "title": "Page Replacement", "subject": "Operating Systems", "source": "CSE 120 Fall 2025, Lecture 11 (UCSD)", "lang": "ar-EG", "duration_sec": 551.76, "thumbnail_sec": 300.0, "video": "pagerank-720.mp4", "generated_by": "lecture2video pipeline"}, "chapters": [{"id": "c1", "title": "المشكلة", "start_sec": 0.55, "end_sec": 43.3, "part_ids": ["s1", "s2"]}, {"id": "c2", "title": "الجدول: hit و fault", "start_sec": 43.3, "end_sec": 78.35, "part_ids": ["s3"]}, {"id": "c3", "title": "Belady's optimal", "start_sec": 78.35, "end_sec": 146.36, "part_ids": ["s4"]}, {"id": "c4", "title": "FIFO و Belady's anomaly", "start_sec": 146.36, "end_sec": 319.94, "part_ids": ["s5", "s6", "s7"]}, {"id": "c5", "title": "LRU", "start_sec": 319.94, "end_sec": 402.63, "part_ids": ["s8"]}, {"id": "c6", "title": "تقريب LRU بالعدادات", "start_sec": 402.63, "end_sec": 434.64, "part_ids": ["s9"]}, {"id": "c7", "title": "Clock و Second chance", "start_sec": 434.64, "end_sec": 477.08, "part_ids": ["s10"]}, {"id": "c8", "title": "الطرد في الحقيقة", "start_sec": 477.08, "end_sec": 527.55, "part_ids": ["sev"]}, {"id": "c9", "title": "الخلاصة", "start_sec": 527.55, "end_sec": 551.76, "part_ids": ["s11"]}], "parts": [{"id": "s1", "chapter_id": "c1", "kind": "title", "title": "Page Replacement", "summary": "الفيديو بيبدأ بالسؤال: لما الـ memory تتملي، مين يطلع؟", "start_sec": 0.55, "end_sec": 17.99, "beats": [{"id": "s1b01", "text": "لما الـ memory تتملي، الـ system لازم تقرر: مين يطلع عشان الجديدة تدخل؟", "caption": "مين يطلع؟", "start_sec": 1.0, "end_sec": 6.4}, {"id": "s1b02", "text": "القرار ده اسمه page replacement، وهو اللي بيحدد أداء الـ memory كلها.", "caption": "page replacement", "start_sec": 6.75, "end_sec": 12.51}, {"id": "s1b03", "text": "في المحاضرة دي هنحسبها بإيدينا خطوة خطوة، مش هنحفظها.", "caption": "نحسبها بإيدينا", "start_sec": 12.86, "end_sec": 17.54}]}, {"id": "s2", "chapter_id": "c1", "kind": "figure", "title": "المشكلة", "summary": "رسمة توضح إن الـ pages أكتر من الـ frames، وإن الجديدة محتاجة مكان.", "start_sec": 17.99, "end_sec": 43.3, "beats": [{"id": "s2b01", "text": "الـ process بتشتغل على pages أكتر بكتير من الـ frames اللي في الـ memory.", "caption": "pages > frames", "start_sec": 18.44, "end_sec": 23.28}, {"id": "s2b02", "text": "أي page مش موجودة وقت الحاجة ليها اسمها page fault، والـ CPU بيقف يستنى الـ disk.", "caption": "page fault = وقت ضايع", "start_sec": 23.63, "end_sec": 30.99}, {"id": "s2b03", "text": "ولو مفيش frame فاضي، لازم نطرد page عشان نحط الجديدة.", "caption": "نطرد عشان ننزل", "start_sec": 31.34, "end_sec": 36.14}, {"id": "s2b04", "text": "السؤال كله: نطرد مين؟ الاختيار الغلط معناه faults أكتر وبرنامج أبطأ.", "caption": "نطرد مين؟", "start_sec": 36.49, "end_sec": 42.85}]}, {"id": "s3", "chapter_id": "c2", "kind": "trace", "title": "الجدول: hit و fault", "summary": "مثال صغير بيوضح إزاي الجدول بيتقري: fault و hit.", "start_sec": 43.3, "end_sec": 78.35, "beats": [{"id": "s3b01", "text": "خلينا الأول نشوف الجدول نفسه بيتقري إزاي. 3 frames، وأربع طلبات بس.", "caption": "مثال صغير", "start_sec": 43.75, "end_sec": 50.99}, {"id": "s3b02", "text": "1 مش موجودة، fault. الـ frame فاضي، ننزلها فيه.", "caption": "1 · fault", "start_sec": 51.34, "end_sec": 56.1}, {"id": "s3b03", "text": "2 مش موجودة، fault. الـ frame فاضي، ننزلها فيه.", "caption": "2 · fault", "start_sec": 56.45, "end_sec": 61.49}, {"id": "s3b04", "text": "3 مش موجودة، fault. الـ frame فاضي، ننزلها فيه.", "caption": "3 · fault", "start_sec": 61.84, "end_sec": 66.52}, {"id": "s3b05", "text": "1 موجودة في الـ frame، hit. مفيش أي طرد.", "caption": "1 · hit", "start_sec": 66.87, "end_sec": 71.23}, {"id": "s3b06", "text": "تلات faults ورا بعض، وبعدين hit. كل algorithm هيتمشي على نفس الجدول ده.", "caption": "3 faults", "start_sec": 71.58, "end_sec": 77.9}]}, {"id": "s4", "chapter_id": "c3", "kind": "trace", "title": "Belady's optimal: نشوف المستقبل", "summary": "Belady's optimal: نطرد أبعد page في المستقبل، وده أقل عدد faults ممكن.", "start_sec": 78.35, "end_sec": 146.36, "beats": [{"id": "s4b01", "text": "أحسن اختيار ممكن: نطرد الـ page اللي مش هنحتاجها لأطول وقت جاي.", "caption": "OPT · 3 frames", "start_sec": 78.8, "end_sec": 84.6}, {"id": "s4b02", "text": "1 مش موجودة، والـ frame فاضي، ننزلها.", "caption": "1 · fault", "start_sec": 84.95, "end_sec": 89.55}, {"id": "s4b03", "text": "2 مش موجودة، والـ frame فاضي، ننزلها.", "caption": "2 · fault", "start_sec": 89.9, "end_sec": 93.38}, {"id": "s4b04", "text": "3 مش موجودة، والـ frame فاضي، ننزلها.", "caption": "3 · fault", "start_sec": 93.73, "end_sec": 98.77}, {"id": "s4b05", "text": "4 مش موجودة. أبعد page في المستقبل هي 3، فنطردها.", "caption": "4 → 3", "start_sec": 99.12, "end_sec": 104.84}, {"id": "s4b06", "text": "1 موجودة، hit.", "caption": "1 · hit", "start_sec": 105.19, "end_sec": 107.95}, {"id": "s4b07", "text": "2 موجودة، hit.", "caption": "2 · hit", "start_sec": 108.3, "end_sec": 112.06}, {"id": "s4b08", "text": "5 مش موجودة. أبعد page في المستقبل هي 4، فنطردها.", "caption": "5 → 4", "start_sec": 112.41, "end_sec": 118.21}, {"id": "s4b09", "text": "1 موجودة، hit.", "caption": "1 · hit", "start_sec": 118.56, "end_sec": 122.36}, {"id": "s4b10", "text": "2 موجودة، hit.", "caption": "2 · hit", "start_sec": 122.71, "end_sec": 125.27}, {"id": "s4b11", "text": "3 مش موجودة. أبعد page في المستقبل هي 1، فنطردها.", "caption": "3 → 1", "start_sec": 125.62, "end_sec": 131.06}, {"id": "s4b12", "text": "4 مش موجودة. أبعد page في المستقبل هي 2، فنطردها.", "caption": "4 → 2", "start_sec": 131.41, "end_sec": 137.01}, {"id": "s4b13", "text": "5 موجودة، hit.", "caption": "5 · hit", "start_sec": 137.36, "end_sec": 140.0}, {"id": "s4b14", "text": "7 faults. ده أقل رقم ممكن، فبنقيس بيه أي algorithm تاني.", "caption": "7 faults", "start_sec": 140.35, "end_sec": 145.91}]}, {"id": "s5", "chapter_id": "c4", "kind": "trace", "title": "FIFO: الأقدم يطلع", "summary": "FIFO على نفس الـ string بـ 3 frames: 9 faults.", "start_sec": 146.36, "end_sec": 226.33, "beats": [{"id": "s5b01", "text": "FIFO أبسط فكرة: اللي دخل الأول يطلع الأول، من غير ما نبص على أي حاجة تانية.", "caption": "FIFO · 3 frames", "start_sec": 146.81, "end_sec": 153.05}, {"id": "s5b02", "text": "1 مش موجودة، fault، وفيه frame فاضي، ننزلها.", "caption": "1 · fault", "start_sec": 153.4, "end_sec": 158.44}, {"id": "s5b03", "text": "2 مش موجودة، fault، وفيه frame فاضي، ننزلها.", "caption": "2 · fault", "start_sec": 158.79, "end_sec": 165.47}, {"id": "s5b04", "text": "3 مش موجودة، fault، وفيه frame فاضي، ننزلها.", "caption": "3 · fault", "start_sec": 165.82, "end_sec": 171.18}, {"id": "s5b05", "text": "4 مش موجودة، fault. 1 أقدم واحد في الـ frames، فنطرده.", "caption": "4 → 1", "start_sec": 171.53, "end_sec": 177.61}, {"id": "s5b06", "text": "1 مش موجودة، fault. 2 أقدم واحد في الـ frames، فنطرده.", "caption": "1 → 2", "start_sec": 177.96, "end_sec": 185.16}, {"id": "s5b07", "text": "2 مش موجودة، fault. 3 أقدم واحد في الـ frames، فنطرده.", "caption": "2 → 3", "start_sec": 185.51, "end_sec": 192.27}, {"id": "s5b08", "text": "5 مش موجودة، fault. 4 أقدم واحد في الـ frames، فنطرده.", "caption": "5 → 4", "start_sec": 192.62, "end_sec": 198.3}, {"id": "s5b09", "text": "1 موجودة، hit، ومفيش حد بيطلع.", "caption": "1 · hit", "start_sec": 198.65, "end_sec": 201.93}, {"id": "s5b10", "text": "2 موجودة، hit، ومفيش حد بيطلع.", "caption": "2 · hit", "start_sec": 202.28, "end_sec": 205.92}, {"id": "s5b11", "text": "3 مش موجودة، fault. 1 أقدم واحد في الـ frames، فنطرده.", "caption": "3 → 1", "start_sec": 206.27, "end_sec": 212.07}, {"id": "s5b12", "text": "4 مش موجودة، fault. 2 أقدم واحد في الـ frames، فنطرده.", "caption": "4 → 2", "start_sec": 212.42, "end_sec": 218.7}, {"id": "s5b13", "text": "5 موجودة، hit، ومفيش حد بيطلع.", "caption": "5 · hit", "start_sec": 219.05, "end_sec": 222.77}, {"id": "s5b14", "text": "9 faults بـ 3 frames.", "caption": "9 faults", "start_sec": 223.12, "end_sec": 225.88}]}, {"id": "s6", "chapter_id": "c4", "kind": "trace", "title": "نفس الـ string، 4 frames", "summary": "نفس الـ string بـ 4 frames: 10 faults، يعني الأنومالي.", "start_sec": 226.33, "end_sec": 301.5, "beats": [{"id": "s6b01", "text": "نفس الـ string بالحرف، ونفس FIFO، بس دلوقتي 4 frames. المفروض faults تقل.", "caption": "FIFO · 4 frames", "start_sec": 226.78, "end_sec": 233.54}, {"id": "s6b02", "text": "1 مش موجودة، fault، ننزلها في الـ frame الفاضي.", "caption": "1 · fault", "start_sec": 233.89, "end_sec": 239.05}, {"id": "s6b03", "text": "2 مش موجودة، fault، ننزلها في الـ frame الفاضي.", "caption": "2 · fault", "start_sec": 239.4, "end_sec": 244.08}, {"id": "s6b04", "text": "3 مش موجودة، fault، ننزلها في الـ frame الفاضي.", "caption": "3 · fault", "start_sec": 244.43, "end_sec": 248.79}, {"id": "s6b05", "text": "4 مش موجودة، fault، ننزلها في الـ frame الفاضي.", "caption": "4 · fault", "start_sec": 249.14, "end_sec": 253.82}, {"id": "s6b06", "text": "1 موجودة، hit.", "caption": "1 · hit", "start_sec": 254.17, "end_sec": 256.41}, {"id": "s6b07", "text": "2 موجودة، hit.", "caption": "2 · hit", "start_sec": 256.76, "end_sec": 259.24}, {"id": "s6b08", "text": "5 مش موجودة، fault. نطرد 1 لأنه أقدم واحد.", "caption": "5 → 1", "start_sec": 259.59, "end_sec": 264.75}, {"id": "s6b09", "text": "1 مش موجودة، fault. نطرد 2 لأنه أقدم واحد.", "caption": "1 → 2", "start_sec": 265.1, "end_sec": 270.54}, {"id": "s6b10", "text": "2 مش موجودة، fault. نطرد 3 لأنه أقدم واحد.", "caption": "2 → 3", "start_sec": 270.89, "end_sec": 275.85}, {"id": "s6b11", "text": "3 مش موجودة، fault. نطرد 4 لأنه أقدم واحد.", "caption": "3 → 4", "start_sec": 276.2, "end_sec": 281.84}, {"id": "s6b12", "text": "4 مش موجودة، fault. نطرد 5 لأنه أقدم واحد.", "caption": "4 → 5", "start_sec": 282.19, "end_sec": 288.51}, {"id": "s6b13", "text": "5 مش موجودة، fault. نطرد 1 لأنه أقدم واحد.", "caption": "5 → 1", "start_sec": 288.86, "end_sec": 294.5}, {"id": "s6b14", "text": "10 faults! أكتر من الـ 3 frames. الـ memory كبرت والـ faults زادت.", "caption": "10 faults", "start_sec": 294.85, "end_sec": 301.05}]}, {"id": "s7", "chapter_id": "c4", "kind": "compare", "title": "Belady's anomaly", "summary": "Belady's anomaly في كارت واحد: 9 مقابل 10.", "start_sec": 301.5, "end_sec": 319.94, "beats": [{"id": "s7b01", "text": "اللي حصل ده اسمه Belady's anomaly: تزود الـ frames، faults تزيد.", "caption": "faults زادت", "start_sec": 301.95, "end_sec": 306.95}, {"id": "s7b02", "text": "مع FIFO بس. مش قانون في الـ memory، ده عيب في الـ algorithm نفسه.", "caption": "عيب في FIFO", "start_sec": 307.3, "end_sec": 312.3}, {"id": "s7b03", "text": "وجرب الـ optimal: 7 faults بـ 3 frames، و6 بـ 4. مفيش أنومالي خالص.", "caption": "OPT: 7 ثم 6", "start_sec": 312.65, "end_sec": 319.49}]}, {"id": "s8", "chapter_id": "c5", "kind": "trace", "title": "LRU: اللي مش مستخدم من زمان", "summary": "LRU على نفس الـ string: 10 faults، ومقارنته بـ FIFO والـ optimal.", "start_sec": 319.94, "end_sec": 402.63, "beats": [{"id": "s8b01", "text": "LRU بيبص على الماضي: نطرد الـ page اللي أطول وقت عدى من غير ما تتستخدم.", "caption": "LRU · 3 frames", "start_sec": 320.39, "end_sec": 327.47}, {"id": "s8b02", "text": "1 مش موجودة، والـ frame فاضي، ننزلها.", "caption": "1 · fault", "start_sec": 327.82, "end_sec": 331.58}, {"id": "s8b03", "text": "2 مش موجودة، والـ frame فاضي، ننزلها.", "caption": "2 · fault", "start_sec": 331.93, "end_sec": 336.81}, {"id": "s8b04", "text": "3 مش موجودة، والـ frame فاضي، ننزلها.", "caption": "3 · fault", "start_sec": 337.16, "end_sec": 341.48}, {"id": "s8b05", "text": "4 مش موجودة. 1 أطول واحدة قاعدة من غير استخدام، فنطردها.", "caption": "4 → 1", "start_sec": 341.83, "end_sec": 348.59}, {"id": "s8b06", "text": "1 مش موجودة. 2 أطول واحدة قاعدة من غير استخدام، فنطردها.", "caption": "1 → 2", "start_sec": 348.94, "end_sec": 354.9}, {"id": "s8b07", "text": "2 مش موجودة. 3 أطول واحدة قاعدة من غير استخدام، فنطردها.", "caption": "2 → 3", "start_sec": 355.25, "end_sec": 362.21}, {"id": "s8b08", "text": "5 مش موجودة. 4 أطول واحدة قاعدة من غير استخدام، فنطردها.", "caption": "5 → 4", "start_sec": 362.56, "end_sec": 368.08}, {"id": "s8b09", "text": "1 موجودة، hit.", "caption": "1 · hit", "start_sec": 368.43, "end_sec": 370.51}, {"id": "s8b10", "text": "2 موجودة، hit.", "caption": "2 · hit", "start_sec": 370.86, "end_sec": 373.46}, {"id": "s8b11", "text": "3 مش موجودة. 5 أطول واحدة قاعدة من غير استخدام، فنطردها.", "caption": "3 → 5", "start_sec": 373.81, "end_sec": 381.05}, {"id": "s8b12", "text": "4 مش موجودة. 1 أطول واحدة قاعدة من غير استخدام، فنطردها.", "caption": "4 → 1", "start_sec": 381.4, "end_sec": 387.56}, {"id": "s8b13", "text": "5 مش موجودة. 2 أطول واحدة قاعدة من غير استخدام، فنطردها.", "caption": "5 → 2", "start_sec": 387.91, "end_sec": 394.35}, {"id": "s8b14", "text": "10 faults. خد بالك: FIFO في نفس الحالة طلع 9، فالـ LRU مش دايمًا أحسن.", "caption": "10 faults", "start_sec": 394.7, "end_sec": 402.18}]}, {"id": "s9", "chapter_id": "c6", "kind": "grid", "title": "تقريب LRU بالـ hardware", "summary": "إزاي بنقرّب LRU بـ reference bit و counter بدل تسجيل الوقت.", "start_sec": 402.63, "end_sec": 434.64, "beats": [{"id": "s9b01", "text": "الـ hardware مش بيسجل وقت كل استخدام، فبيقرب LRU بطريقة أرخص.", "caption": "مش وقت، ترتيب", "start_sec": 403.08, "end_sec": 408.76}, {"id": "s9b02", "text": "كل page ليها reference bit، بتتخلي 1 أول ما الـ page تتستخدم.", "caption": "ref bit = 1", "start_sec": 409.11, "end_sec": 414.51}, {"id": "s9b03", "text": "وكل فترة: لو الـ bit بـ 0، الـ counter بيزيد واحد.", "caption": "counter++", "start_sec": 414.86, "end_sec": 419.22}, {"id": "s9b04", "text": "ولو الـ bit بـ 1، الـ counter بيترجع صفر، والـ bit يتمسح.", "caption": "counter = 0", "start_sec": 419.57, "end_sec": 424.21}, {"id": "s9b05", "text": "يعني الـ counter = عدد الفترات اللي عدت من غير استخدام.", "caption": "بعيد = مرشح للطرد", "start_sec": 424.56, "end_sec": 429.4}, {"id": "s9b06", "text": "أكبر counter = أطول page قاعدة، وده اللي نطرده.", "caption": "نطرد أكبر counter", "start_sec": 429.75, "end_sec": 434.19}]}, {"id": "s10", "chapter_id": "c7", "kind": "ring", "title": "Clock: إيد بتلف", "summary": "Clock: الـ frames في دايرة والإيد بتلف وتدي فرصة تانية.", "start_sec": 434.64, "end_sec": 477.08, "beats": [{"id": "s10b01", "text": "Clock: الـ frames مرصوصة في دايرة، وإيد بتلف عليهم واحدة واحدة.", "caption": "4 frames", "start_sec": 435.09, "end_sec": 439.61}, {"id": "s10b02", "text": "عايزين نحط page 5، والإيد واقفة على أول frame، والـ ref bit بتاعه 1.", "caption": "5 عايزة مكان", "start_sec": 439.96, "end_sec": 446.48}, {"id": "s10b03", "text": "يعني الـ page دي مستخدمة قريب، فبنديها فرصة تانية: نخلي الـ bit صفر ونسيبها.", "caption": "فرصة تانية", "start_sec": 446.83, "end_sec": 452.83}, {"id": "s10b04", "text": "نفس الحاجة مع اللي بعده، واللي بعده، واللي بعده.", "caption": "بنلف ونصفر", "start_sec": 453.18, "end_sec": 457.74}, {"id": "s10b05", "text": "لفينا لفة كاملة، وكل الـ bits بقت صفر.", "caption": "كله صفر", "start_sec": 458.09, "end_sec": 461.85}, {"id": "s10b06", "text": "أول frame بيقابلنا بـ bit صفر هو الضحية: نطرد 1 ونحط 5.", "caption": "نطرد 1", "start_sec": 462.2, "end_sec": 468.64}, {"id": "s10b07", "text": "وده second chance: بنلف ونصفر، والضحية أول واحد بيقابلنا صفر.", "caption": "second chance", "start_sec": 468.99, "end_sec": 476.63}]}, {"id": "sev", "chapter_id": "c8", "kind": "flow", "title": "الطرد في الحقيقة", "summary": null, "start_sec": 477.08, "end_sec": 527.55, "beats": [{"id": "sevb01", "text": "لحد هنا كل الطرد كان جوه الـ page fault نفسه، وده بيخلي كل fault ياخد وقت أطول.", "caption": "الطرد جوه الـ fault؟", "start_sec": 477.53, "end_sec": 483.57}, {"id": "sevb02", "text": "الحل إن النظام يحتفظ بقايمة frames فاضية جاهزة، اسمها free list.", "caption": "free list", "start_sec": 483.92, "end_sec": 490.4}, {"id": "sevb03", "text": "الـ fault بياخد frame من القايمة على طول، من غير ما يطرد أي حاجة بنفسه.", "caption": "ياخد جاهز", "start_sec": 490.75, "end_sec": 495.71}, {"id": "sevb04", "text": "ولو الـ process لمست page لسه في الـ free list، النظام بيرجعها لها. دي الـ second chance الحقيقية.", "caption": "page رجعت = second chance", "start_sec": 496.06, "end_sec": 502.82}, {"id": "sevb05", "text": "لما القايمة تنزل لحد واطي، low water mark، الـ daemon بيصحى.", "caption": "low water mark", "start_sec": 503.17, "end_sec": 508.97}, {"id": "sevb06", "text": "الـ daemon ده هو اللي بيطرد، مش الـ fault. في Linux اسمه kswapd.", "caption": "kswapd", "start_sec": 509.32, "end_sec": 514.08}, {"id": "sevb07", "text": "وبيقف لما يوصل لحد عالي، high water mark، بعد ما طرد صفحات كتير مرة واحدة.", "caption": "high water mark", "start_sec": 514.43, "end_sec": 520.79}, {"id": "sevb08", "text": "والـ reference bit بيقوله مين اتستخدم قريب ومين لأ، فالعملية كلها بره الـ critical path.", "caption": "بره الـ critical path", "start_sec": 521.14, "end_sec": 527.1}]}, {"id": "s11", "chapter_id": "c9", "kind": "recap", "title": "الخلاصة", "summary": "أربع نقط تلخص المحاضرة كلها.", "start_sec": 527.55, "end_sec": 551.76, "beats": [{"id": "s11b01", "text": "fault معناها الـ page مش في الـ memory، والقرار كله في مين يطلع.", "caption": "fault = قرار", "start_sec": 528.0, "end_sec": 533.36}, {"id": "s11b02", "text": "OPT أحسن رقم ممكن، بس محتاج يعرف المستقبل، فبنقيس بيه.", "caption": "OPT = المرجع", "start_sec": 533.71, "end_sec": 539.31}, {"id": "s11b03", "text": "FIFO بسيط، وممكن faults تزيد لما الـ frames تزيد.", "caption": "Belady's anomaly", "start_sec": 539.66, "end_sec": 544.22}, {"id": "s11b04", "text": "LRU بيقيس الماضي، والـ clock بيقربه بـ ref bit وcounter.", "caption": "LRU → clock", "start_sec": 544.57, "end_sec": 550.09}]}], "terms": [{"id": "t01", "term": "page replacement", "aliases": [], "definition": "Choosing which page to evict when a page fault occurs and no frame is free.", "definition_ar": "اختيار الـ page اللي تطلع من الـ memory لما يحصل page fault ومفيش frame فاضي.", "part_id": "s1", "at_sec": 0.55}, {"id": "t02", "term": "page fault", "aliases": [], "definition": "A reference to a page that is not in memory, so the CPU waits for it to be read from disk.", "definition_ar": "طلب page مش موجودة في الـ memory، فالـ CPU بيقف يستنى الـ disk.", "part_id": "s2", "at_sec": 23.63}, {"id": "t03", "term": "frame", "aliases": [], "definition": "A slot of physical memory that holds exactly one page.", "definition_ar": "مكان في الـ memory بيشيل page واحدة بالظبط.", "part_id": "s2", "at_sec": 18.44}, {"id": "t04", "term": "Belady's optimal", "aliases": ["optimal"], "definition": "Evict the page that will not be used for the longest time in the future; the lowest possible faults, but it needs knowledge of the future.", "definition_ar": "نطرد الـ page اللي مش هنستخدمها لأطول وقت جاي: أحسن رقم ممكن، بس محتاج يعرف المستقبل.", "part_id": "s4", "at_sec": 78.35}, {"id": "t05", "term": "FIFO", "aliases": [], "definition": "Evict the page that entered memory first, ignoring how recently it was used.", "definition_ar": "اللي دخل الأول يطلع الأول، من غير ما نبص على آخر استخدام.", "part_id": "s5", "at_sec": 146.36}, {"id": "t06", "term": "Belady's anomaly", "aliases": [], "definition": "With FIFO, adding more frames can increase the number of page faults.", "definition_ar": "في FIFO، زيادة الـ frames ممكن تزوّد عدد الـ faults.", "part_id": "s7", "at_sec": 301.5}, {"id": "t07", "term": "LRU", "aliases": [], "definition": "Evict the page that has not been used for the longest time in the past.", "definition_ar": "نطرد الـ page اللي أطول وقت عدى من غير استخدام.", "part_id": "s8", "at_sec": 319.94}, {"id": "t08", "term": "reference bit", "aliases": [], "definition": "One hardware bit per page, set to 1 when the page is used and cleared by the OS.", "definition_ar": "bit في الـ page table بيتخلي 1 أول ما الـ page تتستخدم.", "part_id": "s9", "at_sec": 409.11}, {"id": "t09", "term": "counter", "aliases": ["counter"], "definition": "Per-page counter: incremented each interval while the reference bit is 0, zeroed when it is 1; the largest counter marks the least recently used page.", "definition_ar": "عداد لكل page: بيزيد كل فترة لو الـ ref bit صفر، وبيتصفر لو 1، وأكبر رقم هو أقدم page.", "part_id": "s9", "at_sec": 414.86}, {"id": "t10", "term": "free list", "aliases": [], "definition": "A list of frames that are already empty, so a page fault can take one without evicting anything itself.", "definition_ar": "قايمة frames فاضية جاهزة، الـ fault بياخد منها على طول.", "part_id": "sev", "at_sec": 483.92}, {"id": "t11", "term": "water mark", "aliases": ["low water mark", "high water mark"], "definition": "Low and high thresholds on the free list: falling to the low mark wakes the page daemon, reaching the high mark stops it.", "definition_ar": "حدين على الـ free list: تحت الـ low الـ daemon بيصحى، وفوق الـ high بيقف.", "part_id": "sev", "at_sec": 503.17}, {"id": "t12", "term": "page daemon", "aliases": ["kswapd", "daemon"], "definition": "A background process that evicts pages in batches when the free list runs low, so eviction happens off the critical path of a fault.", "definition_ar": "process في الخلفية بيطرد صفحات كتير مرة واحدة، وده اللي بيخلي الطرد بره الـ fault.", "part_id": "sev", "at_sec": 503.17}, {"id": "t13", "term": "clock algorithm", "aliases": ["clock", "second chance"], "definition": "Frames arranged in a circle with a hand: a page with reference bit 1 is cleared and skipped, a page with 0 is evicted.", "definition_ar": "الـ frames في دايرة وإيد بتلف: bit = 1 تتصفر وتتخطى، bit = 0 تطلع.", "part_id": "s10", "at_sec": 434.64}], "questions": [{"id": "q01", "question": "ليه محتاجين page replacement algorithm أصلاً؟", "answer": "لأن الـ physical memory فيها frames أقل من الـ pages اللي الـ process ممكن تستخدمها. لما يحصل page fault ومفيش frame فاضي، لازم page تطلع عشان الجديدة تدخل. الـ algorithm هو اللي بيقرر مين الضحية، والاختيار ده هو اللي بيحدد عدد الـ faults وأداء البرنامج.", "reason": "المحاضرة بتفتح بالسؤال ده، وهو أول سؤال بيتسأل في أي امتحان page replacement.", "part_ids": ["s1", "s2"], "at_sec": 0.55, "kind": "explain", "difficulty": "easy"}, {"id": "q02", "question": "إيه Belady's optimal، وليه مش بنستخدمه؟", "answer": "بنطرد الـ page اللي مش هنستخدمها لأطول وقت في المستقبل، فبيدي أقل عدد faults ممكن. بس محتاج يعرف الـ reference string اللي جاي، والـ OS مش قادر يعرف المستقبل، فبيتستخدم كمرجع نقيس بيه أي algorithm تاني.", "reason": "المحاضرة بتسميه الـ yardstick وبتدي سبب واضح إنه مش قابل للتنفيذ، فشكل السؤال ثابت.", "part_ids": ["s4"], "at_sec": 78.35, "kind": "explain", "difficulty": "easy"}, {"id": "q03", "question": "اذكر Belady's anomaly بالمثال.", "answer": "في FIFO، زيادة عدد الـ frames ممكن تزوّد عدد الـ page faults. بالـ reference string 1,2,3,4,1,2,5,1,2,3,4,5 الـ FIFO بيدي 9 faults بـ 3 frames و10 faults بـ 4 frames.", "reason": "أنومالي مشهور بتعريف سطر واحد ومثال بيتعد، وده الشكل اللي بيتسأل بيه.", "part_ids": ["s5", "s6", "s7"], "at_sec": 146.36, "kind": "trace", "difficulty": "medium"}, {"id": "q04", "question": "إزاي بنقرّب LRU في الـ hardware، والـ counter معناه إيه؟", "answer": "بـ reference bit في الـ page table. كل page ليها counter: كل فترة لو الـ ref bit بـ 0 الـ counter بيزيد واحد، ولو بـ 1 الـ counter بيترجع صفر والـ bit يتمسح. فالـ counter = عدد الفترات اللي عدت من غير استخدام، وأكبر counter هو أقدم page.", "reason": "بيختبر فهم التقريب مش حفظ تعريف LRU، وده اللي بيفرق في الامتحان.", "part_ids": ["s9"], "at_sec": 402.63, "kind": "explain", "difficulty": "medium"}, {"id": "q05", "question": "اشرح clock algorithm.", "answer": "الـ frames بتبقى مرصوصة في دايرة وإيد بتلف عليهم. لو الـ ref bit بـ 1، بنخليها 0 ونسيب الـ page ونكمل؛ ولو بـ 0، الـ page دي هي الضحية. هو تقريب رخيص لـ LRU، ودقته بتقل لما الـ memory تكبر.", "reason": "algorithm باسمه وخطوات، وبيتسأل عليه عادة مع عيوبه.", "part_ids": ["s10"], "at_sec": 434.64, "kind": "explain", "difficulty": "medium"}, {"id": "q06", "question": "إيه second chance وإيه المشكلة اللي بيحلها؟", "answer": "الـ pages بتتحفظ في free list بدل ما تتطرد على طول. لو الـ process لمست page لسه في الـ free list، بترجع لها تاني، فبتاخد فرصة تانية من غير ما نطرد page لسه مستخدمة. ده بيصحح جزء من أخطاء التقريب بتكلفة صغيرة.", "reason": "بيتبني على مسار الطرد في الحقيقة، وبيتسأل معاه عادة.", "part_ids": ["sev"], "at_sec": 477.08, "kind": "explain", "difficulty": "hard"}, {"id": "q07", "question": "ليه الـ OS بيطرد الـ pages بره الـ critical path بتاع الـ page fault؟", "answer": "لو الطرد حصل جوه الـ fault، كل fault بيبقى أبطأ. عشان كده الـ OS بيحتفظ بـ free list، والـ page daemon (kswapd في Linux) بيعبيها في الخلفية: بيصحى لما الـ free list تنزل تحت low water mark، ويقف عند high water mark، فبيطرد صفحات كتير مرة واحدة والتكلفة بتتوزع.", "reason": "سؤال تصميم أنظمة من سلايد الـ eviction in practice، وبيفرق بين اللي حافظ واللي فاهم.", "part_ids": ["sev"], "at_sec": 477.08, "kind": "explain", "difficulty": "hard"}]}];
+window.__POSTERS = {"pagerank-720.mp4": "poster-pagerank-720.jpg"};
+/* بيانات التطبيق — النسخة الأولى: محاضرة OS حقيقية بالفيديو، والباقي عيّنات */
+
+/* Lectures are not shipped in this file any more - they come from lectures/*.json
+   (inlined as window.__LECTURES at build, or fetched from lectures.json at runtime). */
+
+const SEED = {
+  subjects: [
+    { id: "os", name: "Operating Systems", ar: "نظم التشغيل", code: "CSE 214" }
+  ],
+  lectures: []
+};
+
+const GEN_STEPS = [
+  "بنقرا المحاضرة ونطلع النقط",
+  "بنرتّب الأفكار في تسلسل",
+  "بنكتب السكريبت بالمصري",
+  "بنسجل الصوت",
+  "بنعمل الـ animation والـ Gantt",
+  "بنركّب الفيديو ونطلّعه جاهز"
+];
+
+/* فهم — sheet, generating, player */
+
+/* ---------------- upload sheet ---------------- */
+let sheetPick = { file: null, text: "", subjectId: null, level: null };
+
+/* the intake sheet: the student brings a lecture bundle from the phone — json, video, poster.
+   No processing is claimed: the lecture appears exactly as its files describe it. */
+let bundle = { json: null, jsonName: "", video: null, poster: null };
+
+function openSheet() {
+  bundle = { json: null, jsonName: "", video: null, poster: null };
+  const ov = document.getElementById("overlay");
+  ov.innerHTML = `
+    <div class="scrim" data-close></div>
+    <div class="sheet" role="dialog" aria-label="محاضرة جديدة">
+      <div class="grab"></div>
+      <h2>محاضرة جديدة</h2>
+      <p class="sub">اختار ملف المحاضرة والفيديو بتاعها. بتتضاف زي ما هي، وبتفضل على جهازك.</p>
+
+      <div class="fieldlabel"><span>ملف المحاضرة</span><span class="mono">lecture.json</span></div>
+      <button class="pickrow" id="pickJson">${IC.doc}<span class="pn" id="nJson">اختار الملف</span><span class="ps mono">JSON</span></button>
+      <p class="intake-err" id="errJson" hidden></p>
+
+      <div class="fieldlabel"><span>الفيديو</span><span class="mono">MP4</span></div>
+      <button class="pickrow" id="pickVid">${IC.play}<span class="pn" id="nVid">اختار الفيديو</span><span class="ps mono">MP4</span></button>
+      <p class="intake-err" id="errVid" hidden></p>
+
+      <div class="fieldlabel"><span>الغلاف <i style="font-style:normal;opacity:.6">(اختياري)</i></span><span class="mono">JPG</span></div>
+      <button class="pickrow" id="pickPos">${IC.grid}<span class="pn" id="nPos">من غير غلاف</span><span class="ps mono">IMG</span></button>
+
+      <div class="sheet-foot">
+        <button class="primary" id="addBtn" disabled>أضف المحاضرة</button>
+        <button class="ghost" data-close>إلغاء</button>
+      </div>
+    </div>`;
+  ov.classList.add("open");
+
+  const mk = (accept) => {
+    const i = document.createElement("input");
+    i.type = "file"; i.accept = accept;
+    i.style.cssText = "position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none";
+    ov.appendChild(i); return i;
+  };
+  const inJson = mk(".json,application/json");
+  const inVid = mk("video/mp4,video/*");
+  const inPos = mk("image/*");
+  /* the error belongs under the row it is about: he fixes the file he can see */
+  const err = (where, m) => {
+    ["Json", "Vid", "Pos"].forEach(k => {
+      const e = document.getElementById("err" + k);
+      const row = document.getElementById("pick" + k);
+      if (!e) return;
+      const mine = where === k.toLowerCase();
+      e.hidden = !(mine && m);
+      e.textContent = mine && m ? m : "";
+      if (row) row.classList.toggle("bad", !!(mine && m));
+    });
+  };
+
+  ov.querySelector("#pickJson").addEventListener("click", () => inJson.click());
+  ov.querySelector("#pickVid").addEventListener("click", () => inVid.click());
+  ov.querySelector("#pickPos").addEventListener("click", () => inPos.click());
+
+  inJson.addEventListener("change", async () => {
+    const f = inJson.files?.[0];
+    if (!f) return;
+    err("json", "");
+    let j = null;
+    try { j = JSON.parse(await f.text()); } catch (e) { j = null; }
+    const chk = j ? intakeCheck(j) : { ok: false, msg: "الملف ده مش JSON سليم، أو مش ملف محاضرة." };
+    document.getElementById("nJson").textContent = f.name;
+    if (!chk.ok) { bundle.json = null; bundle.jsonName = f.name; err("json", chk.msg); refreshAdd(); return; }
+    bundle.json = j; bundle.jsonName = f.name;
+    document.getElementById("nJson").textContent = j.meta.title;
+    refreshAdd();
+  });
+  inVid.addEventListener("change", () => {
+    const f = inVid.files?.[0];
+    if (!f) return;
+    err("vid", "");
+    bundle.video = f;
+    document.getElementById("nVid").textContent = f.name + " · " + (f.size / 1048576).toFixed(1) + " ميجا";
+    refreshAdd();
+  });
+  inPos.addEventListener("change", () => {
+    const f = inPos.files?.[0];
+    if (!f) return;
+    bundle.poster = f;
+    document.getElementById("nPos").textContent = f.name;
+    err("pos", "");
+  });
+
+  ov.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeSheet));
+  ov.querySelector("#addBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("addBtn");
+    if (!bundle.json || !bundle.video) return;
+    btn.disabled = true; btn.textContent = "بيتضاف…";
+    err("json", ""); err("vid", "");
+    const r = await intakeAdd(bundle);
+    if (!r.ok) {
+      btn.disabled = false; btn.textContent = "أضف المحاضرة";
+      err(r.where === "vid" ? "vid" : "json", r.msg);
+      refreshAdd();
+      return;
+    }
+    closeSheet();
+    location.hash = "#/l/" + r.id;
+  });
+  refreshAdd();
+}
+
+function refreshAdd() {
+  const b = document.getElementById("addBtn");
+  if (b) b.disabled = !(bundle.json && bundle.video);
+}
+
+function closeSheet() {
+  document.getElementById("overlay").classList.remove("open");
+  setTimeout(() => { document.getElementById("overlay").innerHTML = ""; }, 320);
+}
+
+function attachDemo(l) {
+  /* nothing is fabricated here: if a shipped lecture matches, adopt its content;
+     otherwise the lecture stays "working" until real content arrives. */
+  const shipped = (window.__LECTURES || []).find(x => x && (x.id === l.id || (x.meta && x.meta.id === l.id)));
+  if (shipped && typeof lecFromFile === "function") {
+    const full = lecFromFile(shipped);
+    l.status = "ready";
+    l.placeholder = false;
+    l.video = full.video;
+    l.chapters = full.chapters;
+    l.questions = full.questions;
+    l.terms = full.terms;
+    return;
+  }
+  l.status = "working";
+  l.progress = 100;
+}
+
+function startGenerate() {
+  const ov = document.getElementById("overlay");
+  let sid = sheetPick.subjectId;
+  if (sid === "__new") {
+    const nm = (ov.querySelector("#newSubjName")?.value || "").trim() || "New Subject";
+    const id = "sub-" + Date.now().toString(36);
+    state.subjects.push({ id, name: nm, ar: "", code: "—" });
+    sid = id;
+  }
+  const fname = sheetPick.file?.name || "محاضرة من نص";
+  const title = fname.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " ").slice(0, 48) || "محاضرة جديدة";
+  const lv = sheetPick.level || state.level;
+  const lec = {
+    id: "lec-" + Date.now().toString(36),
+    subjectId: sid,
+    title: title,
+    ar: "مستوى " + lv,
+    status: "working",
+    placeholder: true,
+    progress: 0,
+    step: GEN_STEPS[0],
+    level: lv,
+    source: { name: fname, kind: sheetPick.kind || "text", pages: 0 },
+    video: null,
+    chapters: {},
+    questions: {},
+    terms: [],
+    createdAt: new Date().toISOString()
+  };
+  state.lectures.push(lec);
+  state.level = lv;
+  save();
+  closeSheet();
+  location.hash = "#/gen/" + lec.id;
+}
+
+/* ---------------- generating ---------------- */
+function viewGen(id) {
+  const l = byId(id);
+  const sub = subjById(l?.subjectId);
+  const C = 2 * Math.PI * 88;
+  return `<div class="gen" id="genScreen">
+    <div class="gen-top">
+      <span class="mono">بيتعمل دلوقتي · ${esc(sub?.code || "")}</span>
+      <h2>${esc(l?.title || "محاضرة جديدة")}</h2>
+      <span class="gen-src">من ملف ${esc(l?.source?.name || "المحاضرة")}${l?.source?.pages ? ` · ${plural(l.source.pages, ["صفحة واحدة", "صفحتين", "صفحات", "صفحة"])}` : ""}</span>
+    </div>
+    <div class="gen-mid">
+      <div class="ringwrap">
+        <svg viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(246,243,234,.10)" stroke-width="5"/>
+          <circle id="genArc" cx="100" cy="100" r="88" fill="none" stroke="#8FE0B0" stroke-width="5"
+            stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 100 100)"/>
+        </svg>
+        <div class="ringpct"><span id="genPct">0</span><i>%</i></div>
+      </div>
+      <p class="genstage" id="genStage">${esc(GEN_STEPS[0])}</p>
+      <ul class="steps" id="genSteps">
+        ${GEN_STEPS.map((s, i) => `<li data-i="${i}"><span class="tick">${IC.tick}</span><span>${esc(s)}</span><span class="st"></span></li>`).join("")}
+      </ul>
+    </div>
+    <p class="gen-what">هيطلع لك شرح كامل بأجزائه، وأسئلة متوقعة بإجاباتها وأسبابها، ومصطلحات المحاضرة.</p>
+    <div class="gen-foot">
+      <span id="genEta">باقي حوالي 40 ثانية</span>
+      <button class="gen-cancel" id="genCancel">إلغاء</button>
+    </div>
+  </div>`;
+}
+
+function afterGen(id, resume) {
+  const l = byId(id);
+  if (!l) { location.hash = "#/"; return; }
+  const pctEl = document.getElementById("genPct");
+  const arcEl = document.getElementById("genArc");
+  const stageEl = document.getElementById("genStage");
+  const CIRC = 2 * Math.PI * 88;
+  const stepEls = [...document.querySelectorAll("#genSteps li")];
+  const etaEl = document.getElementById("genEta");
+  let start = resume ? Math.min(70, l.progress || 0) : 0;
+  const DURATION = 13000;
+  const t0 = performance.now() - (start / 100) * DURATION;
+
+  document.getElementById("genCancel").addEventListener("click", () => {
+    l.status = "queued";
+    save();
+    location.hash = "#/s/" + l.subjectId;
+  });
+
+  function tick(now) {
+    const p = Math.min(100, ((now - t0) / DURATION) * 100);
+    const shown = Math.round(p);
+    if (pctEl) pctEl.textContent = shown;
+    if (arcEl) arcEl.setAttribute("stroke-dashoffset", String(CIRC * (1 - p / 100)));
+    const stepIdx = Math.min(GEN_STEPS.length - 1, Math.floor((p / 100) * GEN_STEPS.length));
+    stepEls.forEach((el, i) => {
+      const done = i < stepIdx || p >= 100;
+      el.classList.toggle("done", done);
+      el.classList.toggle("now", i === stepIdx && p < 100);
+      const st = el.querySelector(".st");
+      if (st) st.textContent = done ? "خلص" : i === stepIdx ? "دلوقتي" : "مستني";
+    });
+    if (stageEl && p < 100) stageEl.textContent = GEN_STEPS[stepIdx];
+    if (etaEl) {
+      const left = Math.max(0, Math.round((100 - p) * 0.13));
+      etaEl.textContent = p >= 100 ? "خلص" : left > 0 ? "باقي " + plural(left, ["ثانية واحدة", "ثانيتين", "ثواني", "ثانية"]) : "آخر خطوة";
+    }
+    l.progress = shown;
+    l.step = GEN_STEPS[stepIdx];
+    if (p < 100) requestAnimationFrame(tick);
+    else finish();
+  }
+
+  function finish() {
+    attachDemo(l);
+    l.progress = 100;
+    save();
+    const gen = document.getElementById("genScreen");
+    if (gen) {
+      gen.querySelector(".gen-foot").innerHTML = `<span style="color:#8FE0B0">الفيديو جاهز · ${fmt(dur(l))}</span>
+        <button class="gen-cancel" style="color:#8FE0B0" id="genGo">شوف الشرح ←</button>`;
+      document.getElementById("genGo").addEventListener("click", () => { location.hash = "#/l/" + l.id; });
+    }
+    setTimeout(() => { if (location.hash === "#/gen/" + l.id) location.hash = "#/l/" + l.id; }, 1400);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------------- player ---------------- */
+function viewPlayer(id) {
+  const l = byId(id);
+  if (!l || statusOf(l) !== "ready") { location.hash = "#/"; return ""; }
+  const s = subjById(l.subjectId);
+  const lv = l.levels ? l.lv : state.level;
+  return `<div class="cine">
+    <div class="cine-head">
+      <a class="iconbtn" href="#/s/${l.subjectId}">${IC.back}</a>
+      <span class="mono" style="color:rgba(246,243,234,.42)">${esc(s?.name || "")}</span>
+      <span style="width:38px"></span>
+    </div>
+
+    <div class="stage" id="stage">
+      <video id="vid" playsinline preload="metadata" poster="${posterForLec(l)}" src="${vSrc(l)}"></video>
+      <div class="fsbar" id="fsbar">
+        <button class="pp" id="fspp" aria-label="تشغيل">${IC.play}</button>
+        <span class="time" id="fstime">0:00</span>
+        <button class="fsexit" id="fsexit" aria-label="اقفل">&#10005;</button>
+      </div>
+    </div>
+
+    <div class="finish" id="finish" hidden>
+      <div class="finish-k">خلصت المحاضرة</div>
+      <div class="finish-stats">
+        ${(() => { const a = statCount((l.chapters?.[lv] || []).length, ["جزء واحد", "جزئين", "أجزاء", "جزءًا"]);
+                   const q = statCount((l.questions?.[lv] || []).length, ["سؤال متوقع", "سؤالين متوقعين", "أسئلة متوقعة", "سؤال متوقع"]);
+                   const m = statCount((l.terms || []).length, ["مصطلح واحد", "مصطلحين", "مصطلحات", "مصطلحًا"]);
+                   return `<div><b>${a.num}</b><span>${a.label}</span></div><div><b>${q.num}</b><span>${q.label}</span></div>` + ((l.terms || []).length ? `<div><b>${m.num}</b><span>${m.label}</span></div>` : ""); })()}
+      </div>
+      <div class="finish-btns">
+        <button id="finishQa" class="finish-main">اختبر نفسك</button>
+        <button id="finishAgain">من الأول</button>
+        <button id="finishFs">ملء الشاشة</button>
+      </div>
+      ${nextLec(l) ? `<a class="finish-next" href="#/l/${nextLec(l).id}">
+        <span class="mono">بعدها</span>
+        <span class="fn-t">${esc(nextLec(l).title)}</span>
+        <span class="fn-m">${esc(nextLec(l).ar || "")} · ${fmt(dur(nextLec(l)))}</span>
+      </a>` : ""}
+    </div>
+    <div class="ctrl">
+      <button class="pp" id="pp" aria-label="تشغيل">${IC.play}</button>
+      <div class="scrub" id="scrub"><div class="track"><div class="buf" id="buf"></div><div class="fill" id="fill"></div></div></div>
+      <span class="time" id="time">0:00 / ${fmt(dur(l))}</span>
+      <button class="skip" id="skip" aria-label="الجزء اللي بعده"><svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13" style="transform:scaleX(-1)"><path d="M6 5.5v13l9-6.5-9-6.5Z"/><rect x="16" y="5.5" width="2.4" height="13" rx="1"/></svg></button>
+      <button class="rate" id="rate">1×</button>
+    </div>
+
+    <div class="nowbar"><span class="vtick" id="vtick"></span></div>
+
+    <div class="phead">
+      <span class="mono" style="display:inline-block">محاضرة · <span style="direction:ltr;unicode-bidi:isolate">${esc(l.source?.name || subjById(l.subjectId)?.name || "ملف المحاضرة")}</span></span>
+      <h1>${esc(l.title)}</h1>
+      <p class="ar">${esc(l.ar || "")}</p>
+      <div class="pmeta">
+        <span class="chip green">${plural(l.questions?.[lv]?.length || 0, ["سؤال متوقع", "سؤالين متوقعين", "أسئلة متوقعة", "سؤال متوقع"])}</span>
+        <span class="chip">${plural(l.chapters?.[lv]?.length || 0, ["جزء واحد", "جزئين", "أجزاء", "جزء"])}</span>
+      </div>
+    </div>
+
+    ${l.levels ? `<div class="lvlrow">
+      <span class="lbl">مستوى الشرح</span>
+      ${l.levels ? `<div class="lvlswitch" id="lvlSwitch" role="group" aria-label="مستوى الشرح">
+        ${[18, 12].filter(x => l.levels[x]).map(x => `<button data-lv="${x}" class="${lv === x ? "on" : ""}">${esc(l.levels[x].lvlLabel || levelLabel(x))}</button>`).join("")}
+      </div>` : ""}</div>` : ""}
+
+    <div class="ix-sec"><h2 class="ix-h">المحتوى</h2><div class="toc" id="toc"></div></div>
+    <div class="ix-sec"><h2 class="ix-h">النص</h2><div class="doc" id="doc"></div></div>
+    ${(l.terms || []).length ? `<div class="ix-sec"><h2 class="ix-h">المصطلحات</h2><div id="termsSec"></div></div>` : ""}
+    ${(l.questions?.[lv] || []).length ? `<div class="ix-sec"><h2 class="ix-h">الأسئلة المتوقعة</h2><div id="qaSec"></div></div>
+      <a class="qz-link" href="#/q/${l.id}">اختبر نفسك · ${plural((l.questions?.[lv] || []).length, ["سؤال واحد", "سؤالين", "أسئلة", "سؤال"])}</a>` : ""}
+    ${l.placeholder === false ? "" : `<div class="notebar">الفيديو ده عيّنة من محاضرة تانية. التوليد الفعلي من ملفك لسه مش متوصل — الشكل والتدفق هو اللي بتشوفه دلوقتي.</div>`}
+  </div>`;
+}
+
+function afterPlayer(id) {
+  const l = byId(id);
+  const vid = document.getElementById("vid");
+  const stage = document.getElementById("stage");
+  const fill = document.getElementById("fill");
+  const buf = document.getElementById("buf");
+  const time = document.getElementById("time");
+  const pp = document.getElementById("pp");
+  const rateBtn = document.getElementById("rate");
+  const lv = state.level;
+  let tab = "video";
+  const rates = [1, 1.25, 1.5, 2];
+  let ri = 0;
+
+  const seekTo = t => { try { vid.currentTime = t; } catch (e) {} };
+
+  const pend = window.__SEEK;
+  if (pend && pend.id === l.id) {
+    window.__SEEK = null;
+    const jump = () => { seekTo(pend.t + 0.05); vid.pause(); };
+    if (vid.readyState >= 1) jump();
+    else vid.addEventListener("loadedmetadata", jump, { once: true });
+  }
+
+  function paintChapters() {
+    const chapters = l.chapters?.[state.level] || [];
+    const cur = vid.currentTime || 0;
+    let active = 0;
+    chapters.forEach((c, i) => { if (cur >= c.t) active = i; });
+    document.querySelectorAll(".toc-row").forEach((el, i) => el.classList.toggle("on", i === active));
+    let curBeat = null;
+    document.querySelectorAll(".doc-row").forEach(el => { if (Number(el.dataset.t) <= cur + 0.15) curBeat = el; el.classList.remove("cur"); });
+    if (curBeat) curBeat.classList.add("cur");
+    return active;
+  }
+
+  function chaptersHTML() {
+    const chapters = l.chapters?.[state.level] || [];
+    return chapters.map((c, i) => {
+      /* beats can start inside the same second: one line per second, not two rows reading 0:01 */
+      const merged = [];
+      (c.beats || []).forEach(b => {
+        const sec = Math.floor(b.t);
+        const last = merged[merged.length - 1];
+        if (last && last.sec === sec) last.texts.push(b.text);
+        else merged.push({ sec, t: b.t, texts: [b.text] });
+      });
+      const lines = merged.map(m => `<button class="beat" data-t="${m.t}">
+          <span class="bt">${m.texts.map(mathHTML).join(" ")}</span>
+          <span class="bs">${fmt(m.t)}</span>
+        </button>`).join("");
+      return `<div class="chap" data-t="${c.t}" data-i="${i}">
+        <button class="chap-h" data-t="${c.t}">
+          <span class="t">${fmt(c.t)}</span>
+          <span class="c"><b>${String(i + 1).padStart(2, "0")} · ${bidi(esc(c.title))}</b>${c.text ? `<p>${mathHTML(c.text)}</p>` : ""}</span>
+        </button>
+        ${lines ? `<span class="beats">${lines}</span>` : ""}
+      </div>`;
+    }).join("");
+  }
+  function seenKey() { return l.id + ":" + state.level; }
+  function seenSet() {
+    state.qaSeen = state.qaSeen || {};
+    if (!Array.isArray(state.qaSeen[seenKey()])) state.qaSeen[seenKey()] = [];
+    return state.qaSeen[seenKey()];
+  }
+  function qaHTML() {
+    const qs = l.questions?.[l.levels ? l.lv : state.level] || [];
+    const seen = seenSet();
+    const cards = qs.map((q, i) => {
+      const open = seen.indexOf(i) >= 0;
+      return `<div class="qa${open ? " open" : ""}" data-i="${i}">
+      <button class="qa-h"><span class="n">${String(i + 1).padStart(2, "0")}</span><span class="q">${mathHTML(q.q)}</span><span class="cv">${IC.down}</span></button>
+      <div class="qa-b">
+        <div class="anslab">الإجابة</div>
+        <div class="ans">${mathHTML(q.a)}</div>
+        <div class="why"><span class="whylab">ليه؟ </span>${mathHTML(q.why)}</div>
+        ${q.at_sec != null ? `<button class="qa-hear" data-t="${q.at_sec}">اسمع الجزء: ${bidi(esc(chapterAtFor(l, q.at_sec)?.title || "اللي بيجاوب عليه"))}</button>` : ""}
+      </div>
+    </div>`;
+    }).join("");
+    return `<div class="qhead">
+      <div><h3>الأسئلة المتوقعة</h3><span class="sub">اضغط على السؤال تشوف الإجابة والسبب. الأسئلة دي متوقعة من المحاضرة نفسها.</span></div>
+      <span class="qcount" id="qcount">${seen.length} من ${qs.length}</span>
+    </div>
+    <div class="qbar"><i id="qfill" style="width:${qs.length ? Math.round((seen.length / qs.length) * 100) : 0}%"></i></div>
+    ${cards}
+    <button class="qall" id="qall">${seen.length === qs.length && qs.length ? "اقفل الكل" : "افتح الكل"}</button>`;
+  }
+  function termWhere(en) {
+    const chs = l.chapters?.[state.level] || [];
+    const k = (en || "").toLowerCase();
+    const i = chs.findIndex(c => (c.text || "").toLowerCase().includes(k) || (c.title || "").toLowerCase().includes(k));
+    return i >= 0 ? { i, t: chs[i].t, title: chs[i].title } : null;
+  }
+  function termsHTML() {
+    const terms = l.terms || [];
+    if (!terms.length) {
+      return `<div class="tempty"><b>المحاضرة دي مفيش فيها مصطلحات لسه</b><p>المصطلحات بتتجمّع من شرح المحاضرة نفسها. لما تكون موجودة هتلاقيها هنا: الكلمة بالإنجليزي، معناها بالمصري، والجزء اللي بتتشرح فيه.</p></div>`;
+    }
+    const chs = l.chapters?.[state.level] || [];
+    const cards = terms.map(t => {
+      const w = (t.part && t.t != null)
+        ? { i: t.part - 1, t: t.t, title: chs[t.part - 1]?.title || "" }
+        : termWhere(t.en);
+      return `<div class="tcard" data-en="${esc(t.en)}">
+        <b class="ten" dir="ltr">${esc(t.en)}</b>
+        <span class="tar">${esc(t.ar)}</span>
+        ${w ? `<button class="twhere" data-t="${w.t}"><span class="mono">${String(w.i + 1).padStart(2, "0")}</span><span>${bidi(esc(w.title))}</span><span class="mono">${fmt(w.t)}</span></button>` : ""}
+      </div>`;
+    }).join("");
+    return `<div class="qhead">
+      <div><h3>مصطلحات المحاضرة</h3><span class="sub">عندك ${(() => { const t = statCount(terms.length, ["مصطلح واحد", "مصطلحين", "مصطلحات", "مصطلحًا"]); return (t.num ? t.num + " " : "") + t.label; })()}، كل واحد بمعناه بالمصري والجزء اللي بيتشرح فيه. اضغط الجزء تسمعه من هناك.</span></div>
+    </div>
+    ${cards}`;
+  }
+
+  function tocHTML() {
+    const chs = l.chapters?.[l.levels ? l.lv : state.level] || [];
+    return chs.map((c, i) => `<button class="toc-row" data-t="${c.t}">
+      <span class="tt">${fmt(c.t)}</span>
+      <span class="tx">${bidi(esc(c.title))}</span>
+      <span class="tn">${String(i + 1).padStart(2, "0")}</span>
+    </button>`).join("");
+  }
+  function docHTML() {
+    const chs = l.chapters?.[l.levels ? l.lv : state.level] || [];
+    const rows = [];
+    chs.forEach(c => {
+      (c.beats || []).forEach(b => {
+        const sec = Math.floor(b.t);
+        const last = rows[rows.length - 1];
+        if (last && last.sec === sec) { last.texts.push(b.text); return; }
+        rows.push({ sec, t: b.t, texts: [b.text] });
+      });
+    });
+    return rows.map(r => `<button class="doc-row" data-t="${r.t}">
+      <span class="tt">${fmt(r.t)}</span>
+      <span class="tx">${r.texts.map(mathHTML).join(" ")}</span>
+    </button>`).join("");
+  }
+  function paintPanel() {
+    const toc = document.getElementById("toc");
+    const doc = document.getElementById("doc");
+    if (toc) toc.innerHTML = tocHTML();
+    if (doc) doc.innerHTML = docHTML();
+    const ts = document.getElementById("termsSec");
+    if (ts) ts.innerHTML = termsHTML();
+    const qa = document.getElementById("qaSec");
+    if (qa) qa.innerHTML = qaHTML();
+    bindSections();
+  }
+  function bindSections() {
+    document.querySelectorAll(".toc-row, .doc-row").forEach(el => el.addEventListener("click", e => {
+      e.stopPropagation();
+      seekTo(Number(el.dataset.t) + 0.05);
+      play();
+    }));
+    document.querySelectorAll(".twhere").forEach(b => b.addEventListener("click", () => {
+      seekTo(Number(b.dataset.t) + 0.05);
+      play();
+    }));
+    document.querySelectorAll(".qa-hear").forEach(b => b.addEventListener("click", e => {
+      e.stopPropagation();
+      goSeek(l.id, b.dataset.t);
+    }));
+    const qs = l.questions?.[l.levels ? l.lv : state.level] || [];
+    const countEl = document.getElementById("qcount");
+    const fillEl = document.getElementById("qfill");
+    const allBtn = document.getElementById("qall");
+    function sync() {
+      const seen = seenSet();
+      if (countEl) countEl.textContent = seen.length + " من " + qs.length;
+      if (fillEl) fillEl.style.width = (qs.length ? Math.round((seen.length / qs.length) * 100) : 0) + "%";
+      if (allBtn) allBtn.textContent = (qs.length && seen.length === qs.length) ? "اقفل الكل" : "افتح الكل";
+    }
+    document.querySelectorAll(".qa-h").forEach(h => h.addEventListener("click", () => {
+      const card = h.parentElement;
+      const i = Number(card.dataset.i);
+      card.classList.toggle("open");
+      const seen = seenSet();
+      const at = seen.indexOf(i);
+      if (card.classList.contains("open") && at < 0) seen.push(i);
+      if (!card.classList.contains("open") && at >= 0) seen.splice(at, 1);
+      save();
+      sync();
+    }));
+    if (allBtn) allBtn.addEventListener("click", () => {
+      const seen = seenSet();
+      const openAll = !(qs.length && seen.length === qs.length);
+      document.querySelectorAll(".qa").forEach(card => card.classList.toggle("open", openAll));
+      state.qaSeen[seenKey()] = openAll ? qs.map((_, i) => i) : [];
+      save();
+      sync();
+    });
+    sync();
+  }
+  function paintPanel_old() {
+    const p = document.getElementById("panel");
+    if (!p) return;
+    p.innerHTML = "";
+    if (tab === "video") {
+      paintChapters();
+      p.querySelectorAll(".chap-h, .beat").forEach(el => el.addEventListener("click", e => {
+        e.stopPropagation();
+        seekTo(Number(el.dataset.t) + 0.05);
+        play();
+      }));
+    }
+    if (tab === "terms") {
+      p.querySelectorAll(".twhere").forEach(b => b.addEventListener("click", () => {
+        const vt = document.querySelector('[data-tab="video"]');
+        if (vt) vt.click();
+        seekTo(Number(b.dataset.t) + 0.05);
+        play();
+      }));
+    }
+    if (tab === "qa") {
+      p.querySelectorAll(".qa-hear").forEach(b => b.addEventListener("click", e => {
+        e.stopPropagation();
+        goSeek(l.id, b.dataset.t);
+      }));
+      const qs = l.questions?.[l.levels ? l.lv : state.level] || [];
+      const countEl = document.getElementById("qcount");
+      const fillEl = document.getElementById("qfill");
+      const allBtn = document.getElementById("qall");
+      function sync() {
+        const seen = seenSet();
+        if (countEl) countEl.textContent = seen.length + " من " + qs.length;
+        if (fillEl) fillEl.style.width = (qs.length ? Math.round((seen.length / qs.length) * 100) : 0) + "%";
+        if (allBtn) allBtn.textContent = (qs.length && seen.length === qs.length) ? "اقفل الكل" : "افتح الكل";
+      }
+      p.querySelectorAll(".qa-h").forEach(h => h.addEventListener("click", () => {
+        const card = h.parentElement;
+        const i = Number(card.dataset.i);
+        card.classList.toggle("open");
+        const seen = seenSet();
+        const at = seen.indexOf(i);
+        if (card.classList.contains("open") && at < 0) seen.push(i);
+        if (!card.classList.contains("open") && at >= 0) seen.splice(at, 1);
+        save();
+        sync();
+      }));
+      if (allBtn) allBtn.addEventListener("click", () => {
+        const seen = seenSet();
+        const openAll = !(qs.length && seen.length === qs.length);
+        p.querySelectorAll(".qa").forEach(card => card.classList.toggle("open", openAll));
+        state.qaSeen[seenKey()] = openAll ? qs.map((_, i) => i) : [];
+        save();
+        sync();
+      });
+      sync();
+    }
+  }
+
+  function play() {
+    const p = vid.play();
+    if (p && p.catch) p.catch(() => {});
+    stage.classList.add("playing");
+    pp.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><rect x="7" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1"/></svg>';
+  }
+  function pause() {
+    vid.pause();
+    stage.classList.remove("playing");
+    pp.innerHTML = IC.play;
+  }
+  const rail = document.getElementById("rail");
+  let railAt = -1;
+  function paintRail() {
+    if (!rail) return;
+    const chs = l.chapters?.[state.level] || [];
+    let ai = 0;
+    chs.forEach((c, i) => { if ((vid.currentTime || 0) >= c.t) ai = i; });
+    if (ai === railAt) return;
+    railAt = ai;
+    [...rail.children].forEach((el, i) => {
+      el.classList.toggle("on", i === ai);
+      el.classList.toggle("done", i < ai);
+    });
+    const act = rail.children[ai];
+    if (act) act.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }
+  if (rail) {
+    rail.querySelectorAll(".rpill").forEach(el => el.addEventListener("click", () => {
+      seekTo(Number(el.dataset.t) + 0.05);
+      play();
+    }));
+  }
+  const skipBtn = document.getElementById("skip");
+  if (skipBtn) skipBtn.addEventListener("click", () => {
+    const chs = l.chapters?.[state.level] || [];
+    const cur = vid.currentTime || 0;
+    const nxt = chs.find(c => c.t > cur + 0.6);
+    if (nxt) { seekTo(nxt.t + 0.05); play(); }
+  });
+  const finishCard = document.getElementById("finish");
+  vid.addEventListener("ended", () => {
+    stage.classList.remove("playing");
+    if (vtick) { clearTimeout(vtickTimer); vtick.classList.remove("on"); }
+    if (finishCard) {
+      finishCard.hidden = false;
+      setTimeout(() => finishCard.scrollIntoView({ block: "nearest", behavior: "smooth" }), 250);
+    }
+  });
+  if (finishCard) {
+    const fq = document.getElementById("finishQa");
+    const fa = document.getElementById("finishAgain");
+    if (fq) fq.addEventListener("click", () => { location.hash = "#/q/" + l.id; });
+    if (fa) fa.addEventListener("click", () => { seekTo(0); play(); finishCard.scrollIntoView({ block: "start", behavior: "smooth" }); });
+    const ffs = document.getElementById("finishFs");
+    if (ffs) ffs.addEventListener("click", () => fsEnter());
+  }
+  paintRail();
+
+  /* ---- fullscreen stage: tap the video, tap again to come back ---- */
+  let fsOn = false;
+  const stageHome = stage.parentElement;
+  let stageAnchor = stage.nextElementSibling;
+  function fsEnter() {
+    if (fsOn) return;
+    fsOn = true;
+    stageAnchor = stage.nextElementSibling;
+    document.body.appendChild(stage); // outside any transformed ancestor, so fixed = viewport
+    stage.classList.add("fs");
+    document.documentElement.classList.add("fs-lock");
+    try { if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {}); } catch (e) {}
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } catch (e) {}
+    try { history.pushState({ fs: 1 }, ""); } catch (e) {}
+  }
+  function fsExit() {
+    if (!fsOn) return;
+    fsOn = false;
+    stage.classList.remove("fs");
+    if (stageHome && stage.parentElement !== stageHome) stageHome.insertBefore(stage, stageAnchor);
+    document.documentElement.classList.remove("fs-lock");
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  }
+  window.addEventListener("popstate", () => fsExit());
+  vid.addEventListener("click", () => { if (fsOn) fsExit(); else fsEnter(); });
+  const fspp = document.getElementById("fspp");
+  const fstime = document.getElementById("fstime");
+  const fsExitBtn = document.getElementById("fsexit");
+  if (fspp) fspp.addEventListener("click", e => { e.stopPropagation(); vid.paused ? play() : pause(); });
+  if (fsExitBtn) fsExitBtn.addEventListener("click", e => { e.stopPropagation(); fsExit(); });
+  const endfs = document.getElementById("endfs");
+
+
+  /* ---- in-video ticker: part title + the English term in it ---- */
+  const vtick = document.getElementById("vtick");
+  let vtickAt = -1, vtickTimer = null;
+  function latinTerm(txt) {
+    const m = (txt || "").match(/[A-Za-z][A-Za-z0-9 \-\/]{2,26}/);
+    return m ? m[0].trim().replace(/[\s\-\/\.]+$/, "") : "";
+  }
+  function paintTick() {
+    if (!vtick) return;
+    const chs = l.chapters?.[state.level] || [];
+    let ai = 0;
+    chs.forEach((c, i) => { if ((vid.currentTime || 0) >= c.t) ai = i; });
+    if (ai === vtickAt) return;
+    vtickAt = ai;
+    const c = chs[ai];
+    if (!c) return;
+    const own = (l.terms || []).find(t => t.part === ai + 1);
+    const term = own ? own.en : latinTerm(c.text);
+    vtick.dataset.term = term || "";
+    vtick.innerHTML = `<span class="vt-n">${String(ai + 1).padStart(2, "0")}</span><span class="vt-t">${bidi(esc(c.title))}</span>${term ? `<span class="vt-e" dir="ltr">${esc(term)}</span><span class="vt-go">المصطلح</span>` : ""}`;
+    vtick.classList.add("on");
+    clearTimeout(vtickTimer);
+    vtickTimer = setTimeout(() => vtick.classList.remove("on"), 4200);
+  }
+  paintTick();
+  if (vtick) vtick.addEventListener("click", e => {
+    e.stopPropagation();
+    const want = (vtick.dataset.term || "").toLowerCase();
+    const tt = document.querySelector('[data-tab="terms"]');
+    if (!tt) return;
+    tt.click();
+    if (!want) return;
+    // the tab switch re-renders the panel, so wait for the cards to exist
+    let tries = 0;
+    const mark = () => {
+      const cards = [...document.querySelectorAll(".tcard")];
+      if (!cards.length && tries++ < 8) return setTimeout(mark, 90);
+      const card = cards.find(c => (c.dataset.en || "").toLowerCase() === want)
+        || cards.find(c => want.includes((c.dataset.en || "").toLowerCase()))
+        || cards.find(c => (c.dataset.en || "").toLowerCase().includes(want));
+      if (!card) return;
+      card.classList.add("hit");
+      card.scrollIntoView({ block: "center", behavior: "smooth" });
+      setTimeout(() => card.classList.remove("hit"), 2800);
+    };
+    setTimeout(mark, 60);
+  });
+
+  const bp = document.getElementById("bigplay");
+  if (bp) bp.addEventListener("click", play);
+  pp.addEventListener("click", () => (vid.paused ? play() : pause()));
+  vid.addEventListener("play", () => { stage.classList.add("playing"); });
+  vid.addEventListener("pause", () => { stage.classList.remove("playing"); pp.innerHTML = IC.play; });
+  vid.addEventListener("timeupdate", () => {
+    const d = vid.duration || dur(l);
+    const p = Math.min(1, vid.currentTime / d);
+    if (fill) fill.style.width = (p * 100) + "%";
+    if (time) time.textContent = fmt(vid.currentTime) + " / " + fmt(d);
+    if (tab === "video") paintChapters();
+    paintRail();
+    paintTick();
+    if (fstime) fstime.textContent = fmt(vid.currentTime) + " / " + fmt(d);
+    const chs = l.chapters?.[state.level] || [];
+    let ai = 0;
+    chs.forEach((c, i) => { if ((vid.currentTime || 0) >= c.t) ai = i; });
+    const numEl = document.getElementById("nowchapNum"), ttlEl = document.getElementById("nowchapTitle");
+    if (numEl && chs[ai]) numEl.textContent = String(ai + 1).padStart(2, "0");
+    if (ttlEl && chs[ai]) ttlEl.textContent = chs[ai].title;
+    state.progress = state.progress || {};
+    state.progress[pk(l)] = p;
+    if (Math.floor(vid.currentTime) % 5 === 0) save();
+  });
+  vid.addEventListener("progress", () => {
+    if (!vid.buffered.length) return;
+    const d = vid.duration || 1;
+    if (buf) buf.style.width = (vid.buffered.end(vid.buffered.length - 1) / d * 100) + "%";
+  });
+  document.getElementById("scrub").addEventListener("click", e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = 1 - (e.clientX - r.left) / r.width; // RTL: progress grows right-to-left
+    seekTo(Math.max(0, Math.min(1, x)) * (vid.duration || dur(l)));
+  });
+  rateBtn.addEventListener("click", () => {
+    ri = (ri + 1) % rates.length;
+    vid.playbackRate = rates[ri];
+    rateBtn.textContent = rates[ri] + "×";
+  });
+
+  document.querySelectorAll("#lvlSwitch [data-lv]").forEach(b => b.addEventListener("click", () => {
+    const nv = Number(b.dataset.lv);
+    if (!l.levels || !l.levels[nv] || nv === l.lv) return;
+    applyLevel(l, nv);
+    save();
+    if (typeof document.startViewTransition === "function") document.startViewTransition(route);
+    else route();
+  }));
+  document.querySelectorAll("#lvlSeg [data-level]").forEach(b => b.addEventListener("click", () => {
+    const nv = Number(b.dataset.level);
+    if (nv === state.level) return;
+    state.level = nv;
+    save();
+    document.querySelectorAll("#lvlSeg [data-level]").forEach(x => x.classList.toggle("on", x === b));
+    const hint = document.getElementById("lvlHint");
+    if (hint) hint.textContent = nv === 12 ? "شرح مبسّط — أهدى وأبسط" : "شرح كامل — بالمصطلحات";
+    const p = document.getElementById("panel");
+    if (p) { p.style.opacity = ".25"; }
+    setTimeout(() => { paintPanel(); if (p) p.style.opacity = "1"; }, 420);
+  }));
+  function drawTicks() {
+    const d = vid.duration || dur(l);
+    const track = document.querySelector(".scrub .track");
+    if (!track || !d) return;
+    track.querySelectorAll(".ctick").forEach(t => t.remove());
+    (l.chapters?.[state.level] || []).forEach(c => {
+      const s = document.createElement("span");
+      s.className = "ctick";
+      s.style.right = ((c.t / d) * 100) + "%";
+      track.appendChild(s);
+    });
+  }
+  vid.addEventListener("loadedmetadata", drawTicks, { once: true });
+  drawTicks();
+
+  paintPanel();
+  if (state.progress[pk(l)] > 0.02) {
+    vid.addEventListener("loadedmetadata", () => seekTo(state.progress[pk(l)] * (vid.duration || dur(l))), { once: true });
+  }
+}
+
+/* which chapter holds a given second - shared by the player, the questions tab and the quiz */
+function chapterAtFor(l, t) {
+  const chs = l.chapters?.[18] || [];
+  let hit = null;
+  chs.forEach(c => { if (Number(t) >= c.t - 0.5) hit = c; });
+  return hit;
+}
+
+/* ---------------- quiz: اختبر نفسك ---------------- */
+function quizStore() { state.quiz = state.quiz || {}; return state.quiz; }
+function quizResult(l) {
+  const r = quizStore()[pk(l) + "-" + (l.levels ? l.lv : state.level)];
+  return r && r.total ? r : null;
+}
+
+function viewQuiz(id) {
+  const l = byId(id);
+  if (!l || statusOf(l) !== "ready") { location.hash = "#/"; return ""; }
+  const qs = l.questions?.[l.levels ? l.lv : state.level] || [];
+  const head = `<div class="cine-head">
+      <a class="iconbtn" href="#/l/${l.id}">${IC.back}</a>
+      <span class="qz-kicker">اختبر نفسك</span>
+      <span style="width:38px"></span>
+    </div>`;
+  if (!qs.length) {
+    return `<div class="cine">${head}<div class="qz-empty">
+      <b>المحاضرة دي مفيش فيها أسئلة لسه</b>
+      <p>الأسئلة المتوقعة بتتطلع من المحاضرة نفسها، وبتتغير مع مستوى الشرح.</p>
+      <a class="qz-back" href="#/l/${l.id}">ارجع للشرح</a>
+    </div></div>`;
+  }
+  return `<div class="cine">${head}
+    <div class="qz" id="qz">
+      <div class="qz-head"><span class="qz-lec">${esc(l.title)}</span><span class="qz-n" id="qzN"></span></div>
+      <div class="qz-bar"><i id="qzFill" style="width:0%"></i></div>
+      <div class="qz-body" id="qzBody"></div>
+    </div>
+  </div>`;
+}
+
+function afterQuiz(id) {
+  const l = byId(id);
+  if (!l) return;
+  const qs = l.questions?.[l.levels ? l.lv : state.level] || [];
+  const body = document.getElementById("qzBody");
+  if (!body) return;
+  const nEl = document.getElementById("qzN");
+  const fill = document.getElementById("qzFill");
+  const n = qs.length;
+  let idx = 0;
+  const marks = [];
+  const pad = v => String(v).padStart(2, "0");
+  const swap = () => { body.classList.remove("in"); void body.offsetWidth; body.classList.add("in"); };
+
+  function paint() {
+    if (idx >= n) { done(); return; }
+    nEl.textContent = "سؤال " + (idx + 1) + " من " + n;
+    fill.style.width = Math.round((idx / n) * 100) + "%";
+    const q = qs[idx];
+    body.innerHTML = `<div class="qz-card">
+      <div class="qz-q">${mathHTML(q.q)}</div>
+      <button class="qz-reveal" id="qzReveal">شوف الإجابة</button>
+      <div class="qz-a" id="qzA" hidden>
+        <div class="anslab">الإجابة</div>
+        <div class="ans">${mathHTML(q.a)}</div>
+        <div class="why"><span class="whylab">ليه؟ </span>${mathHTML(q.why)}</div>
+        ${q.at_sec != null ? (() => { const c = chapterAtFor(l, q.at_sec); const chs = l.chapters?.[l.levels ? l.lv : state.level] || []; const i = chs.indexOf(c); return `<button class="qz-hear" data-t="${q.at_sec}"><span class="mono">${i >= 0 ? String(i + 1).padStart(2, "0") : ""}</span><span>${bidi(esc(c?.title || "اللي بيجاوب عليه"))}</span><span class="mono">${fmt(q.at_sec)}</span></button>`; })() : ""}
+        <div class="qz-grade">
+          <span class="qz-glab">جبتها؟</span>
+          <button class="qz-ok" data-ok="1">صح</button>
+          <button class="qz-no" data-ok="0">لأ</button>
+        </div>
+      </div>
+    </div>`;
+    swap();
+    document.getElementById("qzReveal").addEventListener("click", e => {
+      const a = document.getElementById("qzA");
+      a.hidden = false;
+      e.currentTarget.style.display = "none";
+      a.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+    const hear = body.querySelector(".qz-hear");
+    if (hear) hear.addEventListener("click", () => goSeek(l.id, hear.dataset.t));
+    body.querySelectorAll(".qz-grade button").forEach(b => b.addEventListener("click", () => {
+      marks[idx] = b.dataset.ok === "1";
+      idx++;
+      paint();
+    }));
+  }
+
+  function done() {
+    const ok = marks.filter(Boolean).length;
+    quizStore()[l.id + "-" + state.level] = { ok, total: n, at: new Date().toISOString() };
+    save();
+    nEl.textContent = "النتيجة";
+    fill.style.width = "100%";
+    const line = ok === n
+      ? "كلهم صح. المحاضرة دي معاك."
+      : ok >= Math.ceil(n * 0.7)
+        ? "كويس. راجع اللي غلطت فيه تحت."
+        : "محتاج ترجع للشرح تاني. الأسئلة اللي غلطت فيها تحت.";
+    const rows = qs.map((q, i) => `<div class="qz-row ${marks[i] ? "ok" : "no"}">
+        <span class="n">${pad(i + 1)}</span>
+        <span class="t">${mathHTML(q.q)}</span>
+        ${q.at_sec != null ? `<button class="qz-rev" data-t="${q.at_sec}">راجع · ${fmt(q.at_sec)}</button>` : ""}
+        <span class="m">${marks[i] ? IC.tick : "&#10005;"}</span>
+      </div>`).join("");
+    body.innerHTML = `<div class="qz-done">
+      <div class="qz-score"><b>${ok}</b><span>من ${n}</span></div>
+      <p class="qz-line">${line}</p>
+      <div class="qz-rows">${rows}</div>
+      <div class="qz-acts">
+        <button id="qzAgain">اختبر تاني</button>
+        <a href="#/l/${l.id}">ارجع للمحاضرة</a>
+      </div>
+    </div>`;
+    swap();
+    body.querySelectorAll(".qz-rev").forEach(b => b.addEventListener("click", () => goSeek(l.id, b.dataset.t)));
+    document.getElementById("qzAgain").addEventListener("click", () => { idx = 0; marks.length = 0; paint(); });
+  }
+
+  paint();
+}
+
+/* فهم — core: state, router, home, subject */
+
+const LS = "fahm.state.v2";
+
+const IC = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  playBig: '<svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="20" height="20"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="18" height="18"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="16" height="16"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 016.5 18H19v3H6.5"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c1.2-3.6 4-5.3 7.2-5.3S18 16.4 19.2 20" stroke-linecap="round"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3.5A2.5 2.5 0 006.5 21h11a2.5 2.5 0 002.5-2.5V15" stroke-linecap="round"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg>',
+  tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" width="10" height="10"><path d="M5 12.5l4.5 4.5L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  chevL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="16" height="16"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* Every lecture the app shows comes from a lecture.json embedded at build time
+   (window.__LECTURES). No lecture content lives in the app code. */
+const POSTER_BY_VIDEO = { "pagerank-720.mp4": "C", "os-scheduling.mp4": "A" };
+function subjectIdFromName(name) {
+  const n = String(name || "").trim().toLowerCase();
+  const pool = (window.__SUBJECTS || SEED.subjects || []);
+  const hit = pool.find(x => x.name.toLowerCase() === n || (x.ar || "") === String(name || "").trim() || (x.code || "").toLowerCase() === n);
+  return hit ? hit.id : "subj-" + n.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/* one lecture, two depths: variants share a group_id and are shown as one entry */
+function makeGroup(vs) {
+  const levels = {};
+  vs.forEach(v => { levels[v.lvl === 12 ? 12 : 18] = v; });
+  const base = levels[18] || levels[12];
+  const g = Object.assign({}, base);
+  g.levels = levels;
+  g.group = base.group;
+  g.lv = (state && state.lvPick && state.lvPick[g.group]) || (levels[18] ? 18 : 12);
+  return g;
+}
+function applyLevel(g, lv) {
+  if (!g || !g.levels || !g.levels[lv]) return g;
+  const keep = g.levels;
+  Object.assign(g, g.levels[lv]);
+  g.levels = keep;
+  g.lv = lv;
+  if (state.lvPick) state.lvPick[g.group] = lv;
+  return g;
+}
+function regroup(list) {
+  const singles = [], groups = {};
+  list.forEach(l => {
+    if (!l) return;
+    if (!l.group) { singles.push(l); return; }
+    (groups[l.group] = groups[l.group] || []).push(l);
+  });
+  const out = singles.slice();
+  Object.keys(groups).forEach(k => {
+    const vs = groups[k];
+    out.push(vs.length > 1 ? makeGroup(vs) : vs[0]);
+  });
+  return out;
+}
+/* progress and quiz scores belong to a variant, because the content differs */
+function pk(l) { return l && l.levels ? l.id + ":" + l.lv : (l ? l.id : ""); }
+
+function lecFromFile(j) {
+  const meta = j.meta || {};
+  const parts = (j.parts || []).map(p => ({ ...p }));
+  const beatsOf = pid => (parts.find(p => p.id === pid) || {}).beats || [];
+  const chapters = (j.chapters || []).map(c => {
+    const chParts = parts.filter(p => (c.part_ids || []).includes(p.id));
+    const beats = chParts.reduce((acc, p) => acc.concat((p.beats || []).map(b => ({ t: b.start_sec, text: b.text }))), []);
+    const summaries = chParts.map(p => p.summary).filter(Boolean);
+    return {
+      t: c.start_sec,
+      title: c.title,
+      part_ids: c.part_ids || [],
+      beats,
+      text: summaries.length ? summaries.join(" ") : ""
+    };
+  });
+  const questions = (j.questions || []).map(q => ({
+    q: q.question, a: q.answer, why: q.reason,
+    part_ids: q.part_ids || null, at_sec: q.at_sec == null ? null : q.at_sec
+  }));
+  const partIndex = pid => { const k = parts.findIndex(p => p.id === pid); return k >= 0 ? k + 1 : null; };
+  const terms = (j.terms || []).map(t => ({
+    en: t.term, ar: t.definition_ar || "", def: t.definition || "",
+    part: partIndex(t.part_id), t: t.at_sec == null ? null : t.at_sec
+  }));
+  const slug = String(meta.title || "lecture").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return {
+    id: meta.id ? String(meta.id) : "lec-" + (slug || "lecture"),
+    subjectId: subjectIdFromName(meta.subject),
+    subjectName: String(meta.subject || "").trim(),
+    title: meta.title || "محاضرة",
+    ar: "",
+    status: "ready",
+    placeholder: false,
+    source: { name: meta.source || "", kind: "pipeline", pages: 0 },
+    video: { src: meta.video, poster: meta.poster || POSTER_BY_VIDEO[meta.video] || "A", duration: meta.duration_sec || 0 },
+    chapters: { 18: chapters, 12: chapters },
+    questions: { 18: questions, 12: questions },
+    terms,
+    parts,
+    group: meta.group_id ? String(meta.group_id) : null,
+    lvl: meta.level === 12 ? 12 : meta.level === 18 ? 18 : null,
+    lvlLabel: String(meta.level_label_ar || "").trim() || null,
+    single: true,
+    createdAt: meta.generated_by || ""
+  };
+}
+
+let state = load();
+
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LS) || "null");
+    if (raw && raw.lectures) return raw;
+  } catch (e) {}
+  const files = window.__LECTURES || [];
+  const subjects = SEED.subjects.map(s => ({ ...s }));
+  window.__SUBJECTS = subjects;
+  files.forEach(j => {
+    const name = String((j.meta || {}).subject || "").trim();
+    if (!name) return;
+    if (subjects.some(s => s.name.toLowerCase() === name.toLowerCase())) return;
+    const id = "subj-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    subjects.push({ id, name, ar: name, code: "" });
+  });
+  return {
+    level: 18,
+    subjects,
+    lectures: regroup(files.map(lecFromFile)),
+    progress: {},
+    quiz: {},
+    lvPick: {},
+    seen: false
+  };
+}
+function save() {
+  try {
+    /* lectures added on this device keep their files in IndexedDB, not in localStorage:
+       a blob url dies with the page, so only the bundled ones are written here */
+    const copy = Object.assign({}, state, { lectures: state.lectures.filter(l => !l.local && !l.remote) });
+    localStorage.setItem(LS, JSON.stringify(copy));
+  } catch (e) {}
+}
+function fmt(s) {
+  /* floor, never round up: a duration is the time already passed */
+  s = Math.max(0, Math.floor(s || 0));
+  const m = Math.floor(s / 60), r = s % 60;
+  return m + ":" + String(r).padStart(2, "0");
+}
+function posterForLec(l){ const k = l && l.video && l.video.src; return (window.__POSTERS && window.__POSTERS[k]) || posterSrc(posterOf(l)); }
+function posterSrc(p){ return window.__POSTER || ""; }
+function bidi(str) {
+  return String(str).replace(/[A-Za-z0-9][A-Za-z0-9 .,+\-=()\/:'\u2019\u00d7%]*/g, function (m) {
+    var trail = m.match(/\s+$/); trail = trail ? trail[0] : "";
+    return "\u2068" + m.slice(0, m.length - trail.length) + "\u2069" + trail;
+  });
+}
+function escRaw(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+/* Arabic sentence stays intact; every number run is isolated, and a calculation goes on its own
+   left-to-right line so it never reorders or reads backwards. */
+/* Arabic sentence with English technical terms: each latin run is isolated so it neither
+   reorders the sentence nor steals its punctuation. */
+function arChunk(t) {
+  const s = escRaw(t).replace(/[A-Za-z][A-Za-z0-9\u2019'\u2019\-]*(?:[ \u00a0]+[A-Za-z][A-Za-z0-9\u2019'\u2019\-]*)*/g,
+    m => m.length <= 28 ? '<span class="ltr" dir="ltr">' + m + '</span>' : '\u2068' + m + '\u2069');
+  /* a term and the punctuation that follows it are one unit: no break, no orphan mark */
+  return s.replace(/(<\/span>|\u2069)([\u061f?!.,\u060c:])/g, '$1\u2060$2');
+}
+function mathHTML(text) {
+  const s = String(text == null ? "" : text);
+  const re = /[0-9][0-9A-Za-z\s.,+\-\u2212\u00d7\u00f7*\/=()%]*[0-9)%.]/g;
+  const parts = [];
+  let last = 0, m;
+  while ((m = re.exec(s)) !== null) {
+    if (m.index > last) parts.push({ t: "ar", v: s.slice(last, m.index) });
+    const raw = m[0];
+    parts.push({ t: "math", v: raw.trim(), eq: /[=+\u00d7\u00f7]/.test(raw) && raw.trim().length > 3 });
+    last = m.index + raw.length;
+  }
+  if (last < s.length) parts.push({ t: "ar", v: s.slice(last) });
+
+  let out = "";
+  parts.forEach((p, i) => {
+    if (p.t === "math") {
+      out += p.eq
+        ? `<b class="eq" dir="ltr">${escRaw(p.v)}</b>`
+        : `<bdi dir="ltr">${escRaw(p.v)}</bdi>`;
+      return;
+    }
+    const txt = p.v.replace(/\s+$/, "");
+    const nxt = parts[i + 1];
+    const bare = txt.replace(/[\u060c,:\s]/g, "");
+    const shortConnector = bare.length <= 14 && !/[.:]/.test(txt) && nxt && nxt.t === "math" && nxt.eq;
+    out += shortConnector
+      ? `<span class="eqlab">${escRaw(txt.replace(/^[\u060c,\s]+/, ""))}</span>`
+      : arChunk(p.v);
+  });
+  return out;
+}
+function statCount(n, forms) {
+  if (n === 0) return { num: "0", label: forms[2] };
+  if (n === 1) return { num: "", label: forms[0] };
+  if (n === 2) return { num: "", label: forms[1] };
+  const t = n % 100;
+  if (t >= 3 && t <= 10) return { num: String(n), label: forms[2] };
+  return { num: String(n), label: forms[3] };
+}
+function plural(n, forms) {
+  if (n === 1) return forms[0];
+  if (n === 2) return forms[1];
+  const t = n % 100;
+  if (t >= 3 && t <= 10) return n + " " + forms[2];
+  return n + " " + forms[3];
+}
+function attachContent(id, payload) {
+  const l = byId(id);
+  if (!l || !payload) return false;
+  if (payload.video) l.video = payload.video;
+  if (payload.chapters) l.chapters = payload.chapters;
+  if (payload.questions) l.questions = payload.questions;
+  if (payload.terms) l.terms = payload.terms;
+  if (payload.source) l.source = payload.source;
+  l.placeholder = false;
+  l.status = "ready";
+  l.progress = 100;
+  save();
+  if (location.hash.indexOf("#/l/" + l.id) === 0 || location.hash.indexOf("#/gen/" + l.id) === 0) route();
+  return true;
+}
+function esc(t) { return bidi(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function byId(id) { return state.lectures.find(l => l.id === id); }
+/* a question knows the second it is answered in the lecture; tapping it opens the player there */
+function goSeek(lecId, t) {
+  window.__SEEK = { id: lecId, t: Number(t) || 0 };
+  location.hash = "#/l/" + lecId;
+}
+function dur(l) { return (l && (l.video?.duration || l.secs)) || 0; }
+function statusOf(l) { return (l && (l.status || l.state)) || "queued"; }
+function vSrc(l) { return (l && (l.video?.src || l.media)) || ""; }
+function posterOf(l) { return (l && (l.video?.poster || l.poster)) || "A"; }
+function subjById(id) { return state.subjects.find(s => s.id === id); }
+function nextLec(l) {
+  if (!l) return null;
+  const ls = lecturesOf(l.subjectId).filter(x => statusOf(x) === "ready");
+  const i = ls.findIndex(x => x.id === l.id);
+  return i >= 0 && ls[i + 1] ? ls[i + 1] : null;
+}
+function lecturesOf(sid) { return state.lectures.filter(l => l.subjectId === sid); }
+function readyCount(sid) { return lecturesOf(sid).filter(l => statusOf(l) === "ready").length; }
+function allReady() { return state.lectures.filter(l => statusOf(l) === "ready"); }
+function levelLabel(lv) { return lv === 12 ? "شرح مبسّط" : "شرح كامل"; }
+function todayLabel() {
+  try {
+    return new Date().toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" });
+  } catch (e) {
+    const d = new Date();
+    return d.getDate() + "/" + (d.getMonth() + 1);
+  }
+}
+
+/* ---------- shared chrome ---------- */
+function topbar() {
+  return `<div class="topbar">
+    <div class="brand"><b>فهم</b><span>FAHM</span></div>
+    <div class="avatar">S</div>
+  </div>`;
+}
+function nav(active) {
+  return `<nav class="nav">
+    <a href="#/" class="${active === "home" ? "on" : ""}">${IC.grid}<span>موادي</span></a>
+    <button class="add" data-open-sheet aria-label="محاضرة جديدة">${IC.plus}</button>
+    <a href="#/me" class="${active === "me" ? "on" : ""}">${IC.user}<span>حسابي</span></a>
+  </nav>`;
+}
+
+/* ---------- home ---------- */
+function resumeStrip() {
+  const open = state.lectures.filter(l => statusOf(l) === "ready" && (state.progress[pk(l)] || 0) > 0.02 && (state.progress[pk(l)] || 0) < 0.97);
+  if (!open.length) return "";
+  const l = open.slice(-1)[0];
+  const p = state.progress[pk(l)] || 0;
+  return `<a class="resume" href="#/l/${l.id}">
+    <span class="resume-k">كمّل من هنا</span>
+    <span class="resume-t">${esc(l.title)}</span>
+    <span class="resume-m">وقفت عند ${fmt(Math.round(p * dur(l)))} من ${fmt(dur(l))}</span>
+    <span class="resume-go">${IC.play}</span>
+    <span class="resume-bar"><i style="width:${Math.round(p * 100)}%"></i></span>
+  </a>`;
+}
+
+function emptyHome() {
+  return `<div class="empty">
+    <span class="mono">من هنا</span>
+    <b>لسه مفيش محاضرات</b>
+    <p>اختار ملف المحاضرة والفيديو بتاعها، وبتتضاف على جهازك بفصولها وأسئلتها. كل مادة بتتجمع لوحدها.</p>
+    <button class="empty-cta" data-open-sheet>${IC.upload} ارفع أول محاضرة</button>
+  </div>`;
+}
+function emptySubject() {
+  return `<button class="door" data-open-sheet style="margin-top:16px">
+      <span class="mono">أول محاضرة في المادة دي</span>
+      <b>ارفع محاضرة، وخد الشرح</b>
+      <small>ملف المحاضرة والفيديو بتاعها، وبتتضاف بفصولها وأسئلتها ومصطلحاتها زي ما هي في الملف.</small>
+      <span class="go">${IC.upload} ارفع المحاضرة</span>
+    </button>
+    <div class="promise">
+      <div class="pl"><span class="mono">01</span><div><b>شرح، مش تلخيص</b><span>بيبدأ من الفكرة ومثال من الحياة، وبعدين المصطلح الإنجليزي.</span></div></div>
+      <div class="pl"><span class="mono">02</span><div><b>أسئلة متوقعة</b><span>كل سؤال بإجابته، وليه هو متوقع من المحاضرة دي.</span></div></div>
+      <div class="pl"><span class="mono">03</span><div><b>درجتين لنفس المحاضرة</b><span>شرح كامل أو شرح مبسّط، لنفس المحاضرة.</span></div></div>
+    </div>`;
+}
+
+function viewHome() {
+  const ready = allReady();
+  const subs = state.subjects.filter(s => lecturesOf(s.id).length);
+  const rows = [];
+  subs.forEach(sub => {
+    const ls = lecturesOf(sub.id);
+    if (!ls.length) return;
+    rows.push(`<div class="ix-sub"><span class="ix-sub-n">${esc(sub.name)}</span><span class="ix-sub-c">${plural(ls.length, ["محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة"])}</span></div>`);
+    ls.forEach((l, i) => {
+      const pr = state.progress[pk(l)] || 0;
+      const pct = Math.round(pr * 100);
+      const here = pr > 0.02 && pr < 0.97;
+      const st = statusOf(l);
+      const stateWord = st === "working" ? "بتتجهز" : st === "failed" ? "فشلت" : st === "queued" ? "في الطابور" : "";
+      rows.push(`<a class="ix-row ${st}" href="#/l/${l.id}">
+        <span class="ix-n">${String(i + 1).padStart(2, "0")}</span>
+        <span class="ix-main">
+          <span class="ix-t">${esc(l.title)}</span>
+          <span class="ix-m">${fmt(dur(l))} · ${plural((l.chapters?.[l.levels ? l.lv : 18] || []).length, ["جزء واحد", "جزئين", "أجزاء", "جزء"])}${(l.questions?.[l.levels ? l.lv : 18] || []).length ? ` · ${plural((l.questions?.[l.levels ? l.lv : 18] || []).length, ["سؤال متوقع", "سؤالين متوقعين", "أسئلة متوقعة", "سؤال متوقع"])}` : ""}</span>
+          ${here ? `<span class="ix-here">وقفت عند ${fmt(Math.round(pr * dur(l)))}</span>` : ""}
+        </span>
+        ${stateWord ? `<span class="ix-state ${st}">${stateWord}</span>` : ""}
+      </a>`);
+    });
+  });
+
+  return `<div class="screen ix">
+    <div class="ix-top">
+      <b class="ix-brand">فهم</b>
+      <div class="ix-acts">
+        <a class="ix-quiet" href="#/me">حسابي</a>
+        <button class="ix-add" data-open-sheet>محاضرة +</button>
+      </div>
+    </div>
+    <h1 class="ix-h">محاضراتك</h1>
+    ${rows.length ? `<div class="ix-list">${rows.join("")}</div>`
+      : `<div class="ix-empty"><b>مفيش محاضرات لسه</b><p>أضف محاضرة من ملفها، وهتلاقيها هنا في اللستة.</p><button class="ix-act ix-add" data-open-sheet>+ محاضرة</button></div>`}
+  </div>`;
+}
+
+function lecRow(l, i) {
+  const idx = String(i + 1).padStart(2, "0");
+  const st = statusOf(l);
+  const stateIcon = st === "ready" ? IC.play
+    : st === "working" ? '<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="15" height="15"><path d="M12 3a9 9 0 019 9" stroke-linecap="round"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="14" height="14"><circle cx="12" cy="12" r="7.5"/><path d="M12 8v4.2l2.6 1.6" stroke-linecap="round"/></svg>';
+  const href = st === "ready" ? `#/l/${l.id}` : st === "working" ? `#/gen/${l.id}?resume=1` : null;
+  const tag = href ? "a" : "div";
+  const pr = state.progress[pk(l)] || 0;
+  const qr = st === "ready" ? quizResult(l) : null;
+  const partial = st === "ready" && pr > 0.02 && pr < 0.97;
+  const chips = st === "ready"
+    ? `<span class="chip green">${l.questions?.[state.level]?.length || 0} أسئلة</span>${partial ? `<span class="chip amber">كمّل · ${fmt(Math.round(pr * dur(l)))}</span>` : `<span class="chip">${levelLabel(state.level)}</span>`}${qr ? `<span class="chip ${qr.ok === qr.total ? "green" : "amber"}">الاختبار · ${qr.ok} من ${qr.total}</span>` : ""}`
+      
+    : st === "working"
+      ? `<span class="chip amber">بيتعمل · ${l.progress || 40}%</span><span class="chip">${esc(l.step || "بنسجل الصوت")}</span>`
+      : `<span class="chip">في الطابور</span>`;
+  return `<${tag} class="lec spine-${st}" ${href ? `href="${href}"` : ""}>
+    <span class="lec-thumb ${st}">${st === "ready" ? `<img src="${posterForLec(l)}" alt=""><span class="lec-dur">${fmt(dur(l))}</span>` : `<span class="lec-idx">${idx}</span>`}</span>
+    <span class="lec-main">
+      <span class="lec-title">${esc(l.title)}</span>
+      <span class="lec-ar">${esc(l.ar || "")}</span>
+      <span class="lec-chips">${chips}</span>
+      ${partial ? `<span class="lec-prog"><i style="width:${Math.round(pr * 100)}%"></i></span>` : ""}
+    </span>
+    <span class="lec-state ${st}">${stateIcon}</span>
+  </${tag}>`;
+}
+
+/* ---------- account ---------- */
+function viewMe() {
+  return `<div class="screen">
+    ${topbar()}
+    <div class="hello"><span class="mono">الحساب</span><h1>سالم</h1></div>
+    <div class="list">
+      <div class="row"><div class="row-main"><span class="row-title">مستوى الشرح الافتراضي</span><div class="row-sub"><span class="mono">${levelLabel(state.level)}</span></div></div></div>
+      <div class="row"><div class="row-main"><span class="row-title">محاضراتي</span><div class="row-sub"><span class="mono">${plural(state.lectures.length, ["محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة"])} · ${plural(state.subjects.length, ["مادة واحدة", "مادتين", "مواد", "مادة"])}</span></div></div></div>
+    </div>
+    ${state.lectures.filter(l => l.local).length ? `<div class="sec"><h2>من الجهاز</h2><span class="mono">${plural(state.lectures.filter(l => l.local).length, ["محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة"])}</span></div>
+    <div class="list">
+      ${state.lectures.filter(l => l.local).map(l => `<div class="row">
+        <div class="row-main"><span class="row-title">${esc(l.title)}</span><div class="row-sub"><span class="mono">${esc(subjById(l.subjectId)?.name || "")}</span></div></div>
+        <button class="rm" data-rm="${l.id}">امسح</button>
+      </div>`).join("")}
+    </div>` : ""}
+    <p class="footnote">أي محاضرة تضيفها بتدخل بنفس الشكل: فصولها وأسئلتها ومصطلحاتها من ملفها. التوليد الفعلي من المحاضرة لسه مش متوصل.</p>
+    ${nav("me")}
+  </div>`;
+}
+
+/* ---------- router ---------- */
+function route() {
+  const ov = document.getElementById("overlay");
+  if (ov && ov.classList.contains("open")) { ov.classList.remove("open"); ov.innerHTML = ""; }
+  const h = location.hash.replace(/^#/, "") || "/";
+  const app = document.getElementById("app");
+  let m;
+  if (h === "/" || h === "") { app.innerHTML = viewHome(); }
+  else if (h === "/me") { app.innerHTML = viewMe(); }
+  else if ((m = h.match(/^\/s\/([\w-]+)/))) { app.innerHTML = viewSubject(m[1]); }
+  else if ((m = h.match(/^\/l\/([\w-]+)/))) { app.innerHTML = viewPlayer(m[1]); afterPlayer(m[1]); }
+  else if ((m = h.match(/^\/gen\/([\w-]+)/))) { app.innerHTML = viewGen(m[1]); afterGen(m[1], /resume=1/.test(h)); }
+  else if ((m = h.match(/^\/q\/([\w-]+)/))) { app.innerHTML = viewQuiz(m[1]); afterQuiz(m[1]); }
+  else { app.innerHTML = viewHome(); }
+  window.scrollTo(0, 0);
+  bindCommon();
+}
+
+function routeWithTransition() {
+  if (document.startViewTransition) document.startViewTransition(route);
+  else route();
+}
+
+function bindCommon() {
+  /* two taps, no dialog: the first asks, the second deletes */
+  document.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.armed === "1") { intakeRemove(b.dataset.rm); return; }
+    b.dataset.armed = "1";
+    b.textContent = "متأكد؟";
+    b.classList.add("armed");
+    setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.textContent = "امسح"; b.classList.remove("armed"); } }, 4000);
+  }));
+  document.querySelectorAll("[data-open-sheet]").forEach(b => b.addEventListener("click", openSheet));
+  document.querySelectorAll("[data-seg] [data-level]").forEach(b => {
+    b.addEventListener("click", () => {
+      state.level = Number(b.dataset.level);
+      save();
+      document.querySelectorAll("[data-seg] [data-level]").forEach(x => x.classList.toggle("on", x === b));
+      if (location.hash.startsWith("#/l/")) { setLevelUI(); }
+      else { route(); }
+    });
+  });
+}
+
+window.addEventListener("hashchange", routeWithTransition);
+/* lectures the app did not ship with: read from the manifest at runtime, so a new
+   lecture is an upload, not a rebuild */
+async function loadRemoteLectures() {
+  let list = [];
+  try {
+    const r = await fetch("lectures.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    list = (await r.json()).lectures || [];
+  } catch (e) { return; }
+  if (!list.length) return;
+  let added = false;
+  const bodies = await Promise.all(list.map(name =>
+    fetch(name + "?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : null).catch(() => null)));
+  for (const raw of bodies) {
+    try {
+      if (!raw) continue;
+      const j = JSON.parse(raw);
+      const l = lecFromFile(j);
+      if (l.local) continue;
+      if (state.lectures.some(x => x.id === l.id || (x.levels && x.levels[18] && x.levels[18].id === l.id))) continue;
+      l.remote = true;
+      if (l.subjectId && !state.subjects.some(s => s.id === l.subjectId)) {
+        state.subjects.push({ id: l.subjectId, name: l.subjectName || "Lecture", ar: "", code: "—" });
+      }
+      state.lectures = regroup(flatVariants().concat([l]));
+      added = true;
+    } catch (e) {}
+  }
+  if (added) { save(); route(); }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (!location.hash) location.replace("#/");
+  route();
+  if (typeof intakeHydrate === "function") intakeHydrate();
+  loadRemoteLectures();
+});
+
+/* Seam for the production pipeline. A lecture is fully self-contained: its own video, chapters,
+   questions and terms. Nothing in the app is bound to the sample lecture.
+   window.FAHM.attachContent("lec-xxxx", { video:{src:"lec-xxxx.mp4", duration:272, poster:"A"},
+     chapters:{18:[{t,title,text}],12:[...]}, questions:{18:[{q,a,why}],12:[...]},
+     terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
+   window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
+window.FAHM = {
+  version: "v8.0",
+  attachContent,
+  lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
+  addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
+};
+
+/* فهم — intake: a lecture bundle the app has never seen, added from the phone.
+   The student picks a lecture.json, its video and (optionally) a poster.
+   Everything is kept in IndexedDB on the device: no server, survives a reload, removable. */
+
+const INTAKE_DB = "fahm.intake";
+const INTAKE_STORE = "lectures";
+const LOCAL_IDS = new Set();   /* ids added on this device, so the UI can offer removal */
+const LOCAL_URLS = [];         /* object URLs to revoke when a lecture is removed */
+
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(INTAKE_DB, 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(INTAKE_STORE)) r.result.createObjectStore(INTAKE_STORE, { keyPath: "id" }); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbAll() {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(INTAKE_STORE, "readonly").objectStore(INTAKE_STORE).getAll();
+    tx.onsuccess = () => res(tx.result || []);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbPut(rec) {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(INTAKE_STORE, "readwrite").objectStore(INTAKE_STORE).put(rec);
+    tx.onsuccess = () => res(true);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbDel(id) {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(INTAKE_STORE, "readwrite").objectStore(INTAKE_STORE).delete(id);
+    tx.onsuccess = () => res(true);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+/* ---- validation: every message is a plain Arabic line, never a stack trace ---- */
+function intakeCheck(j) {
+  const bad = (msg) => ({ ok: false, msg });
+  if (!j || typeof j !== "object") return bad("الملف مش ملف محاضرة صالح.");
+  const m = j.meta;
+  if (!m || typeof m !== "object") return bad("الملف ناقصه الجزء اللي فيه بيانات المحاضرة (meta).");
+  if (!String(m.title || "").trim()) return bad("الملف مش مكتوب فيه عنوان المحاضرة.");
+  if (!String(m.subject || "").trim()) return bad("الملف مش مكتوب فيه اسم المادة.");
+  if (!Array.isArray(j.parts) || !j.parts.length) return bad("الملف مفيهوش ولا جزء من المحاضرة (parts).");
+  if (!Array.isArray(j.chapters) || !j.chapters.length) return bad("الملف مفيهوش فصول (chapters).");
+  const ids = new Set(j.parts.map(p => p && p.id).filter(Boolean));
+  if (ids.size !== j.parts.length) return bad("فيه جزء في الملف من غير معرف، أو معرف مكرر.");
+  for (const c of j.chapters) {
+    if (!c || typeof c.start_sec !== "number") return bad("فيه فصل في الملف من غير وقت بداية صحيح.");
+    const refs = c.part_ids || [];
+    const missing = refs.filter(r => !ids.has(r));
+    if (missing.length) return bad("فصل " + (c.title || "") + " بيشاور على جزء مش موجود في الملف.");
+  }
+  if (!Number.isFinite(Number(m.duration_sec)) || Number(m.duration_sec) <= 0) return bad("الملف مش مكتوب فيه مدة المحاضرة بالثواني.");
+  return { ok: true };
+}
+
+function intakeVideoDuration(file) {
+  return new Promise((res) => {
+    const v = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    v.preload = "metadata";
+    v.onloadedmetadata = () => { const d = v.duration || 0; URL.revokeObjectURL(url); res(d); };
+    v.onerror = () => { URL.revokeObjectURL(url); res(0); };
+    v.src = url;
+  });
+}
+
+/* turn a stored record back into the lecture shape the app already renders */
+function localLecture(rec) {
+  const j = rec.json;
+  const l = lecFromFile(j);
+  l.local = true;
+  l.id = rec.id;
+  if (rec.videoBlob) {
+    const u = URL.createObjectURL(rec.videoBlob);
+    LOCAL_URLS.push(u);
+    l.video = { src: u, poster: l.video.poster, duration: Number((j.meta || {}).duration_sec) || l.video.duration };
+  }
+  if (rec.posterBlob) {
+    const p = URL.createObjectURL(rec.posterBlob);
+    LOCAL_URLS.push(p);
+    l.video.poster = p;
+  }
+  LOCAL_IDS.add(l.id);
+  return l;
+}
+
+/* every variant the app knows, flat: bundled ones and the ones on this device */
+function flatVariants() {
+  const out = [];
+  state.lectures.forEach(l => { if (l.levels) Object.keys(l.levels).forEach(k => out.push(l.levels[k])); else out.push(l); });
+  return out;
+}
+
+async function intakeHydrate() {
+  let recs = [];
+  try { recs = await idbAll(); } catch (e) { return; }
+  if (!recs.length) return;
+  let changed = false;
+  const flat = flatVariants();
+  recs.forEach(rec => {
+    if (!rec || !rec.json) return;
+    const l = localLecture(rec);
+    const i = flat.findIndex(x => x.id === l.id);
+    if (i >= 0) flat[i] = l; else flat.push(l);
+    const nm = String((rec.json.meta || {}).subject || "").trim();
+    if (nm && !state.subjects.some(s => s.name.toLowerCase() === nm.toLowerCase())) {
+      state.subjects.push({ id: subjectIdFromName(nm), name: nm, ar: nm, code: "" });
+    }
+    changed = true;
+  });
+  if (changed) { state.lectures = regroup(flat); save(); route(); }
+}
+
+async function intakeAdd(bundle) {
+  /* bundle: { json, jsonName, video, poster } — already validated, nothing is written before every check passes */
+  const j = bundle.json;
+  const meta = j.meta;
+  const id = meta.id ? String(meta.id) : "lec-" + (String(meta.title || "lecture").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "lecture");
+  const group = meta.group_id ? String(meta.group_id) : null;
+  const lvl = meta.level === 12 ? 12 : meta.level === 18 ? 18 : null;
+  const flat = flatVariants();
+  const twin = group ? flat.find(x => x.group === group && (x.lvl === lvl || !lvl)) : null;
+  if (flat.some(l => l.id === id && !(twin && l.group === group))) return { ok: false, where: "json", msg: "فيه محاضرة على الجهاز بنفس المعرف (" + id + "). امسحها الأول لو عايز تحل محلها." };
+
+  const real = await intakeVideoDuration(bundle.video);
+  const said = Number(meta.duration_sec) || 0;
+  if (!real) return { ok: false, where: "vid", msg: "مش قادر أقرا الفيديو ده. جرّب ملف mp4 تاني." };
+  if (Math.abs(real - said) > 2.5) return { ok: false, where: "vid", msg: "مدة الفيديو " + fmt(real) + " والملف بيقول " + fmt(said) + ". الاتنين لازم يتطابقوا." };
+
+  const rec = { id, json: j, jsonName: bundle.jsonName || "", videoBlob: bundle.video, posterBlob: bundle.poster || null, addedAt: Date.now(), group, lvl };
+  try { await idbPut(rec); } catch (e) { return { ok: false, where: "json", msg: "مش قادر أحفظ المحاضرة على الجهاز. المساحة ممكن تكون مليانة." }; }
+
+  const l = localLecture(rec);
+  const all = flatVariants();
+  const k = all.findIndex(x => x.id === l.id);
+  if (k >= 0) all[k] = l; else all.push(l);
+  state.lectures = regroup(all);
+  const nm = String(meta.subject).trim();
+  if (!state.subjects.some(s => s.name.toLowerCase() === nm.toLowerCase())) state.subjects.push({ id: subjectIdFromName(nm), name: nm, ar: nm, code: "" });
+  save();
+  const entry = state.lectures.find(x => x.id === l.id) || state.lectures.find(x => x.levels && x.levels[l.lvl === 12 ? 12 : 18] === l) || state.lectures.find(x => x.group && x.group === group);
+  return { ok: true, id: entry ? entry.id : l.id };
+}
+
+async function intakeRemove(id) {
+  id = String(id || "").replace(/[\u2066-\u2069]/g, "");
+  const entry = state.lectures.find(l => l.id === id);
+  if (entry && entry.levels) {
+    const lv = entry.lv;
+    const v = entry.levels[lv];
+    await idbDel(v.id);
+    const keep = Object.keys(entry.levels).filter(k => Number(k) !== lv).map(k => entry.levels[k]);
+    if (keep.length === 1) { keep[0].levels = null; }
+    state.lectures = regroup(flatVariants().filter(x => x.id !== v.id));
+    delete state.progress[id + ":" + lv];
+    save();
+    route();
+    return;
+  }
+  try { await idbDel(id); } catch (e) {}
+  state.lectures = state.lectures.filter(l => l.id !== id);
+  delete state.progress[id];
+  LOCAL_IDS.delete(id);
+  save();
+  route();
+}
