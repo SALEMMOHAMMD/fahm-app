@@ -278,9 +278,12 @@ a{color:inherit;text-decoration:none}
 }
 .picked .fname{font-size:13.5px;font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .picked .mono{color:var(--green-ink)}
-.alt{display:flex;gap:8px;margin-top:10px}
-.alt button{flex:1;padding:12px 8px;border:1px solid var(--line);border-radius:var(--r-s);font-size:12.5px;color:var(--ink-70);background:rgba(255,255,255,.35)}
-.alt button:active{background:var(--paper-2)}
+.srcgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.src{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.42);font-size:12px;font-weight:500;color:var(--ink-70);transition:background .2s,border-color .2s,transform .18s var(--ease)}
+.src svg{width:21px;height:21px;color:var(--ink-55)}
+.src:active{transform:scale(.97);background:var(--paper-2)}
+.src.on{border-color:var(--ink);background:var(--paper-3);color:var(--ink)}
+.sheet-foot{position:sticky;bottom:0;padding-top:14px;margin-top:18px;background:linear-gradient(rgba(246,243,234,0),var(--paper) 42%)}
 textarea{
   width:100%;min-height:88px;padding:13px;border:1px solid var(--line);border-radius:var(--r-s);
   background:rgba(255,255,255,.5);font:inherit;font-size:13.5px;color:var(--ink);resize:vertical;
@@ -368,7 +371,9 @@ select,input[type=text]{
 .phead .mono{color:rgba(246,243,234,.42)}
 .phead h1{font-size:23px;font-weight:600;margin:8px 0 2px;letter-spacing:-.01em;line-height:1.25}
 .phead .ar{font-size:13px;color:rgba(246,243,234,.5)}
-.pmeta{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.pmeta{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.pmeta::-webkit-scrollbar{display:none}
+.pmeta .chip{flex:none}
 .pmeta .chip{background:rgba(246,243,234,.07);border-color:rgba(246,243,234,.12);color:rgba(246,243,234,.62)}
 .pmeta .chip.green{background:rgba(143,224,176,.14);border-color:rgba(143,224,176,.22);color:#8FE0B0}
 
@@ -614,17 +619,12 @@ function openSheet() {
       <p class="sub">ارفع المحاضرة واختار المستوى — الشرح والفيديو والأسئلة بيتبنوا منها.</p>
 
       <div class="fieldlabel"><span>المحاضرة</span><span class="mono">PDF · صور · نص</span></div>
-      <div id="sourceSlot">
-        <button class="drop" id="pickFile">
-          ${IC.upload}
-          <b>اختار ملف المحاضرة</b>
-          <small>PDF أو صور من الـ gallery · لحد 40 ميجا</small>
-        </button>
-        <div class="alt">
-          <button id="pickText">الصق نص المحاضرة</button>
-          <button id="pickLink">لينك أو Slides</button>
-        </div>
+      <div class="srcgrid">
+        <button class="src" id="pickPdf">${IC.doc}<span>PDF</span></button>
+        <button class="src" id="pickImg">${IC.grid}<span>صور</span></button>
+        <button class="src" id="pickText">${IC.upload}<span>نص أو لينك</span></button>
       </div>
+      <div id="sourceSlot"></div>
       <input type="file" id="fileInput" accept=".pdf,application/pdf,image/*" hidden>
 
       <div class="fieldlabel"><span>المادة</span><span class="mono">SUBJECT</span></div>
@@ -642,13 +642,17 @@ function openSheet() {
         <button class="lvl ${sheetPick.level === 12 ? "on" : ""}" data-lvl="12"><b>12 سنة</b><small>أبسط، من غير مصطلحات كتير</small></button>
       </div>
 
-      <button class="primary" id="genBtn" disabled>اعمل الفيديو</button>
-      <button class="ghost" data-close>إلغاء</button>
+      <div class="sheet-foot">
+        <button class="primary" id="genBtn" disabled>اعمل الفيديو</button>
+        <button class="ghost" data-close>إلغاء</button>
+      </div>
     </div>`;
   ov.classList.add("open");
 
   const fileInput = ov.querySelector("#fileInput");
-  ov.querySelector("#pickFile").addEventListener("click", () => fileInput.click());
+  const pick = (accept) => { fileInput.setAttribute("accept", accept); fileInput.click(); };
+  ov.querySelector("#pickPdf").addEventListener("click", () => pick(".pdf,application/pdf"));
+  ov.querySelector("#pickImg").addEventListener("click", () => pick("image/*"));
   fileInput.addEventListener("change", () => {
     const f = fileInput.files?.[0];
     if (!f) return;
@@ -656,17 +660,14 @@ function openSheet() {
     showPicked(f.name, (f.size / 1048576).toFixed(1) + " ميجا");
   });
   ov.querySelector("#pickText").addEventListener("click", () => {
-    ov.querySelector("#sourceSlot").innerHTML = `<textarea id="textSrc" placeholder="الصق نص المحاضرة هنا…"></textarea>`;
+    ov.querySelectorAll(".src").forEach(x => x.classList.remove("on"));
+    ov.querySelector("#pickText").classList.add("on");
+    ov.querySelector("#sourceSlot").innerHTML = `<textarea id="textSrc" placeholder="الصق نص المحاضرة هنا… أو لينك Drive / Slides"></textarea>`;
     ov.querySelector("#textSrc").focus();
     ov.querySelector("#textSrc").addEventListener("input", e => {
       sheetPick.text = e.target.value;
       refreshBtn();
     });
-  });
-  ov.querySelector("#pickLink").addEventListener("click", () => {
-    ov.querySelector("#sourceSlot").innerHTML = `<input type="text" id="linkSrc" placeholder="https://drive.google.com/…">`;
-    ov.querySelector("#linkSrc").focus();
-    ov.querySelector("#linkSrc").addEventListener("input", e => { sheetPick.text = e.target.value; refreshBtn(); });
   });
   ov.querySelector("#subjSel").addEventListener("change", e => {
     const isNew = e.target.value === "__new";
@@ -855,8 +856,8 @@ function viewPlayer(id) {
       <h1>${esc(l.title)}</h1>
       <p class="ar">${esc(l.ar || "")}</p>
       <div class="pmeta">
-        <span class="chip green">${l.questions?.[lv]?.length || 0} سؤال متوقع</span>
-        <span class="chip">${l.chapters?.[lv]?.length || 0} أجزاء</span>
+        <span class="chip green">${plural(l.questions?.[lv]?.length || 0, ["سؤال متوقع", "سؤالين متوقعين", "أسئلة متوقعة", "سؤال متوقع"])}</span>
+        <span class="chip">${plural(l.chapters?.[lv]?.length || 0, ["جزء واحد", "جزئين", "أجزاء", "جزء"])}</span>
         <span class="chip">شرح مصري · مصطلحات إنجليزي</span>
       </div>
     </div>
@@ -1073,6 +1074,13 @@ function bidi(str) {
     return "\u2068" + m.slice(0, m.length - trail.length) + "\u2069" + trail;
   });
 }
+function plural(n, forms) {
+  if (n === 1) return forms[0];
+  if (n === 2) return forms[1];
+  const t = n % 100;
+  if (t >= 3 && t <= 10) return n + " " + forms[2];
+  return n + " " + forms[3];
+}
 function esc(t) { return bidi(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function byId(id) { return state.lectures.find(l => l.id === id); }
 function subjById(id) { return state.subjects.find(s => s.id === id); }
@@ -1119,7 +1127,7 @@ function viewHome() {
     <div class="claims">
       <div class="claimrow"><span class="mono">01</span><span>شرح من الأول، مش تلخيص</span></div>
       <div class="claimrow"><span class="mono">02</span><span>كود سطر بسطر، و formulas مكتوبة</span></div>
-      <div class="claimrow"><span class="mono">03</span><span>${totalQ} سؤال متوقع، بإجابته وليه</span></div>
+      <div class="claimrow"><span class="mono">03</span><span>${plural(totalQ, ["سؤال متوقع واحد، بإجابته", "سؤالين متوقعين، بإجابتهم", "أسئلة متوقعة، بإجابتها", "سؤال متوقع، بإجابته"])}</span></div>
     </div>
 
     ${last ? `<a class="hero" href="#/l/${last.id}">
@@ -1133,7 +1141,7 @@ function viewHome() {
       <span class="hero-bar"><i style="width:${Math.round((state.progress[last.id] || 0) * 100)}%"></i></span>
     </a>` : ""}
 
-    <div class="sec"><h2>موادي</h2><span class="mono">${subs.length} مواد</span></div>
+    <div class="sec"><h2>موادي</h2><span class="mono">${plural(subs.length, ["مادة واحدة", "مادتين", "مواد", "مادة"])}</span></div>
     <div class="list">
       ${subs.map((s, i) => {
         const ls = lecturesOf(s.id);
@@ -1142,7 +1150,7 @@ function viewHome() {
         return `<a class="row" href="#/s/${s.id}" style="animation-delay:${i * 45}ms">
           <div class="row-main">
             <span class="row-title">${esc(s.name)}</span>
-            <div class="row-sub"><span class="mono">${esc(s.code)}</span><i class="sep"></i><span class="mono">${ls.length} محاضرات</span></div>
+            <div class="row-sub"><span class="mono">${esc(s.code)}</span><i class="sep"></i><span class="mono">${plural(ls.length, ["محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة"])}</span></div>
           </div>
           <div class="ring">
             <svg width="38" height="38"><circle cx="19" cy="19" r="16" fill="none" stroke="rgba(20,18,14,.1)" stroke-width="2"/><circle cx="19" cy="19" r="16" fill="none" stroke="#14603F" stroke-width="2" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"/></svg>
@@ -1168,7 +1176,7 @@ function viewSubject(sid) {
       <h1>${esc(s.name)}</h1>
       <p class="ar">${esc(s.ar)}</p>
       <div class="stats">
-        <div class="stat"><b>${ls.length}</b><span>محاضرات</span></div>
+        <div class="stat"><b>${ls.length}</b><span>${ls.length === 1 ? "محاضرة" : ls.length === 2 ? "محاضرتين" : "محاضرات"}</span></div>
         <div class="stat"><b>${total ? fmt(total) : "—"}</b><span>وقت الشرح</span></div>
         <div class="stat"><b>${Math.max(...ls.map(l => (l.questions?.[18]?.length || 0)))}</b><span>سؤال لكل محاضرة</span></div>
       </div>
@@ -1219,7 +1227,7 @@ function viewMe() {
     <div class="hello"><span class="mono">ACCOUNT</span><h1>سالم</h1></div>
     <div class="list">
       <div class="row"><div class="row-main"><span class="row-title">مستوى الشرح الافتراضي</span><div class="row-sub"><span class="mono">${levelLabel(state.level)}</span></div></div></div>
-      <div class="row"><div class="row-main"><span class="row-title">محاضراتي</span><div class="row-sub"><span class="mono">${state.lectures.length} محاضرة · ${state.subjects.length} مواد</span></div></div></div>
+      <div class="row"><div class="row-main"><span class="row-title">محاضراتي</span><div class="row-sub"><span class="mono">${plural(state.lectures.length, ["محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة"])} · ${plural(state.subjects.length, ["مادة واحدة", "مادتين", "مواد", "مادة"])}</span></div></div></div>
     </div>
     <p class="footnote">ده تطبيق تجريبي شغال على محاضرة واحدة حقيقية (CPU Scheduling). باقي المحاضرات اللي ترفعها بتدخل نفس الشكل، والتوليد الفعلي لسه مش متوصل.</p>
     ${nav("me")}
