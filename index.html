@@ -280,6 +280,10 @@ a{color:inherit;text-decoration:none}
 .promise .pl b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:3px}
 .promise .pl div span{font-size:12px;line-height:1.6;color:var(--ink-55)}
 
+.seg button{display:inline-flex;align-items:center;gap:5px;justify-content:center}
+.seg .ln{font-family:var(--mono);font-size:9px;opacity:.5;letter-spacing:0}
+.lvl .ln{font-family:var(--mono);font-size:10px;opacity:.5;margin-inline-start:4px}
+
 /* ============ overlay + sheet ============ */
 #overlay{position:fixed;inset:0;z-index:200;pointer-events:none}
 #overlay.open{pointer-events:auto}
@@ -581,6 +585,12 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000}
 .tempty p{margin:0;font-size:12px;line-height:1.7;color:rgba(246,243,234,.45)}
 .vtick .vt-go{font-family:var(--mono);font-size:9px;color:rgba(143,224,176,.85);padding-left:8px;border-left:1px solid rgba(246,243,234,.22)}
 
+.gen-src{display:block;margin-top:7px;font-size:11.5px;color:rgba(246,243,234,.45);direction:rtl}
+.steps li .st{margin-inline-start:auto;font-family:var(--mono);font-size:9.5px;color:rgba(246,243,234,.28)}
+.steps li.done .st{color:rgba(143,224,176,.75)}
+.steps li.now .st{color:#8FE0B0}
+.gen-what{margin:18px auto 12px;max-width:300px;font-size:11.5px;line-height:1.7;color:rgba(246,243,234,.42);text-align:center}
+
 </style>
 </head>
 <body>
@@ -753,8 +763,8 @@ function openSheet() {
 
       <div class="fieldlabel"><span>مستوى الشرح</span><span class="mono">مستوى</span></div>
       <div class="levels" id="lvlSlot">
-        <button class="lvl ${sheetPick.level === 18 ? "on" : ""}" data-lvl="18"><b>18 سنة</b><small>الافتراضي — شرح كامل بالمصطلحات</small></button>
-        <button class="lvl ${sheetPick.level === 12 ? "on" : ""}" data-lvl="12"><b>12 سنة</b><small>أبسط، من غير مصطلحات كتير</small></button>
+        <button class="lvl ${sheetPick.level === 18 ? "on" : ""}" data-lvl="18"><b>شرح كامل <span class="ln">18</span></b><small>الافتراضي — بالمصطلحات زي ما هي</small></button>
+        <button class="lvl ${sheetPick.level === 12 ? "on" : ""}" data-lvl="12"><b>شرح مبسّط <span class="ln">12</span></b><small>أبسط، بمصطلحات أقل</small></button>
       </div>
 
       <div class="sheet-foot">
@@ -875,6 +885,7 @@ function viewGen(id) {
     <div class="gen-top">
       <span class="mono">بيتعمل دلوقتي · ${esc(sub?.code || "")}</span>
       <h2>${esc(l?.title || "محاضرة جديدة")}</h2>
+      <span class="gen-src">من ملف ${esc(l?.source?.name || "المحاضرة")}${l?.source?.pages ? ` · ${plural(l.source.pages, ["صفحة واحدة", "صفحتين", "صفحات", "صفحة"])}` : ""}</span>
     </div>
     <div class="gen-mid">
       <div class="ringwrap">
@@ -887,9 +898,10 @@ function viewGen(id) {
       </div>
       <p class="genstage" id="genStage">${esc(GEN_STEPS[0])}</p>
       <ul class="steps" id="genSteps">
-        ${GEN_STEPS.map((s, i) => `<li data-i="${i}"><span class="tick">${IC.tick}</span><span>${esc(s)}</span></li>`).join("")}
+        ${GEN_STEPS.map((s, i) => `<li data-i="${i}"><span class="tick">${IC.tick}</span><span>${esc(s)}</span><span class="st"></span></li>`).join("")}
       </ul>
     </div>
+    <p class="gen-what">هيطلع لك شرح كامل بأجزائه، وأسئلة متوقعة بإجاباتها وأسبابها، ومصطلحات المحاضرة.</p>
     <div class="gen-foot">
       <span id="genEta">باقي حوالي 40 ثانية</span>
       <button class="gen-cancel" id="genCancel">إلغاء</button>
@@ -923,13 +935,16 @@ function afterGen(id, resume) {
     if (arcEl) arcEl.setAttribute("stroke-dashoffset", String(CIRC * (1 - p / 100)));
     const stepIdx = Math.min(GEN_STEPS.length - 1, Math.floor((p / 100) * GEN_STEPS.length));
     stepEls.forEach((el, i) => {
-      el.classList.toggle("done", i < stepIdx || p >= 100);
+      const done = i < stepIdx || p >= 100;
+      el.classList.toggle("done", done);
       el.classList.toggle("now", i === stepIdx && p < 100);
+      const st = el.querySelector(".st");
+      if (st) st.textContent = done ? "خلص" : i === stepIdx ? "دلوقتي" : "مستني";
     });
     if (stageEl && p < 100) stageEl.textContent = GEN_STEPS[stepIdx];
     if (etaEl) {
       const left = Math.max(0, Math.round((100 - p) * 0.13));
-      etaEl.textContent = p >= 100 ? "خلص" : "باقي حوالي " + left + " ثواني";
+      etaEl.textContent = p >= 100 ? "خلص" : left > 0 ? "باقي " + plural(left, ["ثانية واحدة", "ثانيتين", "ثواني", "ثانية"]) : "آخر خطوة";
     }
     l.progress = shown;
     l.step = GEN_STEPS[stepIdx];
@@ -1002,10 +1017,10 @@ function viewPlayer(id) {
     </div>
 
     <div class="lvlrow">
-      <span class="lbl">مستوى الشرح<small id="lvlHint">18 سنة — الشرح الكامل</small></span>
+      <span class="lbl">مستوى الشرح<small id="lvlHint">شرح كامل</small></span>
       <div class="seg dark" id="lvlSeg">
-        <button data-level="18" class="${lv === 18 ? "on" : ""}">18</button>
-        <button data-level="12" class="${lv === 12 ? "on" : ""}">12</button>
+        <button data-level="18" class="${lv === 18 ? "on" : ""}">شرح كامل<span class="ln">18</span></button>
+        <button data-level="12" class="${lv === 12 ? "on" : ""}">شرح مبسّط<span class="ln">12</span></button>
       </div>
     </div>
 
@@ -1100,7 +1115,7 @@ function afterPlayer(id) {
       </div>`;
     }).join("");
     return `<div class="qhead">
-      <div><h3>مصطلحات المحاضرة</h3><span class="sub">${plural(terms.length, ["مصطلح واحد", "مصطلحين", "مصطلحات", "مصطلح"])}، كل واحد بمعناه بالمصري والجزء اللي بيتشرح فيه. اضغط الجزء تسمعه من هناك.</span></div>
+      <div><h3>مصطلحات المحاضرة</h3><span class="sub">عندك ${plural(terms.length, ["مصطلح واحد", "مصطلحين", "مصطلحات", "مصطلح"])}، كل واحد بمعناه بالمصري والجزء اللي بيتشرح فيه. اضغط الجزء تسمعه من هناك.</span></div>
     </div>
     ${cards}`;
   }
@@ -1345,7 +1360,7 @@ function afterPlayer(id) {
     save();
     document.querySelectorAll("#lvlSeg [data-level]").forEach(x => x.classList.toggle("on", x === b));
     const hint = document.getElementById("lvlHint");
-    if (hint) hint.textContent = nv === 12 ? "12 سنة — أبسط وأبطأ" : "18 سنة — الشرح الكامل";
+    if (hint) hint.textContent = nv === 12 ? "شرح مبسّط — أهدى وأبسط" : "شرح كامل — بالمصطلحات";
     const p = document.getElementById("panel");
     if (p) { p.style.opacity = ".25"; }
     setTimeout(() => { paintPanel(); if (p) p.style.opacity = "1"; }, 420);
@@ -1494,7 +1509,7 @@ function subjById(id) { return state.subjects.find(s => s.id === id); }
 function lecturesOf(sid) { return state.lectures.filter(l => l.subjectId === sid); }
 function readyCount(sid) { return lecturesOf(sid).filter(l => statusOf(l) === "ready").length; }
 function allReady() { return state.lectures.filter(l => statusOf(l) === "ready"); }
-function levelLabel(lv) { return lv === 12 ? "12 سنة" : "18 سنة"; }
+function levelLabel(lv) { return lv === 12 ? "شرح مبسّط" : "شرح كامل"; }
 
 /* ---------- shared chrome ---------- */
 function topbar() {
@@ -1544,7 +1559,7 @@ function emptySubject() {
     <div class="promise">
       <div class="pl"><span class="mono">01</span><div><b>شرح، مش تلخيص</b><span>بيبدأ من الفكرة ومثال من الحياة، وبعدين المصطلح الإنجليزي.</span></div></div>
       <div class="pl"><span class="mono">02</span><div><b>أسئلة متوقعة</b><span>كل سؤال بإجابته، وليه هو متوقع من المحاضرة دي.</span></div></div>
-      <div class="pl"><span class="mono">03</span><div><b>درجتين لنفس المحاضرة</b><span>18 سنة أو 12 سنة، بنفس الشرح بمستوى تاني.</span></div></div>
+      <div class="pl"><span class="mono">03</span><div><b>درجتين لنفس المحاضرة</b><span>شرح كامل أو شرح مبسّط، لنفس المحاضرة.</span></div></div>
     </div>`;
 }
 
@@ -1631,8 +1646,8 @@ function viewSubject(sid) {
       <div class="levelbar">
         <span class="lbl">مستوى الشرح</span>
         <div class="seg dark" data-seg>
-          <button data-level="18" class="${state.level === 18 ? "on" : ""}">18 سنة</button>
-          <button data-level="12" class="${state.level === 12 ? "on" : ""}">12 سنة</button>
+          <button data-level="18" class="${state.level === 18 ? "on" : ""}">شرح كامل<span class="ln">18</span></button>
+          <button data-level="12" class="${state.level === 12 ? "on" : ""}">شرح مبسّط<span class="ln">12</span></button>
         </div>
       </div>
      </div>
@@ -1731,7 +1746,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v2.5",
+  version: "v2.6",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
