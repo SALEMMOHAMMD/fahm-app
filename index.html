@@ -547,19 +547,19 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000}
 .stage.fs .bigplay{display:none}
 .stage.fs .endcard{display:none}
 .stage.fs .fsbar{display:flex}
-.fsbar{display:none;position:absolute;left:0;right:0;bottom:0;align-items:center;gap:14px;padding:12px 16px 14px;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0));z-index:6}
+.fsbar{display:none;position:absolute;left:0;right:0;bottom:0;direction:ltr;align-items:center;gap:14px;padding:12px 16px 14px;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0));z-index:6}
 .fsbar .pp{width:34px;height:34px;border-radius:50%;background:rgba(246,243,234,.14);display:grid;place-items:center;flex:none;color:#F6F3EA}
-.fsbar .time{font-family:var(--mono);font-size:11px;color:rgba(246,243,234,.75);direction:ltr;unicode-bidi:isolate;margin-inline-start:auto}
+.fsbar .time{font-family:var(--mono);font-size:11px;color:rgba(246,243,234,.75);direction:ltr;unicode-bidi:isolate;margin-left:auto}
 .fsbar .fsexit{width:30px;height:30px;border-radius:50%;background:rgba(246,243,234,.14);color:#F6F3EA;display:grid;place-items:center;font-size:12px;flex:none}
 /* in-video ticker */
-.vtick{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);
+.vtick{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);
   padding:7px 11px;border-radius:10px;background:rgba(8,12,9,.72);backdrop-filter:blur(8px);
-  opacity:0;transform:translateY(6px);transition:opacity .35s var(--ease),transform .35s var(--ease);pointer-events:none;z-index:4}
+  opacity:0;transform:translateY(-6px);transition:opacity .35s var(--ease),transform .35s var(--ease);pointer-events:none;z-index:4}
 .vtick.on{opacity:1;transform:none}
 .vtick .vt-n{font-family:var(--mono);font-size:9.5px;color:#8FE0B0}
 .vtick .vt-t{font-size:12.5px;color:#F6F3EA;font-weight:600}
 .vtick .vt-e{font-family:var(--mono);font-size:10px;color:rgba(246,243,234,.6);padding-left:8px;border-left:1px solid rgba(246,243,234,.22)}
-.stage.fs .vtick{bottom:66px;left:18px}
+.stage.fs .vtick{top:16px;left:18px}
 
 </style>
 </head>
@@ -1649,7 +1649,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v2.1",
+  version: "v2.2",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
