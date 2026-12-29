@@ -675,6 +675,14 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000}
 .beat.cur .bt{color:#8FE0B0}
 .beat.cur .bs{color:rgba(143,224,176,.7)}
 
+/* "hear the part this came from": one tap from a question into the second that answers it */
+.qa-hear,.qz-hear{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid rgba(143,224,176,.35);color:#8FE0B0;font-size:12px}
+.qa-hear:active,.qz-hear:active{background:rgba(143,224,176,.10)}
+.qz-hear{margin-top:14px}
+.qz-rev{flex:none;margin-top:2px;padding:4px 9px;border-radius:999px;border:1px solid rgba(246,243,234,.16);font-size:10.5px;color:rgba(246,243,234,.6);white-space:nowrap}
+.qz-rev:active{background:rgba(246,243,234,.08)}
+.qz-row{align-items:flex-start}
+
 </style>
 </head>
 <body>
@@ -1227,6 +1235,14 @@ function afterPlayer(id) {
 
   const seekTo = t => { try { vid.currentTime = t; } catch (e) {} };
 
+  const pend = window.__SEEK;
+  if (pend && pend.id === l.id) {
+    window.__SEEK = null;
+    const jump = () => { seekTo(pend.t + 0.05); vid.pause(); };
+    if (vid.readyState >= 1) jump();
+    else vid.addEventListener("loadedmetadata", jump, { once: true });
+  }
+
   function paintChapters() {
     const chapters = l.chapters?.[state.level] || [];
     const cur = vid.currentTime || 0;
@@ -1280,6 +1296,7 @@ function afterPlayer(id) {
         <div class="anslab">الإجابة</div>
         <div class="ans">${mathHTML(q.a)}</div>
         <div class="why"><span class="whylab">ليه؟ </span>${mathHTML(q.why)}</div>
+        ${q.at_sec != null ? `<button class="qa-hear" data-t="${q.at_sec}">اسمع الجزء ده · ${fmt(q.at_sec)}</button>` : ""}
       </div>
     </div>`;
     }).join("");
@@ -1340,6 +1357,10 @@ function afterPlayer(id) {
       }));
     }
     if (tab === "qa") {
+      p.querySelectorAll(".qa-hear").forEach(b => b.addEventListener("click", e => {
+        e.stopPropagation();
+        goSeek(l.id, b.dataset.t);
+      }));
       const qs = l.questions?.[state.level] || [];
       const countEl = document.getElementById("qcount");
       const fillEl = document.getElementById("qfill");
@@ -1648,6 +1669,7 @@ function afterQuiz(id) {
         <div class="anslab">الإجابة</div>
         <div class="ans">${mathHTML(q.a)}</div>
         <div class="why"><span class="whylab">ليه؟ </span>${mathHTML(q.why)}</div>
+        ${q.at_sec != null ? `<button class="qz-hear" data-t="${q.at_sec}">اسمع الجزء ده · ${fmt(q.at_sec)}</button>` : ""}
         <div class="qz-grade">
           <span class="qz-glab">جبتها؟</span>
           <button class="qz-ok" data-ok="1">صح</button>
@@ -1662,6 +1684,8 @@ function afterQuiz(id) {
       e.currentTarget.style.display = "none";
       a.scrollIntoView({ block: "nearest", behavior: "smooth" });
     });
+    const hear = body.querySelector(".qz-hear");
+    if (hear) hear.addEventListener("click", () => goSeek(l.id, hear.dataset.t));
     body.querySelectorAll(".qz-grade button").forEach(b => b.addEventListener("click", () => {
       marks[idx] = b.dataset.ok === "1";
       idx++;
@@ -1680,11 +1704,12 @@ function afterQuiz(id) {
       : ok >= Math.ceil(n * 0.7)
         ? "كويس. راجع اللي غلطت فيه تحت."
         : "محتاج ترجع للشرح تاني. الأسئلة اللي غلطت فيها تحت.";
-    const rows = qs.map((q, i) => `<a class="qz-row ${marks[i] ? "ok" : "no"}" href="#/l/${l.id}">
+    const rows = qs.map((q, i) => `<div class="qz-row ${marks[i] ? "ok" : "no"}">
         <span class="n">${pad(i + 1)}</span>
         <span class="t">${mathHTML(q.q)}</span>
+        ${q.at_sec != null ? `<button class="qz-rev" data-t="${q.at_sec}">راجع · ${fmt(q.at_sec)}</button>` : ""}
         <span class="m">${marks[i] ? IC.tick : "&#10005;"}</span>
-      </a>`).join("");
+      </div>`).join("");
     body.innerHTML = `<div class="qz-done">
       <div class="qz-score"><b>${ok}</b><span>من ${n}</span></div>
       <p class="qz-line">${line}</p>
@@ -1695,6 +1720,7 @@ function afterQuiz(id) {
       </div>
     </div>`;
     swap();
+    body.querySelectorAll(".qz-rev").forEach(b => b.addEventListener("click", () => goSeek(l.id, b.dataset.t)));
     document.getElementById("qzAgain").addEventListener("click", () => { idx = 0; marks.length = 0; paint(); });
   }
 
@@ -1879,6 +1905,11 @@ function attachContent(id, payload) {
 }
 function esc(t) { return bidi(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function byId(id) { return state.lectures.find(l => l.id === id); }
+/* a question knows the second it is answered in the lecture; tapping it opens the player there */
+function goSeek(lecId, t) {
+  window.__SEEK = { id: lecId, t: Number(t) || 0 };
+  location.hash = "#/l/" + lecId;
+}
 function dur(l) { return (l && (l.video?.duration || l.secs)) || 0; }
 function statusOf(l) { return (l && (l.status || l.state)) || "queued"; }
 function vSrc(l) { return (l && (l.video?.src || l.media)) || ""; }
@@ -2141,7 +2172,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v3.9",
+  version: "v4.0",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
