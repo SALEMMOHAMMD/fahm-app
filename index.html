@@ -1242,9 +1242,17 @@ function afterPlayer(id) {
   function chaptersHTML() {
     const chapters = l.chapters?.[state.level] || [];
     return chapters.map((c, i) => {
-      const lines = (c.beats || []).map(b => `<button class="beat" data-t="${b.t}">
-          <span class="bt">${mathHTML(b.text)}</span>
-          <span class="bs">${fmt(b.t)}</span>
+      /* beats can start inside the same second: one line per second, not two rows reading 0:01 */
+      const merged = [];
+      (c.beats || []).forEach(b => {
+        const sec = Math.floor(b.t);
+        const last = merged[merged.length - 1];
+        if (last && last.sec === sec) last.texts.push(b.text);
+        else merged.push({ sec, t: b.t, texts: [b.text] });
+      });
+      const lines = merged.map(m => `<button class="beat" data-t="${m.t}">
+          <span class="bt">${m.texts.map(mathHTML).join(" ")}</span>
+          <span class="bs">${fmt(m.t)}</span>
         </button>`).join("");
       return `<div class="chap" data-t="${c.t}" data-i="${i}">
         <button class="chap-h" data-t="${c.t}">
@@ -1306,7 +1314,7 @@ function afterPlayer(id) {
       </div>`;
     }).join("");
     return `<div class="qhead">
-      <div><h3>مصطلحات المحاضرة</h3><span class="sub">عندك ${plural(terms.length, ["مصطلح واحد", "مصطلحين", "مصطلحات", "مصطلح"])}، كل واحد بمعناه بالمصري والجزء اللي بيتشرح فيه. اضغط الجزء تسمعه من هناك.</span></div>
+      <div><h3>مصطلحات المحاضرة</h3><span class="sub">عندك ${(() => { const t = statCount(terms.length, ["مصطلح واحد", "مصطلحين", "مصطلحات", "مصطلحًا"]); return (t.num ? t.num + " " : "") + t.label; })()}، كل واحد بمعناه بالمصري والجزء اللي بيتشرح فيه. اضغط الجزء تسمعه من هناك.</span></div>
     </div>
     ${cards}`;
   }
@@ -1784,7 +1792,8 @@ function save() {
   try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {}
 }
 function fmt(s) {
-  s = Math.max(0, Math.round(s || 0));
+  /* floor, never round up: a duration is the time already passed */
+  s = Math.max(0, Math.floor(s || 0));
   const m = Math.floor(s / 60), r = s % 60;
   return m + ":" + String(r).padStart(2, "0");
 }
@@ -2132,7 +2141,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v3.8",
+  version: "v3.9",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
