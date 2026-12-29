@@ -295,6 +295,9 @@ a{color:inherit;text-decoration:none}
 /* latin technical terms inside arabic sentences: one unbreakable, isolated run */
 .ltr{white-space:nowrap;unicode-bidi:isolate}
 
+.lvstatic{font-size:12.5px;color:rgba(246,243,234,.62);align-self:center}
+.screen .lvstatic{color:var(--ink-55)}
+
 /* ============ overlay + sheet ============ */
 #overlay{position:fixed;inset:0;z-index:200;pointer-events:none}
 #overlay.open{pointer-events:auto}
@@ -1177,11 +1180,11 @@ function viewPlayer(id) {
     </div>
 
     <div class="lvlrow">
-      <span class="lbl">مستوى الشرح<small id="lvlHint">شرح كامل</small></span>
-      <div class="seg dark" id="lvlSeg">
+      <span class="lbl">مستوى الشرح<small id="lvlHint">${levelLabel(lv)}</small></span>
+      ${l.single ? `<span class="lvstatic">${levelLabel(lv)}</span>` : `<div class="seg dark" id="lvlSeg">
         <button data-level="18" class="${lv === 18 ? "on" : ""}">شرح كامل<span class="ln">18</span></button>
         <button data-level="12" class="${lv === 12 ? "on" : ""}">شرح مبسّط<span class="ln">12</span></button>
-      </div>
+      </div>`}
     </div>
 
     <div class="tabs" id="tabs">
