@@ -554,12 +554,25 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000}
 /* in-video ticker */
 .vtick{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);
   padding:7px 11px;border-radius:10px;background:rgba(8,12,9,.72);backdrop-filter:blur(8px);
-  opacity:0;transform:translateY(-6px);transition:opacity .35s var(--ease),transform .35s var(--ease);pointer-events:none;z-index:4}
-.vtick.on{opacity:1;transform:none}
+  opacity:0;transform:translateY(-6px);transition:opacity .35s var(--ease),transform .35s var(--ease);pointer-events:none;z-index:4;cursor:pointer}
+.vtick.on{opacity:1;transform:none;pointer-events:auto}
 .vtick .vt-n{font-family:var(--mono);font-size:9.5px;color:#8FE0B0}
 .vtick .vt-t{font-size:12.5px;color:#F6F3EA;font-weight:600}
 .vtick .vt-e{font-family:var(--mono);font-size:10px;color:rgba(246,243,234,.6);padding-left:8px;border-left:1px solid rgba(246,243,234,.22)}
 .stage.fs .vtick{top:16px;left:18px}
+
+/* terms surface */
+.tcard{padding:15px 0;border-bottom:1px solid rgba(246,243,234,.08);transition:background .3s var(--ease)}
+.tcard.hit{background:rgba(143,224,176,.10);box-shadow:inset 2px 0 0 #8FE0B0}
+.tcard .ten{display:block;font-family:var(--mono);font-size:14px;font-weight:500;color:#8FE0B0;direction:ltr;text-align:left;letter-spacing:-.01em}
+.tcard .tar{display:block;margin-top:6px;font-size:13px;line-height:1.65;color:rgba(246,243,234,.72)}
+.tcard .twhere{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:5px 9px;border-radius:99px;
+  border:1px solid rgba(246,243,234,.16);color:rgba(246,243,234,.62);font-size:11px}
+.tcard .twhere .mono{font-size:9.5px;color:rgba(143,224,176,.85)}
+.tempty{margin:18px var(--pad);padding:18px;border:1px dashed rgba(246,243,234,.16);border-radius:var(--r-s)}
+.tempty b{display:block;font-size:14px;color:rgba(246,243,234,.85);margin-bottom:6px}
+.tempty p{margin:0;font-size:12px;line-height:1.7;color:rgba(246,243,234,.45)}
+.vtick .vt-go{font-family:var(--mono);font-size:9px;color:rgba(143,224,176,.85);padding-left:8px;border-left:1px solid rgba(246,243,234,.22)}
 
 </style>
 </head>
@@ -1060,8 +1073,30 @@ function afterPlayer(id) {
     ${cards}
     <button class="qall" id="qall">${seen.length === qs.length && qs.length ? "اقفل الكل" : "افتح الكل"}</button>`;
   }
+  function termWhere(en) {
+    const chs = l.chapters?.[state.level] || [];
+    const k = (en || "").toLowerCase();
+    const i = chs.findIndex(c => (c.text || "").toLowerCase().includes(k) || (c.title || "").toLowerCase().includes(k));
+    return i >= 0 ? { i, t: chs[i].t, title: chs[i].title } : null;
+  }
   function termsHTML() {
-    return (l.terms || []).map(t => `<div class="term"><b>${esc(t.en)}</b><span>${esc(t.ar)}</span></div>`).join("");
+    const terms = l.terms || [];
+    if (!terms.length) {
+      return `<div class="tempty"><b>مفيش مصطلحات في المحاضرة دي</b><p>المصطلحات بتتطلع من المحاضرة نفسها. لما الشرح يتولد من ملفك، المصطلحات الإنجليزي اللي فيه هتتجمع هنا بمعناها بالمصري.</p></div>`;
+    }
+    const cards = terms.map(t => {
+      const w = termWhere(t.en);
+      return `<div class="tcard" data-en="${esc(t.en)}">
+        <b class="ten" dir="ltr">${esc(t.en)}</b>
+        <span class="tar">${esc(t.ar)}</span>
+        ${w ? `<button class="twhere" data-t="${w.t}"><span class="mono">${String(w.i + 1).padStart(2, "0")}</span><span>${esc(w.title)}</span><span class="mono">${fmt(w.t)}</span></button>` : ""}
+      </div>`;
+    }).join("");
+    return `<div class="qhead">
+      <div><h3>مصطلحات المحاضرة</h3><span class="sub">كل مصطلح إنجليزي في المحاضرة، معناه بالمصري، والجزء اللي بيتشرح فيه. اضغط الجزء تسمعه من هناك.</span></div>
+      <span class="qcount">${terms.length}</span>
+    </div>
+    ${cards}`;
   }
 
   function paintPanel() {
@@ -1072,6 +1107,14 @@ function afterPlayer(id) {
       paintChapters();
       p.querySelectorAll(".chap").forEach(el => el.addEventListener("click", () => {
         seekTo(Number(el.dataset.t) + 0.05);
+        play();
+      }));
+    }
+    if (tab === "terms") {
+      p.querySelectorAll(".twhere").forEach(b => b.addEventListener("click", () => {
+        const vt = document.querySelector('[data-tab="video"]');
+        if (vt) vt.click();
+        seekTo(Number(b.dataset.t) + 0.05);
         play();
       }));
     }
@@ -1216,12 +1259,28 @@ function afterPlayer(id) {
     const c = chs[ai];
     if (!c) return;
     const term = latinTerm(c.text);
-    vtick.innerHTML = `<span class="vt-n">${String(ai + 1).padStart(2, "0")}</span><span class="vt-t">${esc(c.title)}</span>${term ? `<span class="vt-e" dir="ltr">${esc(term)}</span>` : ""}`;
+    vtick.dataset.term = term || "";
+    vtick.innerHTML = `<span class="vt-n">${String(ai + 1).padStart(2, "0")}</span><span class="vt-t">${esc(c.title)}</span>${term ? `<span class="vt-e" dir="ltr">${esc(term)}</span><span class="vt-go">المصطلح</span>` : ""}`;
     vtick.classList.add("on");
     clearTimeout(vtickTimer);
     vtickTimer = setTimeout(() => vtick.classList.remove("on"), 4200);
   }
   paintTick();
+  if (vtick) vtick.addEventListener("click", e => {
+    e.stopPropagation();
+    const want = (vtick.dataset.term || "").toLowerCase();
+    const tt = document.querySelector('[data-tab="terms"]');
+    if (!tt) return;
+    tt.click();
+    if (!want) return;
+    const card = [...document.querySelectorAll(".tcard")].find(c => (c.dataset.en || "").toLowerCase() === want)
+      || [...document.querySelectorAll(".tcard")].find(c => want.includes((c.dataset.en || "").toLowerCase()));
+    if (card) {
+      card.classList.add("hit");
+      card.scrollIntoView({ block: "center", behavior: "smooth" });
+      setTimeout(() => card.classList.remove("hit"), 2600);
+    }
+  });
 
   document.getElementById("bigplay").addEventListener("click", play);
   pp.addEventListener("click", () => (vid.paused ? play() : pause()));
@@ -1654,7 +1713,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v2.3",
+  version: "v2.4",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
