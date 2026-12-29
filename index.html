@@ -611,7 +611,7 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000}
 
 /* ---------------- quiz ---------------- */
 .qz-kicker{font-size:12px;color:rgba(246,243,234,.5);letter-spacing:.02em}
-.qz{padding:6px 20px 60px}
+.qz{display:flex;flex-direction:column;min-height:calc(100vh - 132px);padding:6px 20px 40px}
 .qz-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
 .qz-lec{font-size:12.5px;color:rgba(246,243,234,.42);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qz-n{font-size:12px;color:rgba(246,243,234,.62);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -619,7 +619,7 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000}
 .qz-bar i{display:block;height:100%;background:#8FE0B0;border-radius:3px;transition:width .35s var(--ease-out)}
 .qz-body.in{animation:qz-in .32s var(--ease-out) both}
 @keyframes qz-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.qz-card{display:flex;flex-direction:column;min-height:340px;background:#14150F;border:1px solid rgba(246,243,234,.10);border-radius:18px;padding:22px 18px 18px}
+.qz-card{display:flex;flex-direction:column;flex:1;min-height:340px;background:#14150F;border:1px solid rgba(246,243,234,.10);border-radius:18px;padding:22px 18px 18px}
 .qz-q{font-size:18px;line-height:1.8;font-weight:600;color:var(--cine-ink)}
 .qz-q .eq,.qz-a .eq{margin:8px 0}
 .qz-reveal{display:block;width:100%;margin-top:auto;padding:13px;border-radius:12px;border:1px solid rgba(246,243,234,.20);color:#8FE0B0;font-size:14px;font-weight:600;transition:background .2s var(--ease)}
@@ -1715,6 +1715,11 @@ function bidi(str) {
 function escRaw(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 /* Arabic sentence stays intact; every number run is isolated, and a calculation goes on its own
    left-to-right line so it never reorders or reads backwards. */
+/* Arabic sentence with English technical terms: each latin run is isolated so it neither
+   reorders the sentence nor steals its punctuation. */
+function arChunk(t) {
+  return escRaw(t).replace(/[A-Za-z][A-Za-z0-9\u2019'\u2019\-]*(?:[ \u00a0]+[A-Za-z][A-Za-z0-9\u2019'\u2019\-]*)*/g, m => '\u2068' + m + '\u2069');
+}
 function mathHTML(text) {
   const s = String(text == null ? "" : text);
   const re = /[0-9][0-9A-Za-z\s.,+\-\u2212\u00d7\u00f7*\/=()%]*[0-9)%.]/g;
@@ -1742,7 +1747,7 @@ function mathHTML(text) {
     const shortConnector = bare.length <= 14 && !/[.:]/.test(txt) && nxt && nxt.t === "math" && nxt.eq;
     out += shortConnector
       ? `<span class="eqlab">${escRaw(txt.replace(/^[\u060c,\s]+/, ""))}</span>`
-      : escRaw(p.v);
+      : arChunk(p.v);
   });
   return out;
 }
@@ -2040,7 +2045,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v3.4",
+  version: "v3.5",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
