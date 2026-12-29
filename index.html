@@ -1384,11 +1384,7 @@ function afterPlayer(id) {
   if (finishCard) {
     const fq = document.getElementById("finishQa");
     const fa = document.getElementById("finishAgain");
-    if (fq) fq.addEventListener("click", () => {
-      const t = document.querySelector('[data-tab="qa"]');
-      if (t) t.click();
-      finishCard.scrollIntoView({ block: "start", behavior: "smooth" });
-    });
+    if (fq) fq.addEventListener("click", () => { location.hash = "#/q/" + l.id; });
     if (fa) fa.addEventListener("click", () => { seekTo(0); play(); finishCard.scrollIntoView({ block: "start", behavior: "smooth" }); });
     const ffs = document.getElementById("finishFs");
     if (ffs) ffs.addEventListener("click", () => fsEnter());
