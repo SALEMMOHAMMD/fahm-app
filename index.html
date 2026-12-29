@@ -273,6 +273,13 @@ a{color:inherit;text-decoration:none}
 .lec-prog{display:block;height:2px;background:var(--line-soft);border-radius:2px;margin-top:10px;overflow:hidden}
 .lec-prog i{display:block;height:100%;background:var(--green);border-radius:2px}
 
+/* new subject: first screen */
+.promise{margin-top:18px;border-top:1px solid var(--line)}
+.promise .pl{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.promise .pl .mono{color:var(--ink-40);flex:none;width:20px;font-size:10px;padding-top:3px}
+.promise .pl b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:3px}
+.promise .pl div span{font-size:12px;line-height:1.6;color:var(--ink-55)}
+
 /* ============ overlay + sheet ============ */
 #overlay{position:fixed;inset:0;z-index:200;pointer-events:none}
 #overlay.open{pointer-events:auto}
@@ -552,7 +559,7 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000}
 .fsbar .time{font-family:var(--mono);font-size:11px;color:rgba(246,243,234,.75);direction:ltr;unicode-bidi:isolate;margin-left:auto}
 .fsbar .fsexit{width:30px;height:30px;border-radius:50%;background:rgba(246,243,234,.14);color:#F6F3EA;display:grid;place-items:center;font-size:12px;flex:none}
 /* in-video ticker */
-.vtick{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);
+.vtick{position:absolute;left:12px;top:10px;display:flex;align-items:center;gap:8px;max-width:62%;
   padding:7px 11px;border-radius:10px;background:rgba(8,12,9,.72);backdrop-filter:blur(8px);
   opacity:0;transform:translateY(-6px);transition:opacity .35s var(--ease),transform .35s var(--ease);pointer-events:none;z-index:4;cursor:pointer}
 .vtick.on{opacity:1;transform:none;pointer-events:auto}
@@ -1093,8 +1100,7 @@ function afterPlayer(id) {
       </div>`;
     }).join("");
     return `<div class="qhead">
-      <div><h3>مصطلحات المحاضرة</h3><span class="sub">كل مصطلح إنجليزي في المحاضرة، معناه بالمصري، والجزء اللي بيتشرح فيه. اضغط الجزء تسمعه من هناك.</span></div>
-      <span class="qcount">${terms.length}</span>
+      <div><h3>مصطلحات المحاضرة</h3><span class="sub">${plural(terms.length, ["مصطلح واحد", "مصطلحين", "مصطلحات", "مصطلح"])}، كل واحد بمعناه بالمصري والجزء اللي بيتشرح فيه. اضغط الجزء تسمعه من هناك.</span></div>
     </div>
     ${cards}`;
   }
@@ -1529,12 +1535,17 @@ function emptyHome() {
   </div>`;
 }
 function emptySubject() {
-  return `<div class="empty">
-    <span class="mono">لسه فاضية</span>
-    <b>المادة دي لسه فاضية</b>
-    <p>ارفع محاضرة من المادة دي، وهتلاقيها هنا بالشرح والأسئلة المتوقعة.</p>
-    <button class="empty-cta" data-open-sheet>${IC.upload} ارفع محاضرة للمادة دي</button>
-  </div>`;
+  return `<button class="door" data-open-sheet style="margin-top:16px">
+      <span class="mono">أول محاضرة في المادة دي</span>
+      <b>ارفع محاضرة، وخد الشرح</b>
+      <small>PDF أو صور أو نص من المحاضرة. بعد شوية يطلع لك فيديو شرح بالمصري، ومعه أسئلة متوقعة ومصطلحات.</small>
+      <span class="go">${IC.upload} ارفع المحاضرة</span>
+    </button>
+    <div class="promise">
+      <div class="pl"><span class="mono">01</span><div><b>شرح، مش تلخيص</b><span>بيبدأ من الفكرة ومثال من الحياة، وبعدين المصطلح الإنجليزي.</span></div></div>
+      <div class="pl"><span class="mono">02</span><div><b>أسئلة متوقعة</b><span>كل سؤال بإجابته، وليه هو متوقع من المحاضرة دي.</span></div></div>
+      <div class="pl"><span class="mono">03</span><div><b>درجتين لنفس المحاضرة</b><span>18 سنة أو 12 سنة، بنفس الشرح بمستوى تاني.</span></div></div>
+    </div>`;
 }
 
 function viewHome() {
@@ -1720,7 +1731,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v2.4b",
+  version: "v2.5",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
