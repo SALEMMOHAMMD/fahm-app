@@ -586,7 +586,7 @@ html.fs-lock,html.fs-lock body{overflow:hidden;background:#000}
 .vtick .vt-go{font-family:var(--mono);font-size:9px;color:rgba(143,224,176,.85);padding-left:8px;border-left:1px solid rgba(246,243,234,.22)}
 
 .gen-src{display:block;margin-top:7px;font-size:11.5px;color:rgba(246,243,234,.45);direction:rtl}
-.steps li .st{margin-inline-start:auto;font-family:var(--mono);font-size:9.5px;color:rgba(246,243,234,.28)}
+.steps li .st{margin-inline-start:auto;font-family:inherit;font-size:11px;color:rgba(246,243,234,.28)}
 .steps li.done .st{color:rgba(143,224,176,.75)}
 .steps li.now .st{color:#8FE0B0}
 .gen-what{margin:18px auto 12px;max-width:300px;font-size:11.5px;line-height:1.7;color:rgba(246,243,234,.42);text-align:center}
@@ -725,7 +725,7 @@ const GEN_STEPS = [
   "بنكتب السكريبت بالمصري",
   "بنسجل الصوت",
   "بنعمل الـ animation والـ Gantt",
-  "بنركّب الفيديو ونسرّعه"
+  "بنركّب الفيديو ونطلّعه جاهز"
 ];
 
 /* فهم — sheet, generating, player */
@@ -1746,7 +1746,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v2.6",
+  version: "v2.6b",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
