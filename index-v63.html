@@ -1,0 +1,2831 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F3EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>فهم — المحاضرة تتحول لشرح</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="IBMPlexSansArabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="IBMPlexSansArabic-600-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="IBMPlexSansArabic-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* ============ tokens ============ */
+:root{
+  --paper:#F6F3EA;
+  --paper-2:#EFEADD;
+  --paper-3:#E6E0CF;
+  --ink:#14120E;
+  --ink-70:rgba(20,18,14,.70);
+  --ink-55:rgba(20,18,14,.55);
+  --ink-40:rgba(20,18,14,.40);
+  --line:rgba(20,18,14,.13);
+  --line-soft:rgba(20,18,14,.07);
+  --green:#14603F;
+  --green-ink:#0E4630;
+  --green-wash:#E3EDE2;
+  --amber:#B96A24;
+  --amber-wash:#F3E6D5;
+  --cine:#0B0B0A;
+  --cine-2:#161614;
+  --cine-line:rgba(246,243,234,.14);
+  --cine-ink:#F6F3EA;
+  --r-s:10px;
+  --r-m:16px;
+  --r-l:22px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --sans:"IBM Plex Sans Arabic","Helvetica Neue",Arial,system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --pad:20px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-weight:400;
+  font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--green);color:var(--paper)}
+
+.grain{
+  position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:multiply;
+}
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+
+#app{max-width:520px;margin:0 auto;min-height:100vh;position:relative}
+.screen{padding:0 var(--pad) 120px;animation:screen-in .42s var(--ease-out) both}
+@keyframes screen-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ============ top bar ============ */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:calc(18px + env(safe-area-inset-top)) 0 14px;
+  position:sticky;top:0;z-index:40;
+  background:linear-gradient(var(--paper) 72%,rgba(246,243,234,0));
+}
+.brand{display:flex;align-items:baseline;gap:8px}
+.brand b{font-size:23px;font-weight:700;letter-spacing:-.01em;line-height:1}
+.brand span{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--ink-40)}
+.avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--green);color:var(--paper);
+  display:grid;place-items:center;font-weight:600;font-size:15px;
+  box-shadow:0 0 0 1px var(--paper),0 0 0 2px var(--line);
+}
+.iconbtn{
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.35);
+  transition:background .2s var(--ease),transform .2s var(--ease);
+}
+.iconbtn:active{transform:scale(.94);background:var(--paper-3)}
+
+/* ============ home ============ */
+.hello{margin:6px 0 22px}
+.hello .mono{color:var(--ink-40);display:block;margin-bottom:6px}
+.hello h1{font-size:27px;line-height:1.25;font-weight:600;margin:0;letter-spacing:-.01em}
+.hello h1 em{font-style:normal;color:var(--green)}
+
+.claim{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 14px;border:1px solid var(--line);border-radius:var(--r-s);
+  background:rgba(255,255,255,.4);margin-bottom:26px;
+}
+.claim .dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
+.claim p{margin:0;font-size:12.5px;line-height:1.45;color:var(--ink-70)}
+.claim p b{font-weight:600;color:var(--ink)}
+
+/* continue hero */
+.hero{
+  position:relative;border-radius:0;overflow:hidden;
+  aspect-ratio:16/11;display:block;width:auto;
+  margin:0 calc(-1 * var(--pad));
+  text-align:right;
+  box-shadow:0 24px 50px -30px rgba(20,18,14,.65);
+  animation:hero-in .7s var(--ease-out) both;
+}
+@keyframes hero-in{from{opacity:0;transform:scale(.985) translateY(12px)}to{opacity:1;transform:none}}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.02);transition:transform .8s var(--ease)}
+.hero:active img{transform:scale(1.05)}
+.hero::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(8,8,7,.92) 6%,rgba(8,8,7,.55) 42%,rgba(8,8,7,.08) 78%);
+}
+.hero-body{position:absolute;inset:auto 0 0 0;padding:20px var(--pad) 22px;z-index:2;color:var(--cine-ink)}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:rgba(246,243,234,.72);margin-bottom:8px}
+.hero-tag i{width:5px;height:5px;border-radius:50%;background:#8FE0B0;display:inline-block}
+.hero-title{font-size:26px;font-weight:700;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em}
+.hero-meta{font-family:var(--mono);font-size:10.5px;color:rgba(246,243,234,.62);letter-spacing:.04em}
+.hero-play{
+  position:absolute;top:18px;left:var(--pad);z-index:3;
+  width:52px;height:52px;border-radius:50%;
+  background:rgba(246,243,234,.94);color:var(--ink);
+  display:grid;place-items:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+  transition:transform .25s var(--ease);
+}
+.hero:active .hero-play{transform:scale(.92)}
+.hero-pill{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:9px 15px;border-radius:999px;background:rgba(246,243,234,.94);color:var(--ink);font-size:12.5px;font-weight:600}
+.hero-pill svg{width:14px;height:14px}
+.hero-bar{position:absolute;inset:auto 0 0 0;height:2px;background:rgba(246,243,234,.22);z-index:3}
+.hero-bar i{display:block;height:100%;background:#8FE0B0}
+
+/* section head */
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:34px 0 4px}
+.sec h2{font-size:13px;font-weight:600;margin:0;letter-spacing:.01em}
+.sec .mono{color:var(--ink-40)}
+
+/* subject rows */
+.list{border-top:1px solid var(--line)}
+.row{
+  display:flex;align-items:center;gap:14px;width:100%;text-align:right;
+  padding:17px 0;border-bottom:1px solid var(--line-soft);
+  transition:opacity .18s var(--ease),transform .18s var(--ease);
+  animation:row-in .5s var(--ease-out) both;
+}
+@keyframes row-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.row:active{opacity:.55;transform:scale(.995)}
+.row-main{flex:1;min-width:0}
+.row-title{font-size:18px;font-weight:600;line-height:1.3;letter-spacing:-.01em;display:block}
+.row-sub{display:flex;align-items:center;gap:8px;margin-top:3px}
+.row-sub .mono{color:var(--ink-40)}
+.row-sub .sep{width:3px;height:3px;border-radius:50%;background:var(--ink-40);opacity:.6}
+.ring{flex:none;width:38px;height:38px;position:relative;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring b{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--ink-55)}
+
+/* bottom nav */
+.nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:60;
+  max-width:520px;margin:0 auto;
+  padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));
+  background:rgba(246,243,234,.86);backdrop-filter:blur(14px) saturate(1.2);
+  border-top:1px solid var(--line-soft);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;color:var(--ink-40);font-size:10px;transition:color .2s}
+.nav a.on{color:var(--ink)}
+.nav a svg{width:22px;height:22px}
+.nav .add{
+  width:50px;height:50px;border-radius:50%;background:var(--ink);color:var(--paper);
+  display:grid;place-items:center;margin-top:-24px;flex:none;
+  box-shadow:0 10px 26px -8px rgba(20,18,14,.6);
+}
+
+/* ============ subject ============ */
+.subhead{padding:calc(8px + env(safe-area-inset-top)) 0 0}
+.crumb{display:flex;align-items:center;gap:10px;padding:10px 0 18px}
+.crumb .mono{color:var(--ink-40)}
+.subhead h1{font-size:33px;line-height:1.12;font-weight:700;margin:0;letter-spacing:-.02em}
+.subhead .ar{font-size:14px;color:var(--ink-55);margin:7px 0 0}
+.stats{display:flex;gap:18px;margin:18px 0 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{flex:1}
+.stat b{display:block;font-family:var(--mono);font-size:16px;font-weight:500;letter-spacing:-.02em}
+.stat span{font-size:11px;color:var(--ink-40)}
+
+.levelbar{display:flex;align-items:center;justify-content:space-between;margin:20px 0 8px}
+.levelbar .lbl{font-size:12px;color:var(--ink-55)}
+.seg{display:inline-flex;padding:3px;background:var(--paper-2);border-radius:999px;border:1px solid var(--line-soft)}
+.seg button{
+  padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--ink-55);
+  transition:background .25s var(--ease),color .25s var(--ease),box-shadow .25s var(--ease);
+  white-space:nowrap;
+}
+.seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(20,18,14,.14)}
+
+/* lecture rows */
+.lec{
+  display:flex;align-items:center;gap:14px;width:100%;text-align:right;
+  padding:16px 0;border-bottom:1px solid var(--line-soft);
+  animation:row-in .5s var(--ease-out) both;
+}
+.lec:active{opacity:.6}
+.lec-idx{font-family:var(--mono);font-size:11px;color:rgba(246,243,234,.5);flex:none}
+.lec-thumb{position:relative;width:88px;height:52px;border-radius:9px;overflow:hidden;flex:none;background:var(--ink);display:grid;place-items:center}
+.lec-thumb.queued{background:var(--paper-2);border:1px solid var(--line)}
+.lec-thumb.queued .lec-idx{color:var(--ink-40)}
+.lec-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.lec-thumb .lec-dur{position:absolute;bottom:4px;left:5px;font-family:var(--mono);font-size:8.5px;padding:1px 4px;border-radius:4px;background:rgba(8,10,9,.6);color:#F6F3EA;direction:ltr}
+.lec-main{flex:1;min-width:0}
+.lec-title{font-size:16.5px;font-weight:600;line-height:1.3;display:block}
+.lec-ar{font-size:12.5px;color:var(--ink-55);margin-top:2px}
+.lec-chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.chip{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;
+  padding:3px 7px;border-radius:5px;background:var(--paper-2);color:var(--ink-55);
+  border:1px solid var(--line-soft);
+}
+.chip.green{background:var(--green-wash);color:var(--green-ink);border-color:rgba(20,96,63,.14)}
+.chip.amber{background:var(--amber-wash);color:var(--amber);border-color:rgba(185,106,36,.16)}
+.lec-state{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line)}
+.lec-state.ready{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.lec-state.working{border-color:rgba(185,106,36,.4);color:var(--amber);background:var(--amber-wash)}
+.lec-state.queued{color:var(--ink-40)}
+.spin{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.addrow{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  margin-top:16px;padding:16px;border:1px dashed var(--line);border-radius:var(--r-s);
+  color:var(--ink-70);font-size:13.5px;font-weight:500;background:rgba(255,255,255,.3);
+  transition:background .2s,border-color .2s;
+}
+.addrow:active{background:var(--paper-2)}
+
+.footnote{margin:34px 0 0;font-size:11.5px;color:var(--ink-40);line-height:1.6}
+
+/* subject band */
+.subband{margin:0 calc(-1 * var(--pad));padding:calc(10px + env(safe-area-inset-top)) var(--pad) 22px;background:var(--cine);color:var(--cine-ink);border-radius:0 0 24px 24px}
+.subband .crumb .mono{color:rgba(246,243,234,.45)}
+.subband h1{color:var(--cine-ink)}
+.subband .ar{color:rgba(246,243,234,.5)}
+.subband .stats{border-top-color:rgba(246,243,234,.12);border-bottom-color:rgba(246,243,234,.12)}
+.subband .stat b{color:var(--cine-ink)}
+.subband .stat span{color:rgba(246,243,234,.42)}
+.subband .levelbar .lbl{color:rgba(246,243,234,.6)}
+.subband .seg button.on{background:var(--cine-ink);color:var(--ink)}
+.iconbtn.dark{border-color:rgba(246,243,234,.2);color:var(--cine-ink);background:rgba(246,243,234,.06)}
+.subhead + .list{margin-top:20px}
+
+/* empty states */
+.empty{border:1px solid var(--line);border-radius:20px;padding:28px 22px 24px;text-align:center;background:rgba(255,255,255,.4)}
+.empty .mono{font-size:10.5px;letter-spacing:.14em;color:var(--ink-55)}
+.empty b{display:block;font-size:21px;font-weight:600;margin:10px 0 8px;letter-spacing:-.01em}
+.empty p{margin:0 auto 18px;max-width:28ch;font-size:14.5px;line-height:1.65;color:var(--ink-55)}
+.empty-cta{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:500;padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--paper);border:0;cursor:pointer}
+.empty-cta svg{width:16px;height:16px}
+
+/* resume strip */
+.resume{display:grid;grid-template-columns:1fr auto;grid-template-areas:"k go" "t go" "m go";align-items:center;gap:2px 12px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:16px;padding:14px 16px 16px;background:rgba(255,255,255,.45);margin:0 0 14px}
+.resume-k{grid-area:k;font-size:12px;font-weight:600;letter-spacing:0;color:var(--green)}
+.resume-t{grid-area:t;font-size:16px;font-weight:600;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resume-m{grid-area:m;font-family:var(--mono);font-size:11px;color:var(--ink-55)}
+.resume-go{grid-area:go;width:36px;height:36px;border-radius:50%;background:var(--green);color:var(--paper);display:grid;place-items:center;flex:none}
+.resume-go svg{width:14px;height:14px;margin-left:1px}
+.resume-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--line-soft)}
+.resume-bar i{display:block;height:100%;background:var(--green)}
+
+/* lecture row: partial-watch progress */
+.lec-prog{display:block;height:2px;background:var(--line-soft);border-radius:2px;margin-top:10px;overflow:hidden}
+.lec-prog i{display:block;height:100%;background:var(--green);border-radius:2px}
+
+/* new subject: first screen */
+.promise{margin-top:18px;border-top:1px solid var(--line)}
+.promise .pl{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.promise .pl .mono{color:var(--ink-40);flex:none;width:20px;font-size:10px;padding-top:3px}
+.promise .pl b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:3px}
+.promise .pl div span{font-size:12px;line-height:1.6;color:var(--ink-55)}
+
+.seg button{display:inline-flex;align-items:center;gap:5px;justify-content:center}
+.seg .ln{font-family:var(--mono);font-size:9px;opacity:.5;letter-spacing:0}
+.lvl .ln{font-family:var(--mono);font-size:10px;opacity:.5;margin-inline-start:4px}
+
+/* latin technical terms inside arabic sentences: one unbreakable, isolated run */
+.ltr{white-space:nowrap;unicode-bidi:isolate}
+
+.lvstatic{font-size:12.5px;color:rgba(246,243,234,.62);align-self:center}
+.screen .lvstatic{color:var(--ink-55)}
+
+/* ---- intake sheet ---- */
+.pickrow{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--paper-2);
+  border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:6px 0 2px;font:inherit;color:inherit;cursor:pointer}
+.pickrow svg{width:18px;height:18px;flex:0 0 auto;opacity:.7}
+.pickrow .pn{flex:1;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pickrow .ps{font-size:10px;letter-spacing:.08em;opacity:.5}
+.intake-err{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(180,60,40,.09);
+  border:1px solid rgba(180,60,40,.25);color:#8C2C1C;font-size:13.5px;line-height:1.55}
+.rm{background:none;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font:inherit;font-size:12.5px;
+  color:var(--ink-70);cursor:pointer}
+.rm.armed{border-color:rgba(180,60,40,.45);color:#8C2C1C}
+.pickrow.bad{border-color:rgba(180,60,40,.45);background:rgba(180,60,40,.05)}
+.intake-err + .fieldlabel{margin-top:14px}
+
+/* ============ overlay + sheet ============ */
+#overlay{position:fixed;inset:0;z-index:200;pointer-events:none}
+#overlay.open{pointer-events:auto}
+.scrim{
+  position:fixed;inset:0;background:rgba(12,11,9,.42);backdrop-filter:blur(3px);
+  opacity:0;transition:opacity .3s var(--ease);
+}
+#overlay.open .scrim{opacity:1}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:210;
+  max-width:520px;margin:0 auto;
+  background:var(--paper);border-radius:24px 24px 0 0;
+  padding:8px var(--pad) calc(22px + env(safe-area-inset-bottom));
+  max-height:92vh;overflow-y:auto;
+  transform:translateY(102%);transition:transform .42s var(--ease-out);
+  box-shadow:0 -20px 60px -20px rgba(12,11,9,.5);
+}
+#overlay.open .sheet{transform:none}
+.grab{width:38px;height:4px;border-radius:99px;background:var(--line);margin:8px auto 18px}
+.sheet h2{font-size:22px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+.sheet .sub{font-size:13px;color:var(--ink-55);margin:0 0 22px}
+.fieldlabel{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 10px}
+.fieldlabel span{font-size:12.5px;font-weight:500}
+.fieldlabel .mono{color:var(--ink-40)}
+
+.drop{
+  display:block;width:100%;text-align:center;
+  padding:26px 18px;border:1.5px dashed var(--line);border-radius:var(--r-m);
+  background:rgba(255,255,255,.42);transition:background .2s,border-color .2s;
+}
+.drop:active{background:var(--paper-2)}
+.drop svg{width:30px;height:30px;color:var(--ink-55);margin-bottom:10px}
+.drop b{display:block;font-size:14.5px;font-weight:600}
+.drop small{display:block;font-size:11.5px;color:var(--ink-40);margin-top:4px}
+.picked{
+  display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--green);
+  border-radius:var(--r-s);background:var(--green-wash);text-align:right;
+}
+.picked .fname{font-size:13.5px;font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picked .mono{color:var(--green-ink)}
+.srcgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.src{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.42);font-size:12px;font-weight:500;color:var(--ink-70);transition:background .2s,border-color .2s,transform .18s var(--ease)}
+.src svg{width:21px;height:21px;color:var(--ink-55)}
+.src:active{transform:scale(.97);background:var(--paper-2)}
+.src.on{border-color:var(--ink);background:var(--paper-3);color:var(--ink)}
+.sheet-foot{position:sticky;bottom:0;padding-top:14px;margin-top:18px;background:linear-gradient(rgba(246,243,234,0),var(--paper) 42%)}
+textarea{
+  width:100%;min-height:88px;padding:13px;border:1px solid var(--line);border-radius:var(--r-s);
+  background:rgba(255,255,255,.5);font:inherit;font-size:13.5px;color:var(--ink);resize:vertical;
+}
+textarea:focus{outline:2px solid var(--green);outline-offset:1px}
+select,input[type=text]{
+  width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:var(--r-s);
+  background:rgba(255,255,255,.5);font:inherit;font-size:13.5px;color:var(--ink);
+  -webkit-appearance:none;appearance:none;
+}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lvl{
+  padding:14px;border:1px solid var(--line);border-radius:var(--r-m);text-align:right;
+  background:rgba(255,255,255,.35);transition:border-color .2s,background .2s,transform .2s;
+}
+.lvl.on{border-color:var(--ink);background:var(--paper-3)}
+.lvl b{display:block;font-size:15px;font-weight:600}
+.lvl small{display:block;font-size:11.5px;color:var(--ink-55);margin-top:3px;line-height:1.45}
+.primary{
+  width:100%;margin-top:24px;padding:17px;border-radius:var(--r-s);
+  background:var(--ink);color:var(--paper);font-size:15px;font-weight:600;
+  transition:transform .2s var(--ease),opacity .2s;
+}
+.primary:active{transform:scale(.985)}
+.primary[disabled]{opacity:.35}
+.ghost{width:100%;margin-top:10px;padding:14px;font-size:13px;color:var(--ink-55)}
+
+/* ============ generating ============ */
+.gen{
+  position:fixed;inset:0;z-index:300;background:var(--cine);color:var(--cine-ink);
+  padding:calc(26px + env(safe-area-inset-top)) var(--pad) calc(26px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;justify-content:space-between;
+  animation:screen-in .4s var(--ease-out) both;
+}
+.gen-top .mono{color:rgba(246,243,234,.45)}
+.gen-top h2{font-size:24px;font-weight:600;margin:10px 0 0;line-height:1.25;letter-spacing:-.01em}
+.gen-mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:10px 0}
+.ringwrap{position:relative;width:196px;height:196px;display:grid;place-items:center;margin-bottom:22px}
+.ringwrap svg{position:absolute;inset:0;width:100%;height:100%}
+.ringpct{display:flex;align-items:flex-end;gap:2px}
+.ringpct span{font-family:var(--mono);font-size:52px;line-height:.9;letter-spacing:-.05em}
+.ringpct i{font-family:var(--mono);font-size:14px;font-style:normal;color:rgba(246,243,234,.4);margin-bottom:6px}
+.genstage{font-size:17px;font-weight:600;color:#8FE0B0;text-align:center;margin:0 0 26px;min-height:26px;background:none}
+.pct{font-family:var(--mono);font-size:64px;line-height:1;letter-spacing:-.04em;font-weight:400;display:flex;align-items:baseline;gap:4px}
+.pct i{font-size:17px;font-style:normal;color:rgba(246,243,234,.45);align-self:flex-end;margin-bottom:12px}
+.gen-rule{height:2px;background:rgba(246,243,234,.16);margin:22px 0 26px;position:relative;overflow:hidden}
+.gen-rule i{position:absolute;inset:0 0 0 auto;background:#8FE0B0;width:0;transition:width .5s linear}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px;width:100%;max-width:300px;align-self:center}
+.steps li{display:flex;align-items:center;gap:10px;font-size:12.5px;color:rgba(246,243,234,.34);transition:color .35s var(--ease)}
+.steps li .tick{width:17px;height:17px;border-radius:50%;border:1px solid rgba(246,243,234,.22);display:grid;place-items:center;flex:none;transition:all .35s var(--ease)}
+.steps li.done{color:rgba(246,243,234,.82)}
+.steps li.done .tick{background:#8FE0B0;border-color:#8FE0B0;color:#0B0B0A}
+.steps li.now{color:var(--cine-ink)}
+.steps li.now .tick{border-color:#8FE0B0;animation:pulse 1.6s var(--ease) infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(143,224,176,.4)}50%{box-shadow:0 0 0 5px rgba(143,224,176,0)}}
+.gen-foot{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:rgba(246,243,234,.4)}
+.gen-cancel{color:rgba(246,243,234,.55);font-size:12.5px}
+
+/* ============ player ============ */
+.cine{background:var(--cine);color:var(--cine-ink);min-height:100vh;padding:0 0 140px;animation:screen-in .45s var(--ease-out) both}
+.cine .screen{padding-bottom:0}
+.cine-head{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) var(--pad) 12px}
+.cine-head .iconbtn{border-color:rgba(246,243,234,.2);color:var(--cine-ink);background:rgba(246,243,234,.06)}
+.stage{position:relative;background:#000;aspect-ratio:16/9;overflow:hidden}
+.stage video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
+.stage .bigplay{
+  position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,8,7,.28);
+  transition:opacity .3s var(--ease);
+}
+.stage.playing .bigplay{opacity:0;pointer-events:none}
+.bigplay i{
+  width:64px;height:64px;border-radius:50%;background:rgba(246,243,234,.94);color:var(--ink);
+  display:grid;place-items:center;box-shadow:0 10px 40px rgba(0,0,0,.5);
+}
+.ctrl{display:flex;align-items:center;gap:12px;padding:12px var(--pad) 4px}
+.ctrl .pp{width:34px;height:34px;border-radius:50%;background:rgba(246,243,234,.1);display:grid;place-items:center;flex:none;color:var(--cine-ink)}
+.scrub{flex:1;height:26px;display:flex;align-items:center;position:relative;cursor:pointer}
+.scrub .track{position:relative;height:3px;width:100%;background:rgba(246,243,234,.18);border-radius:99px;overflow:hidden}
+.scrub .buf{position:absolute;inset:0 0 0 auto;background:rgba(246,243,234,.22);width:0}
+.scrub .fill{position:absolute;inset:0 0 0 auto;background:#8FE0B0;width:0}
+.ctrl .time{font-family:var(--mono);font-size:10.5px;color:rgba(246,243,234,.6);letter-spacing:.02em;flex:none;direction:ltr;unicode-bidi:isolate}
+.rate{font-family:var(--mono);font-size:10.5px;padding:4px 7px;border:1px solid rgba(246,243,234,.2);border-radius:6px;color:rgba(246,243,234,.75);flex:none}
+
+.phead{padding:16px var(--pad) 0}
+.phead .mono{color:rgba(246,243,234,.42)}
+.phead h1{font-size:23px;font-weight:600;margin:8px 0 2px;letter-spacing:-.01em;line-height:1.25}
+.phead .ar{font-size:13px;color:rgba(246,243,234,.5)}
+.pmeta{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.pmeta::-webkit-scrollbar{display:none}
+.pmeta .chip{flex:none}
+.pmeta .chip{background:rgba(246,243,234,.07);border-color:rgba(246,243,234,.12);color:rgba(246,243,234,.62)}
+.pmeta .chip.green{background:rgba(143,224,176,.14);border-color:rgba(143,224,176,.22);color:#8FE0B0}
+
+.lvlrow{display:flex;align-items:center;justify-content:space-between;margin:20px var(--pad) 0;padding:13px 14px;border:1px solid rgba(246,243,234,.12);border-radius:var(--r-s);background:rgba(246,243,234,.03)}
+.lvlrow .lbl{font-size:12.5px;color:rgba(246,243,234,.7)}
+.lvlrow .lbl small{display:block;font-size:10.5px;color:rgba(246,243,234,.38);margin-top:2px}
+.seg.dark{background:rgba(246,243,234,.06);border-color:rgba(246,243,234,.1)}
+.seg.dark button{color:rgba(246,243,234,.55)}
+.seg.dark button.on{background:var(--cine-ink);color:var(--ink);box-shadow:none}
+
+.tabs{display:flex;gap:22px;padding:0 var(--pad);margin:26px 0 0;border-bottom:1px solid rgba(246,243,234,.1)}
+.tabs button{padding:0 0 12px;font-size:13.5px;color:rgba(246,243,234,.45);position:relative;transition:color .25s}
+.tabs button.on{color:var(--cine-ink)}
+.tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#8FE0B0}
+.panel{padding:18px var(--pad) 0;animation:panel-in .35s var(--ease-out) both}
+@keyframes panel-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.chap{display:flex;gap:12px;width:100%;text-align:right;padding:12px 0;border-bottom:1px solid rgba(246,243,234,.07);align-items:flex-start}
+.chap:active{opacity:.6}
+.chap .t{font-family:var(--mono);font-size:10.5px;color:rgba(246,243,234,.45);padding-top:3px;width:38px;flex:none}
+.chap .c{flex:1;min-width:0}
+.chap .c b{display:block;font-size:14px;font-weight:500}
+.chap .c p{margin:3px 0 0;font-size:12px;line-height:1.55;color:rgba(246,243,234,.42);display:none}
+.chap.on .c b{color:#8FE0B0}
+.chap.on .c p{display:block}
+
+.qa{border:1px solid rgba(246,243,234,.1);border-radius:var(--r-s);margin-bottom:10px;overflow:hidden;background:rgba(246,243,234,.025)}
+.qa-h{display:flex;gap:11px;width:100%;text-align:right;padding:14px;align-items:flex-start}
+.qa-h .n{font-family:var(--mono);font-size:10px;color:rgba(246,243,234,.35);padding-top:3px;flex:none}
+.qa-h .q{flex:1;font-size:13.5px;line-height:1.5;font-weight:500}
+.qa-h .cv{flex:none;color:rgba(246,243,234,.35);transition:transform .3s var(--ease)}
+.qa.open .qa-h .cv{transform:rotate(180deg)}
+.qa-b{display:none;padding:0 14px 15px 14px}
+.qa.open .qa-b{display:block;animation:panel-in .3s var(--ease-out) both}
+.qa-b .ans{font-size:14px;font-weight:600;color:#8FE0B0;line-height:1.5;margin-bottom:6px}
+.qa-b .why{font-size:12.5px;line-height:1.65;color:rgba(246,243,234,.55)}
+
+.term{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid rgba(246,243,234,.07)}
+.term b{font-family:var(--mono);font-size:11.5px;font-weight:500;color:#8FE0B0;width:132px;flex:none;line-height:1.5;direction:ltr;text-align:left}
+.term span{font-size:12.5px;color:rgba(246,243,234,.6);line-height:1.55;flex:1}
+
+.notebar{margin:20px var(--pad) 0;padding:12px 14px;border:1px dashed rgba(246,243,234,.16);border-radius:var(--r-s);font-size:11.5px;line-height:1.6;color:rgba(246,243,234,.45)}
+
+/* upload front door */
+.door{
+  display:block;width:100%;text-align:right;padding:20px;border-radius:var(--r-m);
+  background:var(--ink);color:var(--paper);position:relative;overflow:hidden;
+  box-shadow:0 20px 44px -26px rgba(20,18,14,.8);
+}
+.door::after{
+  content:"";position:absolute;left:-40px;top:-60px;width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,rgba(143,224,176,.22),rgba(143,224,176,0) 70%);
+}
+.door .mono{color:rgba(246,243,234,.5);display:block;margin-bottom:10px}
+.door b{display:block;font-size:19px;font-weight:600;line-height:1.3;margin-bottom:4px}
+.door small{font-size:12px;color:rgba(246,243,234,.55);display:block;max-width:82%;line-height:1.5}
+.door .go{display:inline-flex;align-items:center;gap:7px;margin-top:18px;font-size:13px;font-weight:600;color:#8FE0B0;white-space:nowrap}
+.door .go svg{width:17px;height:17px}
+.claims{margin-top:16px;border-top:1px solid var(--line)}
+.claimrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-soft);font-size:13px;color:var(--ink)}
+.claimrow .mono{color:var(--ink-40);flex:none;width:20px}
+.claimrow span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps3{display:none}
+.steps3 div{padding:12px 10px;border:1px solid var(--line);border-radius:var(--r-s);background:rgba(255,255,255,.35)}
+.steps3 b{display:block;font-family:var(--mono);font-size:10px;color:var(--ink-40);margin-bottom:6px}
+.steps3 span{font-size:11px;line-height:1.4;color:var(--ink-70);display:block;letter-spacing:0}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+
+/* ---- v1.0 motion + chrome ---- */
+::view-transition-old(root){animation:vt-out .18s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(root){animation:vt-in .30s cubic-bezier(.16,1,.3,1) both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-6px) scale(.995)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(10px) scale(.995)}}
+.hero img{view-transition-name:cover}
+.stage{view-transition-name:cover;border-radius:0 0 18px 18px;overflow:hidden}
+.nowchap{display:flex;align-items:center;gap:8px;padding:10px var(--pad) 0;font-size:12px;color:rgba(246,243,234,.55)}
+.nowchap .mono{color:#8FE0B0;font-size:10px}
+.nowchap span:last-child{color:rgba(246,243,234,.8);font-weight:500}
+.scrub .ctick{position:absolute;top:-2px;width:1px;height:7px;background:rgba(246,243,234,.32);border-radius:1px}
+.lec{position:relative;padding-right:12px}
+.lec::before{content:"";position:absolute;right:0;top:18px;bottom:18px;width:2px;border-radius:2px;background:transparent;transition:background .25s var(--ease)}
+.lec.spine-ready::before{background:rgba(20,96,63,.55)}
+.lec.spine-working::before{background:rgba(185,106,36,.6)}
+.lec.spine-queued::before{background:rgba(20,18,14,.12)}
+.lec:active::before{background:var(--ink)}
+.lec-state.ready{box-shadow:0 6px 16px -6px rgba(20,18,14,.6)}
+
+/* questions study surface */
+.qhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:4px 2px 12px}
+.qhead h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.qhead .sub{display:block;font-size:12px;line-height:1.6;color:rgba(246,243,234,.45);margin-top:5px;max-width:30ch}
+.qcount{font-family:inherit;font-size:12px;font-weight:500;color:rgba(246,243,234,.55);flex:none;padding-top:2px;letter-spacing:0}
+.qbar{height:2px;border-radius:2px;background:rgba(246,243,234,.1);overflow:hidden;margin:0 2px 6px}
+.qbar i{display:block;height:100%;background:#8FE0B0;transition:width .35s var(--ease-out)}
+.qa{border:0;border-top:1px solid rgba(246,243,234,.1);border-radius:0;background:transparent;margin:0}
+.qa:last-of-type{border-bottom:1px solid rgba(246,243,234,.1)}
+.qa-h{padding:16px 2px;gap:12px;align-items:flex-start}
+.qa-h .n{font-family:var(--mono);font-size:10px;color:rgba(246,243,234,.4);padding-top:2px;flex:none;min-width:16px}
+.qa-h .q{font-size:14px;line-height:1.55;font-weight:500;flex:1}
+.qa-b{padding:0 2px 18px}
+.qa-b .anslab{font-family:inherit;font-size:11.5px;font-weight:500;letter-spacing:0;color:rgba(246,243,234,.42);margin-bottom:6px}
+.qa-b .ans{font-size:15px;font-weight:600;color:#8FE0B0;line-height:1.55;margin-bottom:14px}
+.qa-b .why{font-size:13px;line-height:1.75;color:rgba(246,243,234,.62)}
+.qa-b .whylab{color:rgba(246,243,234,.42);font-weight:500}
+.eq{display:block;direction:ltr;unicode-bidi:isolate;text-align:left;font-family:var(--mono);font-size:12.5px;line-height:1.7;color:rgba(246,243,234,.92);background:rgba(246,243,234,.055);border-radius:9px;padding:8px 11px;margin:7px 0;white-space:pre-wrap;word-spacing:.06em}
+.eqlab{display:block;text-align:right;font-size:12px;line-height:1.5;color:rgba(246,243,234,.45);margin:11px 0 3px}
+.eqlab + .eq{margin-top:3px}
+.qa-b .ans .eq{color:#8FE0B0;background:rgba(143,224,176,.07);margin:4px 0 10px}
+.qa-h .q .eq,.qa-h .q bdi{display:inline;background:none;padding:0;margin:0;font-family:inherit;font-size:inherit;color:inherit}
+.qall{display:block;margin:16px auto 4px;background:transparent;border:0;font:inherit;font-size:13px;color:rgba(246,243,234,.5);text-decoration:underline;text-underline-offset:4px;padding:8px;cursor:pointer}
+
+/* chapter rail under the stage */
+.rail{display:flex;direction:ltr;gap:6px;overflow-x:auto;scrollbar-width:none;padding:11px var(--pad) 3px}
+.rail::-webkit-scrollbar{display:none}
+.rpill{flex:none;direction:rtl;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;border:1px solid rgba(246,243,234,.14);background:transparent;color:rgba(246,243,234,.55);font-size:11.5px;white-space:nowrap;transition:color .2s,background .2s,border-color .2s}
+.rpill .rn{font-family:var(--mono);font-size:9.5px;opacity:.7}
+.rpill.done{color:rgba(246,243,234,.85);border-color:rgba(246,243,234,.26)}
+.rpill.on{background:#8FE0B0;color:#0E2016;border-color:#8FE0B0;font-weight:600}
+.rpill.on .rn{opacity:.75}
+.skip{font-family:var(--mono);font-size:10.5px;padding:4px 7px;border:1px solid rgba(246,243,234,.2);border-radius:6px;color:rgba(246,243,234,.75);flex:none;line-height:1}
+.endbtns{display:flex;gap:8px;margin-top:6px}
+.endbtns button{font-size:12.5px;padding:9px 14px;border-radius:99px;border:1px solid rgba(246,243,234,.22);color:#F6F3EA;background:transparent}
+.endbtns #endqa{background:#8FE0B0;color:#0E2016;border-color:#8FE0B0;font-weight:600}
+
+/* fullscreen stage */
+html.fs-lock,html.fs-lock body{overflow:hidden;background:#000}
+.stage.fs{position:fixed;inset:0;z-index:999;aspect-ratio:auto;width:100vw;height:100vh;height:100dvh;border-radius:0;display:flex;align-items:center;justify-content:center}
+.stage.fs video{width:100%;height:100%;object-fit:contain}
+.stage.fs .bigplay{display:none}
+.stage.fs .fsbar{display:flex}
+.fsbar{display:none;position:absolute;left:0;right:0;bottom:0;direction:ltr;align-items:center;gap:14px;padding:12px 16px 14px;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0));z-index:6}
+.fsbar .pp{width:34px;height:34px;border-radius:50%;background:rgba(246,243,234,.14);display:grid;place-items:center;flex:none;color:#F6F3EA}
+.fsbar .time{font-family:var(--mono);font-size:11px;color:rgba(246,243,234,.75);direction:ltr;unicode-bidi:isolate;margin-left:auto}
+.fsbar .fsexit{width:30px;height:30px;border-radius:50%;background:rgba(246,243,234,.14);color:#F6F3EA;display:grid;place-items:center;font-size:12px;flex:none}
+/* in-video ticker */
+.vtick{position:absolute;left:12px;top:10px;display:flex;align-items:center;gap:8px;max-width:62%;
+  padding:7px 11px;border-radius:10px;background:rgba(8,12,9,.72);backdrop-filter:blur(8px);
+  opacity:0;transform:translateY(-6px);transition:opacity .35s var(--ease),transform .35s var(--ease);pointer-events:none;z-index:4;cursor:pointer}
+.vtick.on{opacity:1;transform:none;pointer-events:auto}
+.vtick .vt-n{font-family:var(--mono);font-size:9.5px;color:#8FE0B0}
+.vtick .vt-t{font-size:12.5px;color:#F6F3EA;font-weight:600}
+.vtick .vt-e{font-family:var(--mono);font-size:10px;color:rgba(246,243,234,.6);padding-left:8px;border-left:1px solid rgba(246,243,234,.22)}
+.stage.fs .vtick{top:16px;left:18px}
+
+/* terms surface */
+.tcard{padding:15px 0;border-bottom:1px solid rgba(246,243,234,.08);transition:background .3s var(--ease)}
+.tcard.hit{background:rgba(143,224,176,.10);box-shadow:inset 2px 0 0 #8FE0B0}
+.tcard .ten{display:block;font-family:var(--mono);font-size:14px;font-weight:500;color:#8FE0B0;direction:ltr;text-align:left;letter-spacing:-.01em}
+.tcard .tar{display:block;margin-top:6px;font-size:13px;line-height:1.65;color:rgba(246,243,234,.72)}
+.tcard .twhere{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:5px 9px;border-radius:99px;
+  border:1px solid rgba(246,243,234,.16);color:rgba(246,243,234,.62);font-size:11px}
+.tcard .twhere .mono{font-size:9.5px;color:rgba(143,224,176,.85)}
+.tempty{margin:18px var(--pad);padding:18px;border:1px dashed rgba(246,243,234,.16);border-radius:var(--r-s)}
+.tempty b{display:block;font-size:14px;color:rgba(246,243,234,.85);margin-bottom:6px}
+.tempty p{margin:0;font-size:12px;line-height:1.7;color:rgba(246,243,234,.45)}
+.vtick .vt-go{font-family:var(--mono);font-size:9px;color:rgba(143,224,176,.85);padding-left:8px;border-left:1px solid rgba(246,243,234,.22)}
+
+.gen-src{display:block;margin-top:7px;font-size:11.5px;color:rgba(246,243,234,.45);direction:rtl}
+.steps li .st{margin-inline-start:auto;font-family:inherit;font-size:11px;color:rgba(246,243,234,.28)}
+.steps li.done .st{color:rgba(143,224,176,.75)}
+.steps li.now .st{color:#8FE0B0}
+.gen-what{margin:18px auto 12px;max-width:300px;font-size:11.5px;line-height:1.7;color:rgba(246,243,234,.42);text-align:center}
+
+/* finish card under the stage */
+.finish{margin:12px var(--pad) 0;padding:16px;border-radius:var(--r-m);background:rgba(143,224,176,.08);border:1px solid rgba(143,224,176,.22)}
+.finish[hidden]{display:none}
+.finish-k{font-size:15px;font-weight:600;color:#8FE0B0}
+.finish-stats{display:flex;gap:20px;margin-top:12px}
+.finish-stats b{display:block;font-family:var(--mono);font-size:19px;color:var(--cine-ink);line-height:1}
+.finish-stats span{display:block;margin-top:4px;font-size:10.5px;color:rgba(246,243,234,.5)}
+.finish-btns{display:flex;gap:8px;margin-top:14px}
+.finish-btns button{font-size:12.5px;padding:9px 14px;border-radius:99px;border:1px solid rgba(246,243,234,.2);color:var(--cine-ink);background:transparent}
+.finish-btns .finish-main{background:#8FE0B0;color:#0E2016;border-color:#8FE0B0;font-weight:600}
+.finish-next{display:block;margin-top:14px;padding-top:13px;border-top:1px solid rgba(246,243,234,.12)}
+.finish-next .mono{font-size:9.5px;color:rgba(246,243,234,.4);display:block;margin-bottom:4px}
+.finish-next .fn-t{display:block;font-size:13.5px;font-weight:600;color:var(--cine-ink)}
+.finish-next .fn-m{display:block;margin-top:2px;font-size:11px;color:rgba(246,243,234,.45)}
+
+/* ---------------- quiz ---------------- */
+.qz-kicker{font-size:12px;color:rgba(246,243,234,.5);letter-spacing:.02em}
+.qz{display:flex;flex-direction:column;min-height:calc(100vh - 132px);padding:6px 20px 40px}
+.qz-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.qz-lec{font-size:12.5px;color:rgba(246,243,234,.42);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qz-n{font-size:12px;color:rgba(246,243,234,.62);white-space:nowrap;font-variant-numeric:tabular-nums}
+.qz-bar{height:3px;border-radius:3px;background:rgba(246,243,234,.10);overflow:hidden;margin-bottom:22px}
+.qz-bar i{display:block;height:100%;background:#8FE0B0;border-radius:3px;transition:width .35s var(--ease-out)}
+.qz-body{flex:1;display:flex;flex-direction:column}
+.qz-body.in{animation:qz-in .32s var(--ease-out) both}
+@keyframes qz-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.qz-card{display:flex;flex-direction:column;flex:1;min-height:340px;background:#14150F;border:1px solid rgba(246,243,234,.10);border-radius:18px;padding:22px 18px 18px}
+.qz-q{margin:auto 0;font-size:18.5px;line-height:1.85;font-weight:600;color:var(--cine-ink)}
+.qz-q .eq,.qz-a .eq{margin:8px 0}
+.qz-reveal{display:block;width:100%;margin-top:auto;padding:13px;border-radius:12px;border:1px solid rgba(246,243,234,.20);color:#8FE0B0;font-size:14px;font-weight:600;transition:background .2s var(--ease)}
+.qz-reveal:active{background:rgba(143,224,176,.10)}
+.qz-a{margin-top:18px;padding-top:16px;border-top:1px solid rgba(246,243,234,.10);animation:qz-in .3s var(--ease-out) both}
+.qz-a .anslab{font-size:11px;color:rgba(246,243,234,.40);margin-bottom:6px}
+.qz-a .ans{font-size:15px;line-height:1.8;color:var(--cine-ink)}
+.qz-a .why{margin-top:12px;padding:11px 12px;border-radius:11px;background:rgba(143,224,176,.07);border-right:2px solid rgba(143,224,176,.55);font-size:13px;line-height:1.75;color:rgba(246,243,234,.78)}
+.qz-a .why .whylab{color:#8FE0B0;font-weight:600}
+.qz-grade{display:flex;align-items:center;gap:8px;margin-top:16px}
+.qz-glab{font-size:12px;color:rgba(246,243,234,.45);margin-left:auto}
+.qz-grade button{padding:9px 20px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid rgba(246,243,234,.18);color:var(--cine-ink)}
+.qz-grade .qz-ok{border-color:rgba(143,224,176,.5);color:#8FE0B0}
+.qz-grade .qz-no{color:rgba(246,243,234,.6)}
+.qz-grade button:active{background:rgba(246,243,234,.07)}
+.qz-done{text-align:center;padding-top:8px}
+.qz-score{display:flex;align-items:baseline;justify-content:center;gap:8px;padding:22px 0 6px}
+.qz-score b{font-size:52px;line-height:1;font-weight:700;color:#8FE0B0;font-variant-numeric:tabular-nums}
+.qz-score span{font-size:14px;color:rgba(246,243,234,.5)}
+.qz-line{margin:6px auto 22px;max-width:280px;font-size:14px;line-height:1.7;color:rgba(246,243,234,.72)}
+.qz-rows{text-align:right;border-top:1px solid rgba(246,243,234,.10)}
+.qz-row{display:flex;align-items:flex-start;gap:10px;padding:12px 2px;border-bottom:1px solid rgba(246,243,234,.08)}
+.qz-row .n{font-family:var(--mono);font-size:10px;color:rgba(246,243,234,.35);padding-top:4px;letter-spacing:.06em}
+.qz-row .t{flex:1;font-size:13px;line-height:1.65;color:rgba(246,243,234,.8)}
+.qz-row .m{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;flex:none;margin-top:2px}
+.qz-row.ok .m{background:rgba(143,224,176,.16);color:#8FE0B0}
+.qz-row.no .m{background:rgba(233,160,120,.14);color:#E9A078;font-size:11px}
+.qz-acts{display:flex;gap:10px;margin-top:24px}
+.qz-acts button,.qz-acts a{flex:1;text-align:center;padding:13px;border-radius:12px;font-size:13.5px;font-weight:600}
+.qz-acts button{background:#8FE0B0;color:#0E2016}
+.qz-acts a{border:1px solid rgba(246,243,234,.18);color:rgba(246,243,234,.8)}
+.qz-empty{padding:60px 24px;text-align:center}
+.qz-empty b{display:block;font-size:16px;color:var(--cine-ink);margin-bottom:8px}
+.qz-empty p{margin:0 auto 20px;max-width:260px;font-size:13px;line-height:1.7;color:rgba(246,243,234,.55)}
+.qz-back{display:inline-block;padding:11px 22px;border-radius:999px;border:1px solid rgba(246,243,234,.2);font-size:13px;color:var(--cine-ink)}
+
+/* chapter panel: the transcript as navigation */
+.chap{display:block;padding:10px 0 6px;border-bottom:1px solid rgba(246,243,234,.07)}
+.chap-h{display:flex;gap:12px;width:100%;text-align:right;align-items:flex-start}
+.chap .c p{margin:3px 0 0;font-size:12px;line-height:1.6;color:rgba(246,243,234,.38);display:block}
+.beats{display:block;margin:6px 0 4px}
+.beat{display:flex;align-items:baseline;gap:10px;width:100%;text-align:right;padding:7px 9px;border-radius:9px}
+.beat:active{background:rgba(246,243,234,.07)}
+.beat .bt{flex:1;font-size:12.5px;line-height:1.7;color:rgba(246,243,234,.58)}
+.beat .bs{flex:none;font-family:var(--mono);font-size:9.5px;color:rgba(246,243,234,.3);letter-spacing:.04em}
+.beat.cur .bt{color:#8FE0B0}
+.beat.cur .bs{color:rgba(143,224,176,.7)}
+
+/* "hear the part this came from": one tap from a question into the second that answers it */
+.qa-hear,.qz-hear{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid rgba(143,224,176,.35);color:#8FE0B0;font-size:12px}
+.qa-hear:active,.qz-hear:active{background:rgba(143,224,176,.10)}
+.qz-hear{margin-top:14px}
+.qz-rev{flex:none;margin-top:2px;padding:4px 9px;border-radius:999px;border:1px solid rgba(246,243,234,.16);font-size:10.5px;color:rgba(246,243,234,.6);white-space:nowrap}
+.qz-rev:active{background:rgba(246,243,234,.08)}
+.qz-row{align-items:flex-start}
+
+/* the two depths of one lecture: one switch, thumb-sized */
+.lvlrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lvlswitch{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(246,243,234,.07);
+  border:1px solid rgba(246,243,234,.16)}
+.lvlswitch button{appearance:none;border:0;background:transparent;color:rgba(246,243,234,.66);
+  font:inherit;font-size:14px;font-weight:600;padding:0 16px;min-height:44px;border-radius:12px;cursor:pointer;
+  transition:background .18s ease,color .18s ease}
+.lvlswitch button.on{background:#F6F3EA;color:#14120E}
+
+/* فهم — paper & ink: a printed page for a student, not a dashboard.
+   Rules, big type, one accent, and the video as the only dark thing. */
+
+@font-face{
+  font-family:"Fahm Display";
+  src:url("ReemKufi-600-arabic.woff2") format("woff2");
+  font-weight:600;font-display:swap;
+  unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFC;
+}
+
+:root{
+  --paper:#F7F4EC;
+  --ink:#15140F;
+  --ink-70:rgba(21,20,15,.70);
+  --ink-50:rgba(21,20,15,.50);
+  --ink-35:rgba(21,20,15,.35);
+  --rule:rgba(21,20,15,.16);
+  --rule-soft:rgba(21,20,15,.09);
+  --accent:#0F5B3C;
+  --accent-wash:#E2EADD;
+  --display:"Fahm Display","IBM Plex Sans Arabic",sans-serif;
+  --pad:22px;
+}
+
+body{background:var(--paper);color:var(--ink)}
+#app{max-width:480px}
+.screen{padding:0 var(--pad) 128px}
+
+/* ---- masthead ---- */
+.topbar{position:static;border-bottom:1px solid var(--rule);padding:calc(16px + env(safe-area-inset-top)) 0 12px;background:transparent;backdrop-filter:none}
+.brand{gap:10px}
+.brand b{font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:-.01em}
+.brand span{font-size:9px;letter-spacing:.22em;color:var(--ink-35)}
+.avatar{width:34px;height:34px;border-radius:50%;border:1px solid var(--rule);background:transparent;font-family:var(--mono);font-size:11px;color:var(--ink-70)}
+
+/* ---- the loudest thing on the page ---- */
+.hello{margin:26px 0 0}
+.hello .mono{color:var(--ink-35);letter-spacing:.14em;font-size:9.5px;margin-bottom:12px}
+.hello h1{font-family:var(--display);font-size:44px;line-height:1.04;font-weight:600;letter-spacing:-.015em;margin:0}
+.hello h1 em{font-style:normal;color:var(--accent);display:block}
+
+/* ---- one action, flat, thumb-sized ---- */
+.door{display:block;width:100%;text-align:right;background:var(--accent);color:var(--paper);
+  border:0;border-radius:0;padding:20px 20px 18px;margin:26px 0 0}
+.door .mono{color:rgba(247,244,236,.62);font-size:9.5px;letter-spacing:.16em;display:block;margin-bottom:8px}
+.door b{display:block;font-family:var(--display);font-size:26px;font-weight:600;line-height:1.15;letter-spacing:-.01em}
+.door small{display:block;margin-top:8px;font-size:12.5px;line-height:1.5;color:rgba(247,244,236,.72)}
+.door .go{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:13px;font-weight:600}
+.door .go svg{width:16px;height:16px}
+.claims{display:none}
+
+/* ---- lecture hero: the dark thing sits in the page, not in a card ---- */
+.hero{margin:34px calc(var(--pad) * -1) 0;border-radius:0;overflow:hidden;background:transparent;box-shadow:none}
+.hero img{position:static;width:100%;aspect-ratio:16/10;object-fit:cover;display:block;transform:none;filter:saturate(.92)}
+.hero::after{display:none}
+.hero-play{display:none}
+.hero-body{position:static;padding:16px var(--pad) 0;color:var(--ink)}
+.hero-title{font-family:var(--display);font-size:30px;font-weight:600;line-height:1.1;margin:0 0 8px;letter-spacing:-.015em;color:var(--ink)}
+.hero-meta{font-family:var(--mono);font-size:10.5px;color:var(--ink-50);letter-spacing:.04em}
+.hero-pill{display:none}
+.hero-bar{position:static;height:2px;background:var(--rule-soft);margin-top:14px}
+.hero-bar i{background:var(--accent)}
+
+/* ---- section labels ---- */
+.sec{margin:40px 0 0;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.sec h2{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:0}
+.sec .mono{color:var(--ink-35);font-size:9.5px;letter-spacing:.12em}
+
+/* ---- list: rules and numbers, no cards ---- */
+.list{border-top:0;counter-reset:row}
+.row{display:flex;align-items:baseline;gap:14px;padding:18px 0;border:0;border-bottom:1px solid var(--rule-soft);
+  border-radius:0;background:transparent;box-shadow:none}
+.row:active{opacity:.6;transform:none}
+.row::before{counter-increment:row;content:counter(row,decimal-leading-zero);
+  font-family:var(--mono);font-size:11px;color:var(--ink-35);letter-spacing:.06em;flex:none;width:22px}
+.row-main{flex:1;min-width:0}
+.row-title{font-family:var(--display);font-size:23px;font-weight:600;line-height:1.15;letter-spacing:-.01em;display:block;color:var(--ink)}
+.row-sub{margin-top:6px;gap:10px}
+.row-sub .mono{font-size:10px;letter-spacing:.06em;color:var(--ink-50)}
+.row-sub .sep{background:var(--ink-35)}
+.ring{display:none}
+
+/* ---- footnote ---- */
+.footnote{margin:34px 0 0;padding-top:14px;border-top:1px solid var(--rule-soft);font-size:12px;line-height:1.7;color:var(--ink-50)}
+
+/* ---- bottom bar: text, not icons in a tray ---- */
+.nav{background:var(--paper);border-top:1px solid var(--rule);backdrop-filter:none;box-shadow:none}
+.nav a{color:var(--ink-35);font-size:11px}
+.nav a.on{color:var(--ink)}
+.nav .add{background:var(--accent);color:var(--paper);border-radius:0;width:52px;height:52px}
+
+/* ============ player: paper page, black screen ============ */
+.cine{background:var(--paper);color:var(--ink);padding:0 0 140px}
+.cine-head{padding:calc(12px + env(safe-area-inset-top)) var(--pad) 10px;border-bottom:1px solid var(--rule-soft)}
+.cine-head .iconbtn{border:1px solid var(--rule);color:var(--ink);background:transparent;border-radius:0}
+.cine-head .mono{color:var(--ink-50) !important;letter-spacing:.12em;font-size:9.5px}
+.stage{background:#0B0B0A;border-radius:0 !important;margin:0;aspect-ratio:16/9}
+.stage video{object-fit:cover;background:#0B0B0A}
+.ctrl{padding:14px var(--pad) 6px;gap:14px}
+.ctrl .pp{width:40px;height:40px;border-radius:0;background:var(--accent);color:var(--paper)}
+.scrub .track{height:2px;border-radius:0;background:rgba(21,20,15,.14)}
+.scrub .buf{background:rgba(21,20,15,.10)}
+.scrub .fill{background:var(--accent)}
+.ctrl .time{font-family:var(--mono);font-size:13px;color:var(--ink);letter-spacing:.02em}
+.rate{font-family:var(--mono);font-size:10.5px;border:1px solid var(--rule);border-radius:0;color:var(--ink-70);padding:5px 8px}
+.skip{color:var(--ink-70)}
+
+.phead{padding:22px var(--pad) 0;border-top:1px solid var(--rule);margin-top:8px}
+.phead .mono{color:var(--ink-35);font-size:9.5px;letter-spacing:.12em}
+.phead h1{font-family:var(--display);font-size:34px;font-weight:600;line-height:1.06;margin:12px 0 0;letter-spacing:-.02em}
+.phead .ar{font-size:13px;color:var(--ink-50);margin-top:8px}
+.pmeta{gap:8px;margin-top:16px}
+.chip{background:transparent;border:0;border-radius:0;padding:0;font-family:var(--mono);font-size:10px;
+  letter-spacing:.06em;color:var(--ink-50)}
+.chip.green,.chip.amber{background:transparent;color:var(--ink-50)}
+.chip + .chip::before{content:"·";margin-left:8px;color:var(--ink-35)}
+
+.lvlrow{margin:22px var(--pad) 0;padding:14px 0;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  border-radius:0;background:transparent}
+.lvlrow .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--ink-35)}
+.lvstatic{font-family:var(--display);font-size:16px;color:var(--ink)}
+.lvlswitch{border:1px solid var(--rule);border-radius:0;background:transparent;padding:3px;gap:3px}
+.lvlswitch button{border-radius:0;color:var(--ink-70);font-size:13.5px}
+.lvlswitch button.on{background:var(--accent);color:var(--paper)}
+
+.tabs{gap:26px;margin:24px 0 0;padding:0 var(--pad);border-bottom:1px solid var(--rule)}
+.tabs button{font-size:13px;color:var(--ink-35);padding-bottom:12px}
+.tabs button.on{color:var(--ink);font-weight:600}
+.tabs button.on::after{background:var(--accent);height:2px}
+
+.panel{padding:6px var(--pad) 0}
+.chap{border-bottom:1px solid var(--rule-soft);padding:16px 0;gap:16px}
+.chap .t{font-family:var(--mono);font-size:11px;color:var(--ink-35);width:44px;padding-top:4px}
+.chap .c b{font-family:var(--display);font-size:17px;font-weight:600;color:var(--ink);line-height:1.3}
+.chap .c p{color:var(--ink-50);font-size:12.5px;line-height:1.7;margin-top:6px}
+.chap.on .c b{color:var(--accent)}
+.beat{border-bottom:1px solid var(--rule-soft);padding:12px 0}
+.beat .bt{font-family:var(--mono);font-size:10px;color:var(--ink-35)}
+.beat .bx{font-size:13px;line-height:1.7;color:var(--ink-70)}
+.rail{padding:14px var(--pad) 4px;gap:0}
+.rpill{border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 14px 8px 0;margin-left:16px;
+  background:transparent;color:var(--ink-35);font-size:12px}
+.rpill .rn{font-family:var(--mono);font-size:10px;margin-left:6px}
+.rpill.on{color:var(--ink);border-bottom-color:var(--accent)}
+
+.finish{background:var(--paper);color:var(--ink);border-top:1px solid var(--rule)}
+.finish-k{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--ink-35)}
+.finish-stats b{font-family:var(--display);font-size:40px;font-weight:600;color:var(--ink)}
+.finish-stats span{color:var(--ink-50);font-size:11px}
+.finish-main{background:var(--accent);color:var(--paper);border-radius:0}
+.finish-btns button{border-radius:0;border:1px solid var(--rule);color:var(--ink)}
+
+/* ============ quiz: the number is the design ============ */
+.qz{background:var(--paper);color:var(--ink)}
+.qz .qz-kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--ink-35)}
+.qz-q{font-family:var(--display);font-size:27px;font-weight:600;line-height:1.25;color:var(--ink)}
+.qz-n{font-family:var(--display);font-size:56px;line-height:1;color:var(--accent)}
+.qz-opt{border:0;border-bottom:1px solid var(--rule-soft);border-radius:0;background:transparent;color:var(--ink)}
+.qz-opt.on{border-color:var(--accent);background:var(--accent-wash)}
+.qz .cine-head{border-bottom:1px solid var(--rule-soft)}
+
+/* hero: image block, then the title in ink under it */
+.hero{aspect-ratio:auto;height:auto;overflow:visible;box-shadow:none;display:block;background:transparent}
+.hero img{aspect-ratio:16/9;height:auto}
+.hero-body{position:static;padding:16px var(--pad) 0;color:var(--ink)}
+
+/* resume strip: a line, not a card */
+.resume{display:flex;align-items:center;gap:14px;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule-soft);
+  border-radius:0;background:transparent;padding:16px 0;margin:26px 0 0;overflow:visible}
+.resume-k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--accent);flex:none;width:76px}
+.resume-t{font-family:var(--display);font-size:19px;font-weight:600;color:var(--ink);flex:1;min-width:0}
+.resume-m{display:none}
+.resume-go{width:34px;height:34px;border-radius:0;background:var(--accent);color:var(--paper)}
+.resume-bar{position:static;flex:none;width:52px;height:2px;background:var(--rule);order:3}
+.resume-bar i{background:var(--accent)}
+
+/* quiz on paper: the number is the ornament */
+.qz{padding:10px var(--pad) 40px;min-height:calc(100vh - 120px)}
+.qz-head{margin:14px 0 12px}
+.qz-lec{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--ink-35)}
+.qz-n{font-family:var(--display);font-size:22px;color:var(--ink)}
+.qz-bar{height:2px;border-radius:0;background:var(--rule-soft);margin-bottom:26px}
+.qz-bar i{background:var(--accent);border-radius:0}
+.qz-card{background:transparent;border:0;border-radius:0;padding:0;min-height:0}
+.qz-q{font-family:var(--display);font-size:27px;font-weight:600;line-height:1.45;color:var(--ink);margin:6px 0 24px}
+.qz-reveal{width:100%;margin-top:auto;padding:16px;border:0;border-radius:0;background:var(--accent);color:var(--paper);
+  font-size:15px;font-weight:600;letter-spacing:.01em}
+.qz-a{margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
+.qz-a .anslab{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--ink-35);margin-bottom:8px}
+.qz-a .ans{font-size:15.5px;line-height:1.9;color:var(--ink)}
+.qz-a .why{margin-top:14px;padding:12px 14px;border-radius:0;background:var(--accent-wash);border-right:3px solid var(--accent);
+  font-size:13px;line-height:1.8;color:var(--ink-70)}
+.qz-a .why .whylab{color:var(--accent);font-weight:600}
+.qz-empty b{font-family:var(--display);font-size:24px;color:var(--ink)}
+.qz-empty p{color:var(--ink-50)}
+.qz-back{border:0;border-bottom:1px solid var(--accent);color:var(--accent);border-radius:0;padding:0 0 2px}
+
+/* ---- pass two: hierarchy, rhythm, no dead space ---- */
+.door{padding:16px 18px 14px;margin-top:22px}
+.door b{font-size:21px}
+.door small{display:none}
+.door .go{margin-top:12px;font-size:12px}
+.door .mono{margin-bottom:6px}
+
+.hero{margin-top:26px}
+.hero img{aspect-ratio:16/9;max-height:216px}
+.hero-title{font-size:27px;margin-top:2px}
+.hero-meta{margin-top:6px}
+
+.resume{display:grid;grid-template-columns:1fr auto;grid-template-areas:"k k" "t go";gap:6px 14px;align-items:center;
+  border-top:1px solid var(--ink);border-bottom:0;padding:14px 0 0;margin-top:30px}
+.resume-k{grid-area:k;width:auto;font-size:9.5px;letter-spacing:.16em;color:var(--accent)}
+.resume-t{grid-area:t;font-size:22px}
+.resume-go{grid-area:go}
+.resume-bar{grid-area:k;justify-self:start;width:100%;height:0}
+
+.pmeta{margin-top:14px;display:flex;flex-wrap:wrap;gap:0 14px}
+.chip{font-size:11px;color:var(--ink);letter-spacing:.02em;font-family:var(--sans)}
+.chip.green{color:var(--accent)}
+.chip + .chip::before{content:"—";color:var(--rule);margin-left:14px}
+
+.rail{display:flex;gap:0;border-bottom:1px solid var(--rule);padding:12px 0 0;overflow-x:auto}
+.rpill{margin:0 18px 0 0;padding:0 0 10px;font-size:12.5px;color:var(--ink-35);border-bottom:2px solid transparent}
+.rpill .rn{font-size:10px;color:inherit}
+.rpill.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+
+.qz{display:flex;flex-direction:column}
+.qz-body{justify-content:center}
+.qz-q{margin:auto 0;font-size:28px;line-height:1.5}
+.qz-reveal{margin-top:26px}
+
+/* ---- pass three: the video is a plate printed on the page ---- */
+.stage{border-bottom:1px solid var(--ink)}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(21,20,15,.06)}
+.phead{padding-top:14px}
+.phead .mono{color:var(--ink-50);font-size:10px;letter-spacing:.1em}
+
+/* one play control only */
+.stage .bigplay{display:none !important}
+
+/* the fact line has to be readable or it should not exist */
+.pmeta{gap:0 16px;margin-top:12px;font-size:11.5px}
+.chip{font-size:11.5px;color:var(--ink-70);letter-spacing:0}
+.chip.green{color:var(--accent);font-weight:600}
+.chip + .chip::before{content:"·";color:var(--ink-35);margin-left:16px}
+
+/* quiz: never let a question break into a ragged column */
+.qz-q{text-wrap:pretty;word-break:normal;overflow-wrap:break-word}
+.qz-q .ltr,.qz-q bdi{unicode-bidi:isolate}
+.qz-q .ltr{white-space:nowrap}
+
+/* ============ home is an index, not a landing page ============ */
+.ix{padding:0 var(--pad) 40px}
+.ix-top{display:flex;align-items:center;justify-content:space-between;padding:calc(16px + env(safe-area-inset-top)) 0 12px;
+  border-bottom:1px solid var(--ink)}
+.ix-brand{font-family:var(--display);font-size:22px;font-weight:600;letter-spacing:-.01em}
+.ix-acts{display:flex;align-items:center;gap:16px}
+.ix-act{font-size:13px;color:var(--ink-70);background:none;border:0;padding:0;font-family:var(--sans)}
+.ix-add{color:var(--accent);font-weight:600}
+.ix-sub{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 2px;padding-bottom:6px;
+  border-bottom:1px solid var(--rule)}
+.ix-sub-n{font-family:var(--display);font-size:15px;font-weight:600;color:var(--ink)}
+.ix-sub-c{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--ink-35)}
+.ix-row{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--rule-soft)}
+.ix-row:active{opacity:.55}
+.ix-n{font-family:var(--mono);font-size:11px;color:var(--ink-35);width:20px;flex:none;padding-top:3px}
+.ix-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ix-t{font-family:var(--display);font-size:18px;font-weight:600;line-height:1.25;color:var(--ink)}
+.ix-m{font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:var(--ink-50)}
+.ix-here{font-size:11px;color:var(--accent);font-weight:600}
+.ix-p{font-family:var(--mono);font-size:11px;color:var(--ink-35);flex:none;padding-top:3px;min-width:30px;text-align:left;direction:ltr}
+.ix-empty{padding:60px 0;text-align:right}
+.ix-empty b{font-family:var(--display);font-size:22px;display:block;margin-bottom:6px}
+.ix-empty p{color:var(--ink-50);font-size:13.5px;margin:0 0 18px}
+.ix-row{text-align:right}
+.ix-main{align-items:flex-start;text-align:right}
+.ix-t,.ix-m,.ix-here{text-align:right}
+
+/* ---- index row: the state column, and one progress signal only ---- */
+.ix-row{align-items:center;min-height:64px}
+.ix-state{flex:none;width:64px;font-size:11px;font-weight:600;color:var(--ink-35);text-align:right;line-height:1.3}
+.ix-state.ready{color:var(--accent)}
+.ix-state.working{color:var(--amber,#B96A24)}
+.ix-state.failed{color:#8C2C1C}
+.ix-n{width:22px;text-align:left;direction:ltr}
+.ix-row{position:relative}
+.ix-row::after{content:"";position:absolute;inset:0;pointer-events:none}
+
+/* ---- player: a document, not tabs ---- */
+.ix-sec{margin:30px var(--pad) 0;padding-top:16px;border-top:1px solid var(--ink)}
+.ix-h{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--ink-35);margin:0 0 8px;font-weight:400}
+.toc{display:flex;flex-direction:column}
+.toc-row{display:flex;align-items:baseline;gap:14px;width:100%;text-align:right;padding:12px 0;border-bottom:1px solid var(--rule-soft)}
+.toc-row .tt{font-family:var(--mono);font-size:11px;color:var(--ink-50);width:40px;flex:none;direction:ltr;text-align:left}
+.toc-row .tx{flex:1;font-family:var(--display);font-size:17px;font-weight:600;color:var(--ink);line-height:1.3}
+.toc-row .tn{font-family:var(--mono);font-size:10px;color:var(--ink-35);flex:none}
+.toc-row.on .tx{color:var(--accent)}
+.toc-row.on .tt{color:var(--accent)}
+
+.doc{display:flex;flex-direction:column}
+.doc-row{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:right;padding:11px 0;border-bottom:1px solid var(--rule-soft)}
+.doc-row .tt{font-family:var(--mono);font-size:10.5px;color:var(--ink-35);width:40px;flex:none;direction:ltr;text-align:left;padding-top:2px}
+.doc-row .tx{flex:1;font-size:13.5px;line-height:1.75;color:var(--ink-70)}
+.doc-row.cur .tx{color:var(--ink)}
+.doc-row.cur .tt{color:var(--accent);font-weight:600}
+
+.qz-link{display:block;margin:30px var(--pad) 0;padding:16px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);
+  font-family:var(--display);font-size:18px;font-weight:600;color:var(--accent);text-align:center}
+
+/* the source of a question, as a line you can tap */
+.qz-hear{display:flex;align-items:center;gap:12px;width:100%;text-align:right;margin-top:16px;padding:12px 0;
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-family:var(--sans);font-size:13px;color:var(--ink)}
+.qz-hear .mono{font-size:10.5px;color:var(--accent);letter-spacing:.06em}
+.qz-hear span:nth-child(2){flex:1;font-weight:600}
+.qz-grade{margin-top:16px;gap:10px}
+.qz-grade .qz-glab{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--ink-35)}
+.qz-grade button{border:1px solid var(--rule);border-radius:0;padding:12px 20px;font-size:14px;color:var(--ink);min-height:44px}
+.qz-ok{border-color:var(--accent);color:var(--accent)}
+.qz-score b{font-family:var(--display);font-size:64px;line-height:1;color:var(--accent)}
+.qz-score span{color:var(--ink-50);font-size:12px}
+.qz-row{border-bottom:1px solid var(--rule-soft);padding:12px 0}
+.qz-rev{border:0;border-bottom:1px solid var(--accent);color:var(--accent);border-radius:0;font-size:12px;padding:0 0 1px}
+
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div id="app"></div>
+<div id="overlay"></div>
+<script>
+window.__POSTER = "poster-fallback.jpg";
+window.__LECTURES = [{"schema_version": "1.0", "meta": {"title": "CPU Scheduling", "subject": "Operating Systems", "source": "OS_Lecture7.pdf", "lang": "ar-EG", "duration_sec": 272, "video": "os-scheduling.mp4", "generated_by": "hand-authored sample (converted from the earlier seed data)"}, "chapters": [{"id": "c1", "title": "الفكرة", "start_sec": 1, "end_sec": 15, "part_ids": ["s1"]}, {"id": "c2", "title": "مثال من الحياة", "start_sec": 15, "end_sec": 50, "part_ids": ["s2"]}, {"id": "c3", "title": "ليه مهم", "start_sec": 50, "end_sec": 66, "part_ids": ["s3"]}, {"id": "c4", "title": "المقياسين", "start_sec": 66, "end_sec": 96, "part_ids": ["s4"]}, {"id": "c5", "title": "نحط الأرقام", "start_sec": 96, "end_sec": 116, "part_ids": ["s5"]}, {"id": "c6", "title": "FCFS", "start_sec": 116, "end_sec": 153, "part_ids": ["s6"]}, {"id": "c7", "title": "SJF", "start_sec": 153, "end_sec": 188, "part_ids": ["s7"]}, {"id": "c8", "title": "Round Robin", "start_sec": 188, "end_sec": 238, "part_ids": ["s8"]}, {"id": "c9", "title": "المقارنة", "start_sec": 238, "end_sec": 260, "part_ids": ["s9"]}, {"id": "c10", "title": "الخلاصة", "start_sec": 260, "end_sec": 272, "part_ids": ["s10"]}], "parts": [{"id": "s1", "chapter_id": "c1", "kind": "concept", "title": "الفكرة", "start_sec": 1, "end_sec": 15, "summary": null, "beats": []}, {"id": "s2", "chapter_id": "c2", "kind": "concept", "title": "مثال من الحياة", "start_sec": 15, "end_sec": 50, "summary": null, "beats": []}, {"id": "s3", "chapter_id": "c3", "kind": "concept", "title": "ليه مهم", "start_sec": 50, "end_sec": 66, "summary": null, "beats": []}, {"id": "s4", "chapter_id": "c4", "kind": "concept", "title": "المقياسين", "start_sec": 66, "end_sec": 96, "summary": null, "beats": []}, {"id": "s5", "chapter_id": "c5", "kind": "concept", "title": "نحط الأرقام", "start_sec": 96, "end_sec": 116, "summary": null, "beats": []}, {"id": "s6", "chapter_id": "c6", "kind": "concept", "title": "FCFS", "start_sec": 116, "end_sec": 153, "summary": null, "beats": []}, {"id": "s7", "chapter_id": "c7", "kind": "concept", "title": "SJF", "start_sec": 153, "end_sec": 188, "summary": null, "beats": []}, {"id": "s8", "chapter_id": "c8", "kind": "concept", "title": "Round Robin", "start_sec": 188, "end_sec": 238, "summary": null, "beats": []}, {"id": "s9", "chapter_id": "c9", "kind": "concept", "title": "المقارنة", "start_sec": 238, "end_sec": 260, "summary": null, "beats": []}, {"id": "s10", "chapter_id": "c10", "kind": "concept", "title": "الخلاصة", "start_sec": 260, "end_sec": 272, "summary": null, "beats": []}], "terms": [{"id": "t01", "term": "CPU Scheduling", "definition": "", "definition_ar": "اختيار مين يشتغل على المعالج دلوقتي.", "part_id": null, "at_sec": null}, {"id": "t02", "term": "ready queue", "definition": "", "definition_ar": "طابور الـ processes اللي مستنية دورها.", "part_id": null, "at_sec": null}, {"id": "t03", "term": "burst time", "definition": "", "definition_ar": "الوقت اللي الـ process محتاجاه في الـ CPU.", "part_id": null, "at_sec": null}, {"id": "t04", "term": "waiting time", "definition": "", "definition_ar": "من لحظة الوصول لحد ما تبدأ.", "part_id": null, "at_sec": null}, {"id": "t05", "term": "turnaround time", "definition": "", "definition_ar": "من لحظة الوصول لحد ما تخلص.", "part_id": null, "at_sec": null}, {"id": "t06", "term": "response time", "definition": "", "definition_ar": "من لحظة الوصول لحد أول مرة تاخد الـ CPU.", "part_id": null, "at_sec": null}, {"id": "t07", "term": "Gantt chart", "definition": "", "definition_ar": "شريط زمني بيوضح مين ماسك الـ CPU في كل لحظة.", "part_id": null, "at_sec": null}, {"id": "t08", "term": "convoy effect", "definition": "", "definition_ar": "وظيفة طويلة بتعطّل كل اللي وراها.", "part_id": null, "at_sec": null}, {"id": "t09", "term": "starvation", "definition": "", "definition_ar": "process ممكن متاخدش الـ CPU خالص.", "part_id": null, "at_sec": null}, {"id": "t10", "term": "quantum", "definition": "", "definition_ar": "شريحة الوقت اللي بياخدها كل process في Round Robin.", "part_id": null, "at_sec": null}], "questions": [{"id": "q01", "question": "احسب متوسط الـ waiting time في FCFS للأربع processes (burst = 8, 4, 2, 6) وكلهم arrival = 0.", "answer": "8.5", "reason": "الـ waiting لكل واحد = مجموع اللي قبله: 0 + 8 + 12 + 14 = 34، على 4 = 8.5.", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}, {"id": "q02", "question": "نفس المثال بـ SJF — المتوسط كام؟", "answer": "5.0", "reason": "الترتيب بقى 2, 4, 6, 8، فالـ waiting: 0 + 2 + 6 + 12 = 20، على 4 = 5.0.", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}, {"id": "q03", "question": "ليه SJF مش مستخدم في الأنظمة الحقيقية؟", "answer": "لأنه مش عملي", "reason": "الـ burst time مش معروف قبل التنفيذ، والـ process الطويلة ممكن تستنى للأبد (starvation).", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}, {"id": "q04", "question": "إيه الفرق بين الـ waiting time والـ turnaround time؟", "answer": "waiting = start − arrival، turnaround = finish − arrival", "reason": "وبالتالي turnaround = waiting + burst. الـ turnaround دايمًا أكبر أو يساوي الـ waiting.", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}, {"id": "q05", "question": "إزاي Round Robin بيقلل الـ response time مع إن الـ waiting أعلى؟", "answer": "لأن كل process بتاخد الـ CPU في أول quantum", "reason": "الـ waiting 9.0 (أعلى من 8.5) بس كلهم بدأوا في أول شوية، فالـ response time أقل بكتير.", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}, {"id": "q06", "question": "يعني إيه convoy effect؟", "answer": "وظيفة طويلة بتعمل زحمة وراها", "reason": "في FCFS أول process طويلة بتخلي كل اللي بعدها يستنى، فالـ waiting المتوسط بيكبر.", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}, {"id": "q07", "question": "لو الـ quantum بقى 1 بدل 2 في Round Robin، إيه اللي يتغير؟", "answer": "context switches أكتر", "reason": "الـ response بيبقى أحسن، بس الـ overhead بيزيد والـ waiting المتوسط غالبًا بيكبر.", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}, {"id": "q08", "question": "إيه التلات مقاييس اللي بنقارن بيهم بين الـ algorithms؟", "answer": "waiting time · turnaround time · response time", "reason": "الأول والثاني بيقيسوا العدل والكفاءة، والتالت بيقيس إحساس المستخدم إن الجهاز سريع.", "part_ids": null, "at_sec": null, "kind": null, "difficulty": null}]}, {"schema_version": "1.0", "meta": {"id": "lec_d2e784bc6cba", "title": "Page Replacement", "subject": "Operating Systems", "source": "CSE 120 Fall 2025, Lecture 11 (UCSD)", "lang": "ar-EG", "duration_sec": 551.76, "thumbnail_sec": 300.0, "video": "pagerank-720.mp4", "generated_by": "lecture2video pipeline"}, "chapters": [{"id": "c1", "title": "المشكلة", "start_sec": 0.55, "end_sec": 43.3, "part_ids": ["s1", "s2"]}, {"id": "c2", "title": "الجدول: hit و fault", "start_sec": 43.3, "end_sec": 78.35, "part_ids": ["s3"]}, {"id": "c3", "title": "Belady's optimal", "start_sec": 78.35, "end_sec": 146.36, "part_ids": ["s4"]}, {"id": "c4", "title": "FIFO و Belady's anomaly", "start_sec": 146.36, "end_sec": 319.94, "part_ids": ["s5", "s6", "s7"]}, {"id": "c5", "title": "LRU", "start_sec": 319.94, "end_sec": 402.63, "part_ids": ["s8"]}, {"id": "c6", "title": "تقريب LRU بالعدادات", "start_sec": 402.63, "end_sec": 434.64, "part_ids": ["s9"]}, {"id": "c7", "title": "Clock و Second chance", "start_sec": 434.64, "end_sec": 477.08, "part_ids": ["s10"]}, {"id": "c8", "title": "الطرد في الحقيقة", "start_sec": 477.08, "end_sec": 527.55, "part_ids": ["sev"]}, {"id": "c9", "title": "الخلاصة", "start_sec": 527.55, "end_sec": 551.76, "part_ids": ["s11"]}], "parts": [{"id": "s1", "chapter_id": "c1", "kind": "title", "title": "Page Replacement", "summary": "الفيديو بيبدأ بالسؤال: لما الـ memory تتملي، مين يطلع؟", "start_sec": 0.55, "end_sec": 17.99, "beats": [{"id": "s1b01", "text": "لما الـ memory تتملي، الـ system لازم تقرر: مين يطلع عشان الجديدة تدخل؟", "caption": "مين يطلع؟", "start_sec": 1.0, "end_sec": 6.4}, {"id": "s1b02", "text": "القرار ده اسمه page replacement، وهو اللي بيحدد أداء الـ memory كلها.", "caption": "page replacement", "start_sec": 6.75, "end_sec": 12.51}, {"id": "s1b03", "text": "في المحاضرة دي هنحسبها بإيدينا خطوة خطوة، مش هنحفظها.", "caption": "نحسبها بإيدينا", "start_sec": 12.86, "end_sec": 17.54}]}, {"id": "s2", "chapter_id": "c1", "kind": "figure", "title": "المشكلة", "summary": "رسمة توضح إن الـ pages أكتر من الـ frames، وإن الجديدة محتاجة مكان.", "start_sec": 17.99, "end_sec": 43.3, "beats": [{"id": "s2b01", "text": "الـ process بتشتغل على pages أكتر بكتير من الـ frames اللي في الـ memory.", "caption": "pages > frames", "start_sec": 18.44, "end_sec": 23.28}, {"id": "s2b02", "text": "أي page مش موجودة وقت الحاجة ليها اسمها page fault، والـ CPU بيقف يستنى الـ disk.", "caption": "page fault = وقت ضايع", "start_sec": 23.63, "end_sec": 30.99}, {"id": "s2b03", "text": "ولو مفيش frame فاضي، لازم نطرد page عشان نحط الجديدة.", "caption": "نطرد عشان ننزل", "start_sec": 31.34, "end_sec": 36.14}, {"id": "s2b04", "text": "السؤال كله: نطرد مين؟ الاختيار الغلط معناه faults أكتر وبرنامج أبطأ.", "caption": "نطرد مين؟", "start_sec": 36.49, "end_sec": 42.85}]}, {"id": "s3", "chapter_id": "c2", "kind": "trace", "title": "الجدول: hit و fault", "summary": "مثال صغير بيوضح إزاي الجدول بيتقري: fault و hit.", "start_sec": 43.3, "end_sec": 78.35, "beats": [{"id": "s3b01", "text": "خلينا الأول نشوف الجدول نفسه بيتقري إزاي. 3 frames، وأربع طلبات بس.", "caption": "مثال صغير", "start_sec": 43.75, "end_sec": 50.99}, {"id": "s3b02", "text": "1 مش موجودة، fault. الـ frame فاضي، ننزلها فيه.", "caption": "1 · fault", "start_sec": 51.34, "end_sec": 56.1}, {"id": "s3b03", "text": "2 مش موجودة، fault. الـ frame فاضي، ننزلها فيه.", "caption": "2 · fault", "start_sec": 56.45, "end_sec": 61.49}, {"id": "s3b04", "text": "3 مش موجودة، fault. الـ frame فاضي، ننزلها فيه.", "caption": "3 · fault", "start_sec": 61.84, "end_sec": 66.52}, {"id": "s3b05", "text": "1 موجودة في الـ frame، hit. مفيش أي طرد.", "caption": "1 · hit", "start_sec": 66.87, "end_sec": 71.23}, {"id": "s3b06", "text": "تلات faults ورا بعض، وبعدين hit. كل algorithm هيتمشي على نفس الجدول ده.", "caption": "3 faults", "start_sec": 71.58, "end_sec": 77.9}]}, {"id": "s4", "chapter_id": "c3", "kind": "trace", "title": "Belady's optimal: نشوف المستقبل", "summary": "Belady's optimal: نطرد أبعد page في المستقبل، وده أقل عدد faults ممكن.", "start_sec": 78.35, "end_sec": 146.36, "beats": [{"id": "s4b01", "text": "أحسن اختيار ممكن: نطرد الـ page اللي مش هنحتاجها لأطول وقت جاي.", "caption": "OPT · 3 frames", "start_sec": 78.8, "end_sec": 84.6}, {"id": "s4b02", "text": "1 مش موجودة، والـ frame فاضي، ننزلها.", "caption": "1 · fault", "start_sec": 84.95, "end_sec": 89.55}, {"id": "s4b03", "text": "2 مش موجودة، والـ frame فاضي، ننزلها.", "caption": "2 · fault", "start_sec": 89.9, "end_sec": 93.38}, {"id": "s4b04", "text": "3 مش موجودة، والـ frame فاضي، ننزلها.", "caption": "3 · fault", "start_sec": 93.73, "end_sec": 98.77}, {"id": "s4b05", "text": "4 مش موجودة. أبعد page في المستقبل هي 3، فنطردها.", "caption": "4 → 3", "start_sec": 99.12, "end_sec": 104.84}, {"id": "s4b06", "text": "1 موجودة، hit.", "caption": "1 · hit", "start_sec": 105.19, "end_sec": 107.95}, {"id": "s4b07", "text": "2 موجودة، hit.", "caption": "2 · hit", "start_sec": 108.3, "end_sec": 112.06}, {"id": "s4b08", "text": "5 مش موجودة. أبعد page في المستقبل هي 4، فنطردها.", "caption": "5 → 4", "start_sec": 112.41, "end_sec": 118.21}, {"id": "s4b09", "text": "1 موجودة، hit.", "caption": "1 · hit", "start_sec": 118.56, "end_sec": 122.36}, {"id": "s4b10", "text": "2 موجودة، hit.", "caption": "2 · hit", "start_sec": 122.71, "end_sec": 125.27}, {"id": "s4b11", "text": "3 مش موجودة. أبعد page في المستقبل هي 1، فنطردها.", "caption": "3 → 1", "start_sec": 125.62, "end_sec": 131.06}, {"id": "s4b12", "text": "4 مش موجودة. أبعد page في المستقبل هي 2، فنطردها.", "caption": "4 → 2", "start_sec": 131.41, "end_sec": 137.01}, {"id": "s4b13", "text": "5 موجودة، hit.", "caption": "5 · hit", "start_sec": 137.36, "end_sec": 140.0}, {"id": "s4b14", "text": "7 faults. ده أقل رقم ممكن، فبنقيس بيه أي algorithm تاني.", "caption": "7 faults", "start_sec": 140.35, "end_sec": 145.91}]}, {"id": "s5", "chapter_id": "c4", "kind": "trace", "title": "FIFO: الأقدم يطلع", "summary": "FIFO على نفس الـ string بـ 3 frames: 9 faults.", "start_sec": 146.36, "end_sec": 226.33, "beats": [{"id": "s5b01", "text": "FIFO أبسط فكرة: اللي دخل الأول يطلع الأول، من غير ما نبص على أي حاجة تانية.", "caption": "FIFO · 3 frames", "start_sec": 146.81, "end_sec": 153.05}, {"id": "s5b02", "text": "1 مش موجودة، fault، وفيه frame فاضي، ننزلها.", "caption": "1 · fault", "start_sec": 153.4, "end_sec": 158.44}, {"id": "s5b03", "text": "2 مش موجودة، fault، وفيه frame فاضي، ننزلها.", "caption": "2 · fault", "start_sec": 158.79, "end_sec": 165.47}, {"id": "s5b04", "text": "3 مش موجودة، fault، وفيه frame فاضي، ننزلها.", "caption": "3 · fault", "start_sec": 165.82, "end_sec": 171.18}, {"id": "s5b05", "text": "4 مش موجودة، fault. 1 أقدم واحد في الـ frames، فنطرده.", "caption": "4 → 1", "start_sec": 171.53, "end_sec": 177.61}, {"id": "s5b06", "text": "1 مش موجودة، fault. 2 أقدم واحد في الـ frames، فنطرده.", "caption": "1 → 2", "start_sec": 177.96, "end_sec": 185.16}, {"id": "s5b07", "text": "2 مش موجودة، fault. 3 أقدم واحد في الـ frames، فنطرده.", "caption": "2 → 3", "start_sec": 185.51, "end_sec": 192.27}, {"id": "s5b08", "text": "5 مش موجودة، fault. 4 أقدم واحد في الـ frames، فنطرده.", "caption": "5 → 4", "start_sec": 192.62, "end_sec": 198.3}, {"id": "s5b09", "text": "1 موجودة، hit، ومفيش حد بيطلع.", "caption": "1 · hit", "start_sec": 198.65, "end_sec": 201.93}, {"id": "s5b10", "text": "2 موجودة، hit، ومفيش حد بيطلع.", "caption": "2 · hit", "start_sec": 202.28, "end_sec": 205.92}, {"id": "s5b11", "text": "3 مش موجودة، fault. 1 أقدم واحد في الـ frames، فنطرده.", "caption": "3 → 1", "start_sec": 206.27, "end_sec": 212.07}, {"id": "s5b12", "text": "4 مش موجودة، fault. 2 أقدم واحد في الـ frames، فنطرده.", "caption": "4 → 2", "start_sec": 212.42, "end_sec": 218.7}, {"id": "s5b13", "text": "5 موجودة، hit، ومفيش حد بيطلع.", "caption": "5 · hit", "start_sec": 219.05, "end_sec": 222.77}, {"id": "s5b14", "text": "9 faults بـ 3 frames.", "caption": "9 faults", "start_sec": 223.12, "end_sec": 225.88}]}, {"id": "s6", "chapter_id": "c4", "kind": "trace", "title": "نفس الـ string، 4 frames", "summary": "نفس الـ string بـ 4 frames: 10 faults، يعني الأنومالي.", "start_sec": 226.33, "end_sec": 301.5, "beats": [{"id": "s6b01", "text": "نفس الـ string بالحرف، ونفس FIFO، بس دلوقتي 4 frames. المفروض faults تقل.", "caption": "FIFO · 4 frames", "start_sec": 226.78, "end_sec": 233.54}, {"id": "s6b02", "text": "1 مش موجودة، fault، ننزلها في الـ frame الفاضي.", "caption": "1 · fault", "start_sec": 233.89, "end_sec": 239.05}, {"id": "s6b03", "text": "2 مش موجودة، fault، ننزلها في الـ frame الفاضي.", "caption": "2 · fault", "start_sec": 239.4, "end_sec": 244.08}, {"id": "s6b04", "text": "3 مش موجودة، fault، ننزلها في الـ frame الفاضي.", "caption": "3 · fault", "start_sec": 244.43, "end_sec": 248.79}, {"id": "s6b05", "text": "4 مش موجودة، fault، ننزلها في الـ frame الفاضي.", "caption": "4 · fault", "start_sec": 249.14, "end_sec": 253.82}, {"id": "s6b06", "text": "1 موجودة، hit.", "caption": "1 · hit", "start_sec": 254.17, "end_sec": 256.41}, {"id": "s6b07", "text": "2 موجودة، hit.", "caption": "2 · hit", "start_sec": 256.76, "end_sec": 259.24}, {"id": "s6b08", "text": "5 مش موجودة، fault. نطرد 1 لأنه أقدم واحد.", "caption": "5 → 1", "start_sec": 259.59, "end_sec": 264.75}, {"id": "s6b09", "text": "1 مش موجودة، fault. نطرد 2 لأنه أقدم واحد.", "caption": "1 → 2", "start_sec": 265.1, "end_sec": 270.54}, {"id": "s6b10", "text": "2 مش موجودة، fault. نطرد 3 لأنه أقدم واحد.", "caption": "2 → 3", "start_sec": 270.89, "end_sec": 275.85}, {"id": "s6b11", "text": "3 مش موجودة، fault. نطرد 4 لأنه أقدم واحد.", "caption": "3 → 4", "start_sec": 276.2, "end_sec": 281.84}, {"id": "s6b12", "text": "4 مش موجودة، fault. نطرد 5 لأنه أقدم واحد.", "caption": "4 → 5", "start_sec": 282.19, "end_sec": 288.51}, {"id": "s6b13", "text": "5 مش موجودة، fault. نطرد 1 لأنه أقدم واحد.", "caption": "5 → 1", "start_sec": 288.86, "end_sec": 294.5}, {"id": "s6b14", "text": "10 faults! أكتر من الـ 3 frames. الـ memory كبرت والـ faults زادت.", "caption": "10 faults", "start_sec": 294.85, "end_sec": 301.05}]}, {"id": "s7", "chapter_id": "c4", "kind": "compare", "title": "Belady's anomaly", "summary": "Belady's anomaly في كارت واحد: 9 مقابل 10.", "start_sec": 301.5, "end_sec": 319.94, "beats": [{"id": "s7b01", "text": "اللي حصل ده اسمه Belady's anomaly: تزود الـ frames، faults تزيد.", "caption": "faults زادت", "start_sec": 301.95, "end_sec": 306.95}, {"id": "s7b02", "text": "مع FIFO بس. مش قانون في الـ memory، ده عيب في الـ algorithm نفسه.", "caption": "عيب في FIFO", "start_sec": 307.3, "end_sec": 312.3}, {"id": "s7b03", "text": "وجرب الـ optimal: 7 faults بـ 3 frames، و6 بـ 4. مفيش أنومالي خالص.", "caption": "OPT: 7 ثم 6", "start_sec": 312.65, "end_sec": 319.49}]}, {"id": "s8", "chapter_id": "c5", "kind": "trace", "title": "LRU: اللي مش مستخدم من زمان", "summary": "LRU على نفس الـ string: 10 faults، ومقارنته بـ FIFO والـ optimal.", "start_sec": 319.94, "end_sec": 402.63, "beats": [{"id": "s8b01", "text": "LRU بيبص على الماضي: نطرد الـ page اللي أطول وقت عدى من غير ما تتستخدم.", "caption": "LRU · 3 frames", "start_sec": 320.39, "end_sec": 327.47}, {"id": "s8b02", "text": "1 مش موجودة، والـ frame فاضي، ننزلها.", "caption": "1 · fault", "start_sec": 327.82, "end_sec": 331.58}, {"id": "s8b03", "text": "2 مش موجودة، والـ frame فاضي، ننزلها.", "caption": "2 · fault", "start_sec": 331.93, "end_sec": 336.81}, {"id": "s8b04", "text": "3 مش موجودة، والـ frame فاضي، ننزلها.", "caption": "3 · fault", "start_sec": 337.16, "end_sec": 341.48}, {"id": "s8b05", "text": "4 مش موجودة. 1 أطول واحدة قاعدة من غير استخدام، فنطردها.", "caption": "4 → 1", "start_sec": 341.83, "end_sec": 348.59}, {"id": "s8b06", "text": "1 مش موجودة. 2 أطول واحدة قاعدة من غير استخدام، فنطردها.", "caption": "1 → 2", "start_sec": 348.94, "end_sec": 354.9}, {"id": "s8b07", "text": "2 مش موجودة. 3 أطول واحدة قاعدة من غير استخدام، فنطردها.", "caption": "2 → 3", "start_sec": 355.25, "end_sec": 362.21}, {"id": "s8b08", "text": "5 مش موجودة. 4 أطول واحدة قاعدة من غير استخدام، فنطردها.", "caption": "5 → 4", "start_sec": 362.56, "end_sec": 368.08}, {"id": "s8b09", "text": "1 موجودة، hit.", "caption": "1 · hit", "start_sec": 368.43, "end_sec": 370.51}, {"id": "s8b10", "text": "2 موجودة، hit.", "caption": "2 · hit", "start_sec": 370.86, "end_sec": 373.46}, {"id": "s8b11", "text": "3 مش موجودة. 5 أطول واحدة قاعدة من غير استخدام، فنطردها.", "caption": "3 → 5", "start_sec": 373.81, "end_sec": 381.05}, {"id": "s8b12", "text": "4 مش موجودة. 1 أطول واحدة قاعدة من غير استخدام، فنطردها.", "caption": "4 → 1", "start_sec": 381.4, "end_sec": 387.56}, {"id": "s8b13", "text": "5 مش موجودة. 2 أطول واحدة قاعدة من غير استخدام، فنطردها.", "caption": "5 → 2", "start_sec": 387.91, "end_sec": 394.35}, {"id": "s8b14", "text": "10 faults. خد بالك: FIFO في نفس الحالة طلع 9، فالـ LRU مش دايمًا أحسن.", "caption": "10 faults", "start_sec": 394.7, "end_sec": 402.18}]}, {"id": "s9", "chapter_id": "c6", "kind": "grid", "title": "تقريب LRU بالـ hardware", "summary": "إزاي بنقرّب LRU بـ reference bit و counter بدل تسجيل الوقت.", "start_sec": 402.63, "end_sec": 434.64, "beats": [{"id": "s9b01", "text": "الـ hardware مش بيسجل وقت كل استخدام، فبيقرب LRU بطريقة أرخص.", "caption": "مش وقت، ترتيب", "start_sec": 403.08, "end_sec": 408.76}, {"id": "s9b02", "text": "كل page ليها reference bit، بتتخلي 1 أول ما الـ page تتستخدم.", "caption": "ref bit = 1", "start_sec": 409.11, "end_sec": 414.51}, {"id": "s9b03", "text": "وكل فترة: لو الـ bit بـ 0، الـ counter بيزيد واحد.", "caption": "counter++", "start_sec": 414.86, "end_sec": 419.22}, {"id": "s9b04", "text": "ولو الـ bit بـ 1، الـ counter بيترجع صفر، والـ bit يتمسح.", "caption": "counter = 0", "start_sec": 419.57, "end_sec": 424.21}, {"id": "s9b05", "text": "يعني الـ counter = عدد الفترات اللي عدت من غير استخدام.", "caption": "بعيد = مرشح للطرد", "start_sec": 424.56, "end_sec": 429.4}, {"id": "s9b06", "text": "أكبر counter = أطول page قاعدة، وده اللي نطرده.", "caption": "نطرد أكبر counter", "start_sec": 429.75, "end_sec": 434.19}]}, {"id": "s10", "chapter_id": "c7", "kind": "ring", "title": "Clock: إيد بتلف", "summary": "Clock: الـ frames في دايرة والإيد بتلف وتدي فرصة تانية.", "start_sec": 434.64, "end_sec": 477.08, "beats": [{"id": "s10b01", "text": "Clock: الـ frames مرصوصة في دايرة، وإيد بتلف عليهم واحدة واحدة.", "caption": "4 frames", "start_sec": 435.09, "end_sec": 439.61}, {"id": "s10b02", "text": "عايزين نحط page 5، والإيد واقفة على أول frame، والـ ref bit بتاعه 1.", "caption": "5 عايزة مكان", "start_sec": 439.96, "end_sec": 446.48}, {"id": "s10b03", "text": "يعني الـ page دي مستخدمة قريب، فبنديها فرصة تانية: نخلي الـ bit صفر ونسيبها.", "caption": "فرصة تانية", "start_sec": 446.83, "end_sec": 452.83}, {"id": "s10b04", "text": "نفس الحاجة مع اللي بعده، واللي بعده، واللي بعده.", "caption": "بنلف ونصفر", "start_sec": 453.18, "end_sec": 457.74}, {"id": "s10b05", "text": "لفينا لفة كاملة، وكل الـ bits بقت صفر.", "caption": "كله صفر", "start_sec": 458.09, "end_sec": 461.85}, {"id": "s10b06", "text": "أول frame بيقابلنا بـ bit صفر هو الضحية: نطرد 1 ونحط 5.", "caption": "نطرد 1", "start_sec": 462.2, "end_sec": 468.64}, {"id": "s10b07", "text": "وده second chance: بنلف ونصفر، والضحية أول واحد بيقابلنا صفر.", "caption": "second chance", "start_sec": 468.99, "end_sec": 476.63}]}, {"id": "sev", "chapter_id": "c8", "kind": "flow", "title": "الطرد في الحقيقة", "summary": null, "start_sec": 477.08, "end_sec": 527.55, "beats": [{"id": "sevb01", "text": "لحد هنا كل الطرد كان جوه الـ page fault نفسه، وده بيخلي كل fault ياخد وقت أطول.", "caption": "الطرد جوه الـ fault؟", "start_sec": 477.53, "end_sec": 483.57}, {"id": "sevb02", "text": "الحل إن النظام يحتفظ بقايمة frames فاضية جاهزة، اسمها free list.", "caption": "free list", "start_sec": 483.92, "end_sec": 490.4}, {"id": "sevb03", "text": "الـ fault بياخد frame من القايمة على طول، من غير ما يطرد أي حاجة بنفسه.", "caption": "ياخد جاهز", "start_sec": 490.75, "end_sec": 495.71}, {"id": "sevb04", "text": "ولو الـ process لمست page لسه في الـ free list، النظام بيرجعها لها. دي الـ second chance الحقيقية.", "caption": "page رجعت = second chance", "start_sec": 496.06, "end_sec": 502.82}, {"id": "sevb05", "text": "لما القايمة تنزل لحد واطي، low water mark، الـ daemon بيصحى.", "caption": "low water mark", "start_sec": 503.17, "end_sec": 508.97}, {"id": "sevb06", "text": "الـ daemon ده هو اللي بيطرد، مش الـ fault. في Linux اسمه kswapd.", "caption": "kswapd", "start_sec": 509.32, "end_sec": 514.08}, {"id": "sevb07", "text": "وبيقف لما يوصل لحد عالي، high water mark، بعد ما طرد صفحات كتير مرة واحدة.", "caption": "high water mark", "start_sec": 514.43, "end_sec": 520.79}, {"id": "sevb08", "text": "والـ reference bit بيقوله مين اتستخدم قريب ومين لأ، فالعملية كلها بره الـ critical path.", "caption": "بره الـ critical path", "start_sec": 521.14, "end_sec": 527.1}]}, {"id": "s11", "chapter_id": "c9", "kind": "recap", "title": "الخلاصة", "summary": "أربع نقط تلخص المحاضرة كلها.", "start_sec": 527.55, "end_sec": 551.76, "beats": [{"id": "s11b01", "text": "fault معناها الـ page مش في الـ memory، والقرار كله في مين يطلع.", "caption": "fault = قرار", "start_sec": 528.0, "end_sec": 533.36}, {"id": "s11b02", "text": "OPT أحسن رقم ممكن، بس محتاج يعرف المستقبل، فبنقيس بيه.", "caption": "OPT = المرجع", "start_sec": 533.71, "end_sec": 539.31}, {"id": "s11b03", "text": "FIFO بسيط، وممكن faults تزيد لما الـ frames تزيد.", "caption": "Belady's anomaly", "start_sec": 539.66, "end_sec": 544.22}, {"id": "s11b04", "text": "LRU بيقيس الماضي، والـ clock بيقربه بـ ref bit وcounter.", "caption": "LRU → clock", "start_sec": 544.57, "end_sec": 550.09}]}], "terms": [{"id": "t01", "term": "page replacement", "aliases": [], "definition": "Choosing which page to evict when a page fault occurs and no frame is free.", "definition_ar": "اختيار الـ page اللي تطلع من الـ memory لما يحصل page fault ومفيش frame فاضي.", "part_id": "s1", "at_sec": 0.55}, {"id": "t02", "term": "page fault", "aliases": [], "definition": "A reference to a page that is not in memory, so the CPU waits for it to be read from disk.", "definition_ar": "طلب page مش موجودة في الـ memory، فالـ CPU بيقف يستنى الـ disk.", "part_id": "s2", "at_sec": 23.63}, {"id": "t03", "term": "frame", "aliases": [], "definition": "A slot of physical memory that holds exactly one page.", "definition_ar": "مكان في الـ memory بيشيل page واحدة بالظبط.", "part_id": "s2", "at_sec": 18.44}, {"id": "t04", "term": "Belady's optimal", "aliases": ["optimal"], "definition": "Evict the page that will not be used for the longest time in the future; the lowest possible faults, but it needs knowledge of the future.", "definition_ar": "نطرد الـ page اللي مش هنستخدمها لأطول وقت جاي: أحسن رقم ممكن، بس محتاج يعرف المستقبل.", "part_id": "s4", "at_sec": 78.35}, {"id": "t05", "term": "FIFO", "aliases": [], "definition": "Evict the page that entered memory first, ignoring how recently it was used.", "definition_ar": "اللي دخل الأول يطلع الأول، من غير ما نبص على آخر استخدام.", "part_id": "s5", "at_sec": 146.36}, {"id": "t06", "term": "Belady's anomaly", "aliases": [], "definition": "With FIFO, adding more frames can increase the number of page faults.", "definition_ar": "في FIFO، زيادة الـ frames ممكن تزوّد عدد الـ faults.", "part_id": "s7", "at_sec": 301.5}, {"id": "t07", "term": "LRU", "aliases": [], "definition": "Evict the page that has not been used for the longest time in the past.", "definition_ar": "نطرد الـ page اللي أطول وقت عدى من غير استخدام.", "part_id": "s8", "at_sec": 319.94}, {"id": "t08", "term": "reference bit", "aliases": [], "definition": "One hardware bit per page, set to 1 when the page is used and cleared by the OS.", "definition_ar": "bit في الـ page table بيتخلي 1 أول ما الـ page تتستخدم.", "part_id": "s9", "at_sec": 409.11}, {"id": "t09", "term": "counter", "aliases": ["counter"], "definition": "Per-page counter: incremented each interval while the reference bit is 0, zeroed when it is 1; the largest counter marks the least recently used page.", "definition_ar": "عداد لكل page: بيزيد كل فترة لو الـ ref bit صفر، وبيتصفر لو 1، وأكبر رقم هو أقدم page.", "part_id": "s9", "at_sec": 414.86}, {"id": "t10", "term": "free list", "aliases": [], "definition": "A list of frames that are already empty, so a page fault can take one without evicting anything itself.", "definition_ar": "قايمة frames فاضية جاهزة، الـ fault بياخد منها على طول.", "part_id": "sev", "at_sec": 483.92}, {"id": "t11", "term": "water mark", "aliases": ["low water mark", "high water mark"], "definition": "Low and high thresholds on the free list: falling to the low mark wakes the page daemon, reaching the high mark stops it.", "definition_ar": "حدين على الـ free list: تحت الـ low الـ daemon بيصحى، وفوق الـ high بيقف.", "part_id": "sev", "at_sec": 503.17}, {"id": "t12", "term": "page daemon", "aliases": ["kswapd", "daemon"], "definition": "A background process that evicts pages in batches when the free list runs low, so eviction happens off the critical path of a fault.", "definition_ar": "process في الخلفية بيطرد صفحات كتير مرة واحدة، وده اللي بيخلي الطرد بره الـ fault.", "part_id": "sev", "at_sec": 503.17}, {"id": "t13", "term": "clock algorithm", "aliases": ["clock", "second chance"], "definition": "Frames arranged in a circle with a hand: a page with reference bit 1 is cleared and skipped, a page with 0 is evicted.", "definition_ar": "الـ frames في دايرة وإيد بتلف: bit = 1 تتصفر وتتخطى، bit = 0 تطلع.", "part_id": "s10", "at_sec": 434.64}], "questions": [{"id": "q01", "question": "ليه محتاجين page replacement algorithm أصلاً؟", "answer": "لأن الـ physical memory فيها frames أقل من الـ pages اللي الـ process ممكن تستخدمها. لما يحصل page fault ومفيش frame فاضي، لازم page تطلع عشان الجديدة تدخل. الـ algorithm هو اللي بيقرر مين الضحية، والاختيار ده هو اللي بيحدد عدد الـ faults وأداء البرنامج.", "reason": "المحاضرة بتفتح بالسؤال ده، وهو أول سؤال بيتسأل في أي امتحان page replacement.", "part_ids": ["s1", "s2"], "at_sec": 0.55, "kind": "explain", "difficulty": "easy"}, {"id": "q02", "question": "إيه Belady's optimal، وليه مش بنستخدمه؟", "answer": "بنطرد الـ page اللي مش هنستخدمها لأطول وقت في المستقبل، فبيدي أقل عدد faults ممكن. بس محتاج يعرف الـ reference string اللي جاي، والـ OS مش قادر يعرف المستقبل، فبيتستخدم كمرجع نقيس بيه أي algorithm تاني.", "reason": "المحاضرة بتسميه الـ yardstick وبتدي سبب واضح إنه مش قابل للتنفيذ، فشكل السؤال ثابت.", "part_ids": ["s4"], "at_sec": 78.35, "kind": "explain", "difficulty": "easy"}, {"id": "q03", "question": "اذكر Belady's anomaly بالمثال.", "answer": "في FIFO، زيادة عدد الـ frames ممكن تزوّد عدد الـ page faults. بالـ reference string 1,2,3,4,1,2,5,1,2,3,4,5 الـ FIFO بيدي 9 faults بـ 3 frames و10 faults بـ 4 frames.", "reason": "أنومالي مشهور بتعريف سطر واحد ومثال بيتعد، وده الشكل اللي بيتسأل بيه.", "part_ids": ["s5", "s6", "s7"], "at_sec": 146.36, "kind": "trace", "difficulty": "medium"}, {"id": "q04", "question": "إزاي بنقرّب LRU في الـ hardware، والـ counter معناه إيه؟", "answer": "بـ reference bit في الـ page table. كل page ليها counter: كل فترة لو الـ ref bit بـ 0 الـ counter بيزيد واحد، ولو بـ 1 الـ counter بيترجع صفر والـ bit يتمسح. فالـ counter = عدد الفترات اللي عدت من غير استخدام، وأكبر counter هو أقدم page.", "reason": "بيختبر فهم التقريب مش حفظ تعريف LRU، وده اللي بيفرق في الامتحان.", "part_ids": ["s9"], "at_sec": 402.63, "kind": "explain", "difficulty": "medium"}, {"id": "q05", "question": "اشرح clock algorithm.", "answer": "الـ frames بتبقى مرصوصة في دايرة وإيد بتلف عليهم. لو الـ ref bit بـ 1، بنخليها 0 ونسيب الـ page ونكمل؛ ولو بـ 0، الـ page دي هي الضحية. هو تقريب رخيص لـ LRU، ودقته بتقل لما الـ memory تكبر.", "reason": "algorithm باسمه وخطوات، وبيتسأل عليه عادة مع عيوبه.", "part_ids": ["s10"], "at_sec": 434.64, "kind": "explain", "difficulty": "medium"}, {"id": "q06", "question": "إيه second chance وإيه المشكلة اللي بيحلها؟", "answer": "الـ pages بتتحفظ في free list بدل ما تتطرد على طول. لو الـ process لمست page لسه في الـ free list، بترجع لها تاني، فبتاخد فرصة تانية من غير ما نطرد page لسه مستخدمة. ده بيصحح جزء من أخطاء التقريب بتكلفة صغيرة.", "reason": "بيتبني على مسار الطرد في الحقيقة، وبيتسأل معاه عادة.", "part_ids": ["sev"], "at_sec": 477.08, "kind": "explain", "difficulty": "hard"}, {"id": "q07", "question": "ليه الـ OS بيطرد الـ pages بره الـ critical path بتاع الـ page fault؟", "answer": "لو الطرد حصل جوه الـ fault، كل fault بيبقى أبطأ. عشان كده الـ OS بيحتفظ بـ free list، والـ page daemon (kswapd في Linux) بيعبيها في الخلفية: بيصحى لما الـ free list تنزل تحت low water mark، ويقف عند high water mark، فبيطرد صفحات كتير مرة واحدة والتكلفة بتتوزع.", "reason": "سؤال تصميم أنظمة من سلايد الـ eviction in practice، وبيفرق بين اللي حافظ واللي فاهم.", "part_ids": ["sev"], "at_sec": 477.08, "kind": "explain", "difficulty": "hard"}]}];
+window.__POSTERS = {"pagerank-720.mp4": "poster-pagerank-720.jpg"};
+/* بيانات التطبيق — النسخة الأولى: محاضرة OS حقيقية بالفيديو، والباقي عيّنات */
+
+const SAMPLE_MEDIA = "os-scheduling.mp4";
+
+const CHAPTERS_18 = [
+  { t: 1,   title: "الفكرة",            text: "جهازك فيه معالج واحد، وعليه عرشين برنامج شغالين في نفس الوقت. مين فيهم بيشتغل دلوقتي؟ ومين بيستنى؟ الاختيار ده اسمه CPU Scheduling." },
+  { t: 15,  title: "مثال من الحياة",    text: "تخيل شباك واحد في البنك، وطابور ناس واقف عليه. الموظف هو الـ CPU، وكل واحد في الطابور process. الوقت اللي كل واحد محتاجه اسمه burst time، والطابور اسمه ready queue." },
+  { t: 50,  title: "ليه مهم",           text: "لو الموظف ساب واحد يقعد ساعة، الطابور كله بيقف. عملية تقيلة بتخلي كل حاجة تحس إنها بطيئة. الاختيار مش تفصيلة، الاختيار هو الفرق كله." },
+  { t: 66,  title: "المقياسين",         text: "عشان نعرف مين أحسن لازم نقيس. الـ waiting time: قد إيه الـ process قعدت مستنية قبل ما تبدأ، يعني start ناقص arrival. والـ turnaround: من أول ما وصلت لحد ما خلصت، يعني finish ناقص arrival." },
+  { t: 96,  title: "نحط الأرقام",       text: "أربع processes، الـ burst بتاعهم 8 و4 و2 و6، وكلهم وصلوا في نفس الوقت. هرسم شريط زمن، وده اسمه Gantt chart." },
+  { t: 116, title: "FCFS",              text: "اللي جه الأول يتخدم الأول. الـ CPU ماشي بالترتيب. التالت شغله صغير وقعد مستني أطول من شغله بكتير، وده اسمه convoy effect. متوسط الـ waiting هنا 8.5." },
+  { t: 153, title: "SJF",               text: "لو الموظف شاف مين أسرع وبدأ بيه، دي SJF. نفس الأربع processes بترتيب مختلف، ومتوسط الـ waiting بقى 5.0. بس فيها مشكلتين: إزاي تعرف الـ burst قبل ما تشتغل، والوظيفة الطويلة ممكن تستنى للأبد — starvation." },
+  { t: 188, title: "Round Robin",       text: "بدل ما تسيب واحد يخلص، بتدي كل واحد شريحة وقت صغيرة اسمها quantum، ويرجع آخر الطابور. متوسط الـ waiting هنا 9.0، أعلى من FCFS، بس كلهم اشتغلوا في أول شوية — وده الـ response time، اللي بيخلي الجهاز يحس إنه سريع." },
+  { t: 238, title: "المقارنة",          text: "FCFS بسيط بس ظالم لو حد طويل في الأول. SJF أحسن في المتوسط بس مش عملي. Round Robin عادل ومستقر، وده اللي الأنظمة بتستخدمه. ومفيش واحد صح في كل الحالات." },
+  { t: 260, title: "الخلاصة",           text: "الـ Gantt chart بيوريك القصة كلها في نظرة. المرة الجاية لما تشوف طابور، مش هتشوف ناس — هتشوف scheduling." }
+];
+
+const CHAPTERS_12 = [
+  { t: 1,   title: "الفكرة",            text: "الكمبيوتر فيه معالج واحد، وعليه برامج كتير عايزة تشتغل. مين يشتغل الأول؟ الاختيار ده اسمه CPU Scheduling." },
+  { t: 15,  title: "مثال من الحياة",    text: "زي شباك واحد في البنك وطابور ناس. الموظف هو الـ CPU. كل واحد في الطابور process، والوقت اللي بياخده اسمه burst time." },
+  { t: 50,  title: "ليه مهم",           text: "لو حد قعد كتير على الشباك، الطابور كله بيستنى. في الجهاز نفس الحكاية: برنامج تقيل بيخلي كل حاجة بطيئة." },
+  { t: 66,  title: "المقياسين",         text: "مقياسين بسيطين: الـ waiting time، قد إيه استنيت قبل ما تبدأ. والـ turnaround، من أول ما وصلت لحد ما خلصت." },
+  { t: 96,  title: "نحط الأرقام",       text: "أربع processes: 8 و4 و2 و6. هنرسم شريط زمني اسمه Gantt chart، كل مستطيل فيه process ماسكة الـ CPU." },
+  { t: 116, title: "FCFS",              text: "اللي جه الأول يشتغل الأول. سهلة، بس لو واحد شغله طويل جه الأول، اللي وراه كله بيستنى. اسمه convoy effect." },
+  { t: 153, title: "SJF",               text: "نبدأ بالأقصر. المتوسط بيبقى أحسن، بس مش عارفين مين أقصر قبل ما يشتغل، والطويل ممكن يستنى كتير أوي." },
+  { t: 188, title: "Round Robin",       text: "كل واحد ياخد شريحة صغيرة اسمها quantum وبعدين يرجع آخر الطابور. محدش بيستنى كتير عشان يبدأ، وده اللي بيخلي الجهاز يحس إنه سريع." },
+  { t: 238, title: "المقارنة",          text: "FCFS سهل، SJF أحسن في المتوسط، Round Robin أعدل. عشان كده الأنظمة بتستخدم Round Robin." },
+  { t: 260, title: "الخلاصة",           text: "الـ Gantt chart بيوريك كل حاجة في نظرة. المرة الجاية لما تشوف طابور، هتشوف scheduling." }
+];
+
+const Q18 = [
+  { q: "احسب متوسط الـ waiting time في FCFS للأربع processes (burst = 8, 4, 2, 6) وكلهم arrival = 0.",
+    a: "8.5",
+    why: "الـ waiting لكل واحد = مجموع اللي قبله: 0 + 8 + 12 + 14 = 34، على 4 = 8.5." },
+  { q: "نفس المثال بـ SJF — المتوسط كام؟",
+    a: "5.0",
+    why: "الترتيب بقى 2, 4, 6, 8، فالـ waiting: 0 + 2 + 6 + 12 = 20، على 4 = 5.0." },
+  { q: "ليه SJF مش مستخدم في الأنظمة الحقيقية؟",
+    a: "لأنه مش عملي",
+    why: "الـ burst time مش معروف قبل التنفيذ، والـ process الطويلة ممكن تستنى للأبد (starvation)." },
+  { q: "إيه الفرق بين الـ waiting time والـ turnaround time؟",
+    a: "waiting = start − arrival، turnaround = finish − arrival",
+    why: "وبالتالي turnaround = waiting + burst. الـ turnaround دايمًا أكبر أو يساوي الـ waiting." },
+  { q: "إزاي Round Robin بيقلل الـ response time مع إن الـ waiting أعلى؟",
+    a: "لأن كل process بتاخد الـ CPU في أول quantum",
+    why: "الـ waiting 9.0 (أعلى من 8.5) بس كلهم بدأوا في أول شوية، فالـ response time أقل بكتير." },
+  { q: "يعني إيه convoy effect؟",
+    a: "وظيفة طويلة بتعمل زحمة وراها",
+    why: "في FCFS أول process طويلة بتخلي كل اللي بعدها يستنى، فالـ waiting المتوسط بيكبر." },
+  { q: "لو الـ quantum بقى 1 بدل 2 في Round Robin، إيه اللي يتغير؟",
+    a: "context switches أكتر",
+    why: "الـ response بيبقى أحسن، بس الـ overhead بيزيد والـ waiting المتوسط غالبًا بيكبر." },
+  { q: "إيه التلات مقاييس اللي بنقارن بيهم بين الـ algorithms؟",
+    a: "waiting time · turnaround time · response time",
+    why: "الأول والثاني بيقيسوا العدل والكفاءة، والتالت بيقيس إحساس المستخدم إن الجهاز سريع." }
+];
+
+const Q12 = [
+  { q: "أربع processes: 8 و4 و2 و6. بـ FCFS، متوسط الـ waiting كام؟",
+    a: "8.5",
+    why: "كل واحد بيستنى كل اللي قبله: 0 + 8 + 12 + 14 = 34، نقسم على 4." },
+  { q: "ونفس المثال بـ SJF؟",
+    a: "5.0",
+    why: "نبدأ بالأصغر: 2 ثم 4 ثم 6 ثم 8، فالاستنى بيقل." },
+  { q: "ليه مش بنستخدم SJF في الحقيقة؟",
+    a: "مش عارفين مين الأقصر قبل ما يشتغل",
+    why: "وكمان الوظيفة الطويلة ممكن تستنى كتير أوي." },
+  { q: "إيه الفرق بين waiting و turnaround؟",
+    a: "waiting قبل ما تبدأ، turnaround لحد ما تخلص",
+    why: "turnaround = waiting + burst." },
+  { q: "ليه Round Robin بيخلي الجهاز يحس إنه سريع؟",
+    a: "كل واحد ياخد دوره بسرعة",
+    why: "الاستنى الكلي أعلى، بس كلهم بيبدأوا في أول شوية." },
+  { q: "يعني إيه convoy effect؟",
+    a: "واحد تقيل بيعطّل اللي وراه",
+    why: "زي واحد بيطول على الشباك والطابور كله واقف." },
+  { q: "لو الشريحة (quantum) بقت أصغر؟",
+    a: "تبديل أكتر بين البرامج",
+    why: "الجهاز بيبذل وقت أكتر في التبديل نفسه." },
+  { q: "إيه المقاييس التلاتة؟",
+    a: "waiting · turnaround · response",
+    why: "الأولين للعدل والكفاءة، والتالت لإحساس السرعة." }
+];
+
+const TERMS = [
+  { en: "CPU Scheduling", ar: "اختيار مين يشتغل على المعالج دلوقتي." },
+  { en: "ready queue",    ar: "طابور الـ processes اللي مستنية دورها." },
+  { en: "burst time",     ar: "الوقت اللي الـ process محتاجاه في الـ CPU." },
+  { en: "waiting time",   ar: "من لحظة الوصول لحد ما تبدأ." },
+  { en: "turnaround time",ar: "من لحظة الوصول لحد ما تخلص." },
+  { en: "response time",  ar: "من لحظة الوصول لحد أول مرة تاخد الـ CPU." },
+  { en: "Gantt chart",    ar: "شريط زمني بيوضح مين ماسك الـ CPU في كل لحظة." },
+  { en: "convoy effect",  ar: "وظيفة طويلة بتعطّل كل اللي وراها." },
+  { en: "starvation",     ar: "process ممكن متاخدش الـ CPU خالص." },
+  { en: "quantum",        ar: "شريحة الوقت اللي بياخدها كل process في Round Robin." }
+];
+
+const PAGING_TERMS = [
+  { en: "page fault", ar: "الـ page مش موجودة في الـ memory.", part: 2, t: 43 },
+  { en: "hit", ar: "الـ page موجودة في الـ memory، مفيش fault.", part: 2, t: 43 },
+  { en: "frame", ar: "المكان اللي الـ page بتتحط فيه جوه الـ memory.", part: 1, t: 17 },
+  { en: "Belady's optimal (OPT)", ar: "نطرد الـ page اللي مش هتتستخدم أطول وقت في المستقبل.", part: 3, t: 78 },
+  { en: "FIFO", ar: "الأقدم في الـ memory هو اللي يطلع.", part: 4, t: 146 },
+  { en: "Belady's anomaly", ar: "faults تزيد لما الـ frames تزيد، ودي حصلت مع FIFO.", part: 4, t: 301 },
+  { en: "LRU", ar: "نطرد الـ page اللي مش مستخدمة من أطول وقت.", part: 5, t: 319 },
+  { en: "reference bit", ar: "بيت بيتحط 1 أول ما الـ page تتستخدم.", part: 6, t: 402 },
+  { en: "counter", ar: "عدد الفترات اللي عدت من غير استخدام.", part: 6, t: 402 },
+  { en: "clock", ar: "الـ frames في دايرة وإيد بتلف عليهم وتدي فرصة تانية.", part: 7, t: 434 },
+  { en: "second chance", ar: "الـ page اللي اتستخدمت قريب بتاخد فرصة بدل ما تتطرد.", part: 7, t: 434 }
+];
+
+const PAGING_CH = {
+  18: [
+    { t: 0, title: "المشكلة", text: "الـ process بتشاور على pages في الـ virtual memory، والـ physical memory فيها frames أقل منها. لما الصفحة المطلوبة مش موجودة بيحصل page fault، ولو مفيش frame فاضي لازم page تطلع عشان واحدة تدخل." },
+    { t: 43, title: "الجدول: hit و fault", text: "بنعدّ كل محاولة: hit لو الصفحة موجودة، و fault لو مش موجودة. العدّ ده هو اللي بنقارن بيه الخوارزميات بعد كده." },
+    { t: 78, title: "Belady's optimal: نشوف المستقبل", text: "لو عرفنا الـ reference stream اللي جاي، نطرد الصفحة اللي مش هتتستخدم أطول وقت. ده أقل عدد faults ممكن، بس الـ OS مش قادر يعرف المستقبل، فبنستخدمه كمقياس." },
+    { t: 146, title: "FIFO و Belady's anomaly", text: "الأقدم في الـ memory يطلع. بسيط، بس مع الـ string 1,2,3,4,1,2,5,1,2,3,4,5 بيدي 9 faults بـ 3 frames و10 faults بـ 4 frames — faults زادت لما الـ frames زادت." },
+    { t: 319, title: "LRU: اللي مش مستخدم من زمان", text: "نطرد الصفحة اللي مش مستخدمة من أطول وقت. بيقرّب الـ optimal، بس محتاج نعرف تاريخ الاستخدام لكل صفحة." },
+    { t: 402, title: "تقريب LRU بالعدادات", text: "reference bit في الـ page table، و counter لكل صفحة. كل فترة: لو الـ bit بـ 0 الـ counter بيزيد واحد، ولو بـ 1 الـ counter بيترجع صفر والـ bit يتمسح." },
+    { t: 434, title: "Clock و second chance", text: "الـ frames مرصوصة في دايرة وإيد بتلف عليهم. لو الـ ref bit بـ 1 بنخليه صفر ونسيب الصفحة، ولو بـ 0 بتطلع. تقريب رخيص لـ LRU." },
+    { t: 477, title: "الخلاصة", text: "الـ optimal مقياس مش تطبيق، FIFO بسيط وممكن يغلط، LRU أدق ومحتاج هاردوير، والـ clock بيقرّب LRU برخص." }
+  ],
+  12: [
+    { t: 0, title: "المشكلة", text: "الصفحات اللي العملية محتاجاها أكتر من الـ frames اللي في الـ memory، فلما صفحة مش موجودة لازم صفحة تطلع." },
+    { t: 43, title: "الجدول: hit و fault", text: "بنعدّ المرات اللي الصفحة كانت موجودة (hit) والمرات اللي ما كانتش (fault)." },
+    { t: 78, title: "Belady's optimal: نشوف المستقبل", text: "لو شفنا المستقبل، نطرد الصفحة اللي هنتأخر في استخدامها. ده أحسن حل، بس مش ممكن نعمله." },
+    { t: 146, title: "FIFO و Belady's anomaly", text: "الأقدم يطلع. وممكن الـ faults تزيد لما الـ frames تزيد." },
+    { t: 319, title: "LRU: اللي مش مستخدم من زمان", text: "نطرد الصفحة اللي بقالها كتير ما اتستخدمتش." },
+    { t: 402, title: "تقريب LRU بالعدادات", text: "عداد بيزيد كل فترة الصفحة فيها مش مستخدمة، وأكبر عداد هو اللي يطلع." },
+    { t: 434, title: "Clock و second chance", text: "دايرة وإيد بتلف على الـ frames وبتدي كل صفحة فرصة تانية." },
+    { t: 477, title: "الخلاصة", text: "كل خوارزمية ليها تكلفة ودقة، والـ clock وسط بينهم." }
+  ]
+};
+
+const PAGING_Q = [
+  { q: "ليه محتاجين page replacement algorithm أصلاً؟",
+    a: "لأن الـ physical memory فيها frames أقل من الـ pages اللي العملية بتشاور عليها. لما يحصل page fault ومفيش frame فاضي، لازم page تطلع عشان واحدة تدخل، والخوارزمية هي اللي بتقرر مين يطلع.",
+    why: "المحاضرة بتفتح بالكلام ده بالظبط، وهو السؤال اللي كل امتحان page replacement بيبدأ بيه." },
+  { q: "إيه Belady's optimal وليه مش بنستخدمه؟",
+    a: "بنطرد الـ page اللي مش هتتستخدم لأطول وقت في المستقبل. بيدي أقل عدد faults ممكن، بس محتاج يعرف الـ reference stream اللي جاي، والـ OS مش قادر يعرف المستقبل.",
+    why: "المحاضرة بتسميه الـ yardstick وبتدي له جزء كامل." },
+  { q: "إيه Belady's anomaly وادي المثال؟",
+    a: "في FIFO، لما تزيد عدد الـ frames ممكن عدد الـ faults يزيد. بالـ string 1,2,3,4,1,2,5,1,2,3,4,5 بيدي 9 faults بـ 3 frames و10 faults بـ 4 frames.",
+    why: "اسم شهير، تعريف سطر واحد، ومثال معدود. ده شكل السؤال الكلاسيكي." },
+  { q: "إزاي بنقرّب LRU في الهاردوير، وإيه معنى الـ counter؟",
+    a: "بالـ reference bit في الـ page table، و counter لكل page. كل فترة: لو الـ bit بـ 0 الـ counter بيزيد واحد، ولو بـ 1 الـ counter بيترجع صفر والـ bit يتمسح. يعني الـ counter = عدد الفترات اللي عدت من غير استخدام.",
+    why: "المحاضرة بتدي القاعدة التلات خطوات بالظبط، ودي أكتر حاجة ميكانيكية قابلة للامتحان." },
+  { q: "اشرح الـ clock (second chance).",
+    a: "الـ frames مرصوصة في دايرة وإيد بتلف عليهم. عند الطرد: لو الـ ref bit بـ 0 الـ page بتطلع، ولو بـ 1 بنخلي الـ bit صفر ونسيبها والإيد تكمل.",
+    why: "خوارزمية باسمها وبإجراء وبتحديد لقصورها، والتلاتة سهلين يتسألوا." },
+  { q: "إيه second chance وإيه المشكلة اللي بيحلها؟",
+    a: "بدل ما نطرد على طول، الـ page بتتحط في free list. لو العملية لمست الـ page وهي لسه في القايمة، بتترجع تاني. فبتدي فرصة لـ page اتستخدمت قريب.",
+    why: "متقدمة كتحسين على طريق الطرد، فبتيجي طبيعي مع سؤال عن الطرد في الواقع." },
+  { q: "ليه الـ OS بيطرد الـ pages بعيد عن الـ critical path بتاع الـ page fault؟",
+    a: "لو الطرد بيحصل جوه الـ fault path، كل fault بيبقى أبطأ. بدل كده الـ OS بيحتفظ بـ free list، وبيتعبى في الخلفية بعملية (kswapd على لينكس) بتشتغل لما القايمة تقل عن حد وتقف عند حد أعلى.",
+    why: "سؤال systems design اللي بيفرّق بين اللي حافظ واللي فاهم." }
+];
+
+const SEED = {
+  subjects: [
+    { id: "os", name: "Operating Systems", ar: "نظم التشغيل", code: "CSE 214" }
+  ],
+  lectures: [
+    {
+      id: "os-cpu",
+      subjectId: "os",
+      title: "CPU Scheduling",
+      ar: "مين يشتغل دلوقتي",
+      status: "ready",
+      placeholder: false,
+      source: { name: "OS_Lecture7.pdf", kind: "pdf", pages: 34 },
+      video: { src: "os-scheduling.mp4", poster: "A", duration: 272 },
+      chapters: { 18: CHAPTERS_18, 12: CHAPTERS_12 },
+      questions: { 18: Q18, 12: Q12 },
+      terms: TERMS,
+      createdAt: "2026-12-29T00:00:00Z"
+    },
+    {
+      id: "os-paging",
+      subjectId: "os",
+      title: "Page Replacement",
+      ar: "استبدال الصفحات",
+      status: "ready",
+      placeholder: false,
+      source: { name: "", kind: "pipeline", pages: 0 },
+      video: { src: "pagerank-720.mp4", poster: "C", duration: 501 },
+      chapters: PAGING_CH,
+      questions: { 18: PAGING_Q, 12: PAGING_Q },
+      terms: PAGING_TERMS,
+      createdAt: "2026-12-29T03:00:00Z"
+    }
+  ]
+};
+
+const GEN_STEPS = [
+  "بنقرا المحاضرة ونطلع النقط",
+  "بنرتّب الأفكار في تسلسل",
+  "بنكتب السكريبت بالمصري",
+  "بنسجل الصوت",
+  "بنعمل الـ animation والـ Gantt",
+  "بنركّب الفيديو ونطلّعه جاهز"
+];
+
+/* فهم — sheet, generating, player */
+
+/* ---------------- upload sheet ---------------- */
+let sheetPick = { file: null, text: "", subjectId: null, level: null };
+
+/* the intake sheet: the student brings a lecture bundle from the phone — json, video, poster.
+   No processing is claimed: the lecture appears exactly as its files describe it. */
+let bundle = { json: null, jsonName: "", video: null, poster: null };
+
+function openSheet() {
+  bundle = { json: null, jsonName: "", video: null, poster: null };
+  const ov = document.getElementById("overlay");
+  ov.innerHTML = `
+    <div class="scrim" data-close></div>
+    <div class="sheet" role="dialog" aria-label="محاضرة جديدة">
+      <div class="grab"></div>
+      <h2>محاضرة جديدة</h2>
+      <p class="sub">اختار ملف المحاضرة والفيديو بتاعها. بتتضاف زي ما هي، وبتفضل على جهازك.</p>
+
+      <div class="fieldlabel"><span>ملف المحاضرة</span><span class="mono">lecture.json</span></div>
+      <button class="pickrow" id="pickJson">${IC.doc}<span class="pn" id="nJson">اختار الملف</span><span class="ps mono">JSON</span></button>
+      <p class="intake-err" id="errJson" hidden></p>
+
+      <div class="fieldlabel"><span>الفيديو</span><span class="mono">MP4</span></div>
+      <button class="pickrow" id="pickVid">${IC.play}<span class="pn" id="nVid">اختار الفيديو</span><span class="ps mono">MP4</span></button>
+      <p class="intake-err" id="errVid" hidden></p>
+
+      <div class="fieldlabel"><span>الغلاف <i style="font-style:normal;opacity:.6">(اختياري)</i></span><span class="mono">JPG</span></div>
+      <button class="pickrow" id="pickPos">${IC.grid}<span class="pn" id="nPos">من غير غلاف</span><span class="ps mono">IMG</span></button>
+
+      <div class="sheet-foot">
+        <button class="primary" id="addBtn" disabled>أضف المحاضرة</button>
+        <button class="ghost" data-close>إلغاء</button>
+      </div>
+    </div>`;
+  ov.classList.add("open");
+
+  const mk = (accept) => {
+    const i = document.createElement("input");
+    i.type = "file"; i.accept = accept;
+    i.style.cssText = "position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:.01;pointer-events:none";
+    ov.appendChild(i); return i;
+  };
+  const inJson = mk(".json,application/json");
+  const inVid = mk("video/mp4,video/*");
+  const inPos = mk("image/*");
+  /* the error belongs under the row it is about: he fixes the file he can see */
+  const err = (where, m) => {
+    ["Json", "Vid", "Pos"].forEach(k => {
+      const e = document.getElementById("err" + k);
+      const row = document.getElementById("pick" + k);
+      if (!e) return;
+      const mine = where === k.toLowerCase();
+      e.hidden = !(mine && m);
+      e.textContent = mine && m ? m : "";
+      if (row) row.classList.toggle("bad", !!(mine && m));
+    });
+  };
+
+  ov.querySelector("#pickJson").addEventListener("click", () => inJson.click());
+  ov.querySelector("#pickVid").addEventListener("click", () => inVid.click());
+  ov.querySelector("#pickPos").addEventListener("click", () => inPos.click());
+
+  inJson.addEventListener("change", async () => {
+    const f = inJson.files?.[0];
+    if (!f) return;
+    err("json", "");
+    let j = null;
+    try { j = JSON.parse(await f.text()); } catch (e) { j = null; }
+    const chk = j ? intakeCheck(j) : { ok: false, msg: "الملف ده مش JSON سليم، أو مش ملف محاضرة." };
+    document.getElementById("nJson").textContent = f.name;
+    if (!chk.ok) { bundle.json = null; bundle.jsonName = f.name; err("json", chk.msg); refreshAdd(); return; }
+    bundle.json = j; bundle.jsonName = f.name;
+    document.getElementById("nJson").textContent = j.meta.title;
+    refreshAdd();
+  });
+  inVid.addEventListener("change", () => {
+    const f = inVid.files?.[0];
+    if (!f) return;
+    err("vid", "");
+    bundle.video = f;
+    document.getElementById("nVid").textContent = f.name + " · " + (f.size / 1048576).toFixed(1) + " ميجا";
+    refreshAdd();
+  });
+  inPos.addEventListener("change", () => {
+    const f = inPos.files?.[0];
+    if (!f) return;
+    bundle.poster = f;
+    document.getElementById("nPos").textContent = f.name;
+    err("pos", "");
+  });
+
+  ov.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeSheet));
+  ov.querySelector("#addBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("addBtn");
+    if (!bundle.json || !bundle.video) return;
+    btn.disabled = true; btn.textContent = "بيتضاف…";
+    err("json", ""); err("vid", "");
+    const r = await intakeAdd(bundle);
+    if (!r.ok) {
+      btn.disabled = false; btn.textContent = "أضف المحاضرة";
+      err(r.where === "vid" ? "vid" : "json", r.msg);
+      refreshAdd();
+      return;
+    }
+    closeSheet();
+    location.hash = "#/l/" + r.id;
+  });
+  refreshAdd();
+}
+
+function refreshAdd() {
+  const b = document.getElementById("addBtn");
+  if (b) b.disabled = !(bundle.json && bundle.video);
+}
+
+function closeSheet() {
+  document.getElementById("overlay").classList.remove("open");
+  setTimeout(() => { document.getElementById("overlay").innerHTML = ""; }, 320);
+}
+
+function attachDemo(l) {
+  /* TEMP seam: until the real pipeline lands, every produced lecture borrows the sample explainer.
+     A real lecture arrives through attachContent(id, {video, chapters, questions, terms, source}). */
+  l.status = "ready";
+  l.placeholder = true;
+  l.video = { src: SAMPLE_MEDIA, poster: "A", duration: 272 };
+  l.chapters = { 18: CHAPTERS_18, 12: CHAPTERS_12 };
+  l.questions = { 18: Q18, 12: Q12 };
+  l.terms = TERMS;
+}
+
+function startGenerate() {
+  const ov = document.getElementById("overlay");
+  let sid = sheetPick.subjectId;
+  if (sid === "__new") {
+    const nm = (ov.querySelector("#newSubjName")?.value || "").trim() || "New Subject";
+    const id = "sub-" + Date.now().toString(36);
+    state.subjects.push({ id, name: nm, ar: "", code: "—" });
+    sid = id;
+  }
+  const fname = sheetPick.file?.name || "محاضرة من نص";
+  const title = fname.replace(/\.[a-z0-9]+$/i, "").replace(/[_-]+/g, " ").slice(0, 48) || "محاضرة جديدة";
+  const lv = sheetPick.level || state.level;
+  const lec = {
+    id: "lec-" + Date.now().toString(36),
+    subjectId: sid,
+    title: title,
+    ar: "مستوى " + lv,
+    status: "working",
+    placeholder: true,
+    progress: 0,
+    step: GEN_STEPS[0],
+    level: lv,
+    source: { name: fname, kind: sheetPick.kind || "text", pages: 0 },
+    video: null,
+    chapters: {},
+    questions: {},
+    terms: [],
+    createdAt: new Date().toISOString()
+  };
+  state.lectures.push(lec);
+  state.level = lv;
+  save();
+  closeSheet();
+  location.hash = "#/gen/" + lec.id;
+}
+
+/* ---------------- generating ---------------- */
+function viewGen(id) {
+  const l = byId(id);
+  const sub = subjById(l?.subjectId);
+  const C = 2 * Math.PI * 88;
+  return `<div class="gen" id="genScreen">
+    <div class="gen-top">
+      <span class="mono">بيتعمل دلوقتي · ${esc(sub?.code || "")}</span>
+      <h2>${esc(l?.title || "محاضرة جديدة")}</h2>
+      <span class="gen-src">من ملف ${esc(l?.source?.name || "المحاضرة")}${l?.source?.pages ? ` · ${plural(l.source.pages, ["صفحة واحدة", "صفحتين", "صفحات", "صفحة"])}` : ""}</span>
+    </div>
+    <div class="gen-mid">
+      <div class="ringwrap">
+        <svg viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(246,243,234,.10)" stroke-width="5"/>
+          <circle id="genArc" cx="100" cy="100" r="88" fill="none" stroke="#8FE0B0" stroke-width="5"
+            stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 100 100)"/>
+        </svg>
+        <div class="ringpct"><span id="genPct">0</span><i>%</i></div>
+      </div>
+      <p class="genstage" id="genStage">${esc(GEN_STEPS[0])}</p>
+      <ul class="steps" id="genSteps">
+        ${GEN_STEPS.map((s, i) => `<li data-i="${i}"><span class="tick">${IC.tick}</span><span>${esc(s)}</span><span class="st"></span></li>`).join("")}
+      </ul>
+    </div>
+    <p class="gen-what">هيطلع لك شرح كامل بأجزائه، وأسئلة متوقعة بإجاباتها وأسبابها، ومصطلحات المحاضرة.</p>
+    <div class="gen-foot">
+      <span id="genEta">باقي حوالي 40 ثانية</span>
+      <button class="gen-cancel" id="genCancel">إلغاء</button>
+    </div>
+  </div>`;
+}
+
+function afterGen(id, resume) {
+  const l = byId(id);
+  if (!l) { location.hash = "#/"; return; }
+  const pctEl = document.getElementById("genPct");
+  const arcEl = document.getElementById("genArc");
+  const stageEl = document.getElementById("genStage");
+  const CIRC = 2 * Math.PI * 88;
+  const stepEls = [...document.querySelectorAll("#genSteps li")];
+  const etaEl = document.getElementById("genEta");
+  let start = resume ? Math.min(70, l.progress || 0) : 0;
+  const DURATION = 13000;
+  const t0 = performance.now() - (start / 100) * DURATION;
+
+  document.getElementById("genCancel").addEventListener("click", () => {
+    l.status = "queued";
+    save();
+    location.hash = "#/s/" + l.subjectId;
+  });
+
+  function tick(now) {
+    const p = Math.min(100, ((now - t0) / DURATION) * 100);
+    const shown = Math.round(p);
+    if (pctEl) pctEl.textContent = shown;
+    if (arcEl) arcEl.setAttribute("stroke-dashoffset", String(CIRC * (1 - p / 100)));
+    const stepIdx = Math.min(GEN_STEPS.length - 1, Math.floor((p / 100) * GEN_STEPS.length));
+    stepEls.forEach((el, i) => {
+      const done = i < stepIdx || p >= 100;
+      el.classList.toggle("done", done);
+      el.classList.toggle("now", i === stepIdx && p < 100);
+      const st = el.querySelector(".st");
+      if (st) st.textContent = done ? "خلص" : i === stepIdx ? "دلوقتي" : "مستني";
+    });
+    if (stageEl && p < 100) stageEl.textContent = GEN_STEPS[stepIdx];
+    if (etaEl) {
+      const left = Math.max(0, Math.round((100 - p) * 0.13));
+      etaEl.textContent = p >= 100 ? "خلص" : left > 0 ? "باقي " + plural(left, ["ثانية واحدة", "ثانيتين", "ثواني", "ثانية"]) : "آخر خطوة";
+    }
+    l.progress = shown;
+    l.step = GEN_STEPS[stepIdx];
+    if (p < 100) requestAnimationFrame(tick);
+    else finish();
+  }
+
+  function finish() {
+    attachDemo(l);
+    l.progress = 100;
+    save();
+    const gen = document.getElementById("genScreen");
+    if (gen) {
+      gen.querySelector(".gen-foot").innerHTML = `<span style="color:#8FE0B0">الفيديو جاهز · ${fmt(dur(l))}</span>
+        <button class="gen-cancel" style="color:#8FE0B0" id="genGo">شوف الشرح ←</button>`;
+      document.getElementById("genGo").addEventListener("click", () => { location.hash = "#/l/" + l.id; });
+    }
+    setTimeout(() => { if (location.hash === "#/gen/" + l.id) location.hash = "#/l/" + l.id; }, 1400);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------------- player ---------------- */
+function viewPlayer(id) {
+  const l = byId(id);
+  if (!l || statusOf(l) !== "ready") { location.hash = "#/"; return ""; }
+  const s = subjById(l.subjectId);
+  const lv = l.levels ? l.lv : state.level;
+  return `<div class="cine">
+    <div class="cine-head">
+      <a class="iconbtn" href="#/s/${l.subjectId}">${IC.back}</a>
+      <span class="mono" style="color:rgba(246,243,234,.42)">${esc(s?.name || "")}</span>
+      <span style="width:38px"></span>
+    </div>
+
+    <div class="stage" id="stage">
+      <video id="vid" playsinline preload="metadata" poster="${posterForLec(l)}" src="${vSrc(l)}"></video>
+      <div class="fsbar" id="fsbar">
+        <button class="pp" id="fspp" aria-label="تشغيل">${IC.play}</button>
+        <span class="time" id="fstime">0:00</span>
+        <button class="fsexit" id="fsexit" aria-label="اقفل">&#10005;</button>
+      </div>
+      <div class="vtick" id="vtick"></div>
+    </div>
+
+    <div class="finish" id="finish" hidden>
+      <div class="finish-k">خلصت المحاضرة</div>
+      <div class="finish-stats">
+        ${(() => { const a = statCount((l.chapters?.[lv] || []).length, ["جزء واحد", "جزئين", "أجزاء", "جزءًا"]);
+                   const q = statCount((l.questions?.[lv] || []).length, ["سؤال متوقع", "سؤالين متوقعين", "أسئلة متوقعة", "سؤال متوقع"]);
+                   const m = statCount((l.terms || []).length, ["مصطلح واحد", "مصطلحين", "مصطلحات", "مصطلحًا"]);
+                   return `<div><b>${a.num}</b><span>${a.label}</span></div><div><b>${q.num}</b><span>${q.label}</span></div>` + ((l.terms || []).length ? `<div><b>${m.num}</b><span>${m.label}</span></div>` : ""); })()}
+      </div>
+      <div class="finish-btns">
+        <button id="finishQa" class="finish-main">اختبر نفسك</button>
+        <button id="finishAgain">من الأول</button>
+        <button id="finishFs">ملء الشاشة</button>
+      </div>
+      ${nextLec(l) ? `<a class="finish-next" href="#/l/${nextLec(l).id}">
+        <span class="mono">بعدها</span>
+        <span class="fn-t">${esc(nextLec(l).title)}</span>
+        <span class="fn-m">${esc(nextLec(l).ar || "")} · ${fmt(dur(nextLec(l)))}</span>
+      </a>` : ""}
+    </div>
+    <div class="rail" id="rail">${(l.chapters?.[lv] || []).map((c, i) => `<button class="rpill" data-t="${c.t}"><span class="rn">${String(i + 1).padStart(2, "0")}</span><span class="rt">${bidi(esc(c.title))}</span></button>`).join("")}</div>
+    <div class="ctrl">
+      <button class="pp" id="pp" aria-label="تشغيل">${IC.play}</button>
+      <div class="scrub" id="scrub"><div class="track"><div class="buf" id="buf"></div><div class="fill" id="fill"></div></div></div>
+      <span class="time" id="time">0:00 / ${fmt(dur(l))}</span>
+      <button class="skip" id="skip" aria-label="الجزء اللي بعده"><svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13" style="transform:scaleX(-1)"><path d="M6 5.5v13l9-6.5-9-6.5Z"/><rect x="16" y="5.5" width="2.4" height="13" rx="1"/></svg></button>
+      <button class="rate" id="rate">1×</button>
+    </div>
+
+    <div class="phead">
+      <span class="mono" style="display:inline-block">محاضرة · <span style="direction:ltr;unicode-bidi:isolate">${esc(l.source?.name || subjById(l.subjectId)?.name || "ملف المحاضرة")}</span></span>
+      <h1>${esc(l.title)}</h1>
+      <p class="ar">${esc(l.ar || "")}</p>
+      <div class="pmeta">
+        <span class="chip green">${plural(l.questions?.[lv]?.length || 0, ["سؤال متوقع", "سؤالين متوقعين", "أسئلة متوقعة", "سؤال متوقع"])}</span>
+        <span class="chip">${plural(l.chapters?.[lv]?.length || 0, ["جزء واحد", "جزئين", "أجزاء", "جزء"])}</span>
+        <span class="chip">شرح مصري · مصطلحات إنجليزي</span>
+      </div>
+    </div>
+
+    <div class="lvlrow">
+      <span class="lbl">مستوى الشرح</span>
+      ${l.levels ? `<div class="lvlswitch" id="lvlSwitch" role="group" aria-label="مستوى الشرح">
+        ${[18, 12].filter(x => l.levels[x]).map(x => `<button data-lv="${x}" class="${lv === x ? "on" : ""}">${esc(l.levels[x].lvlLabel || levelLabel(x))}</button>`).join("")}
+      </div>` : `<span class="lvstatic">${levelLabel(state.level)}</span>`}
+    </div>
+
+    <div class="ix-sec"><h2 class="ix-h">المحتوى</h2><div class="toc" id="toc"></div></div>
+    <div class="ix-sec"><h2 class="ix-h">النص</h2><div class="doc" id="doc"></div></div>
+    ${(l.terms || []).length ? `<div class="ix-sec"><h2 class="ix-h">المصطلحات</h2><div id="termsSec"></div></div>` : ""}
+    ${(l.questions?.[lv] || []).length ? `<div class="ix-sec"><h2 class="ix-h">الأسئلة المتوقعة</h2><div id="qaSec"></div></div>
+      <a class="qz-link" href="#/q/${l.id}">اختبر نفسك · ${plural((l.questions?.[lv] || []).length, ["سؤال واحد", "سؤالين", "أسئلة", "سؤال"])}</a>` : ""}
+    ${l.placeholder === false ? "" : `<div class="notebar">الفيديو ده عيّنة من محاضرة تانية. التوليد الفعلي من ملفك لسه مش متوصل — الشكل والتدفق هو اللي بتشوفه دلوقتي.</div>`}
+  </div>`;
+}
+
+function afterPlayer(id) {
+  const l = byId(id);
+  const vid = document.getElementById("vid");
+  const stage = document.getElementById("stage");
+  const fill = document.getElementById("fill");
+  const buf = document.getElementById("buf");
+  const time = document.getElementById("time");
+  const pp = document.getElementById("pp");
+  const rateBtn = document.getElementById("rate");
+  const lv = state.level;
+  let tab = "video";
+  const rates = [1, 1.25, 1.5, 2];
+  let ri = 0;
+
+  const seekTo = t => { try { vid.currentTime = t; } catch (e) {} };
+
+  const pend = window.__SEEK;
+  if (pend && pend.id === l.id) {
+    window.__SEEK = null;
+    const jump = () => { seekTo(pend.t + 0.05); vid.pause(); };
+    if (vid.readyState >= 1) jump();
+    else vid.addEventListener("loadedmetadata", jump, { once: true });
+  }
+
+  function paintChapters() {
+    const chapters = l.chapters?.[state.level] || [];
+    const cur = vid.currentTime || 0;
+    let active = 0;
+    chapters.forEach((c, i) => { if (cur >= c.t) active = i; });
+    document.querySelectorAll(".toc-row").forEach((el, i) => el.classList.toggle("on", i === active));
+    let curBeat = null;
+    document.querySelectorAll(".doc-row").forEach(el => { if (Number(el.dataset.t) <= cur + 0.15) curBeat = el; el.classList.remove("cur"); });
+    if (curBeat) curBeat.classList.add("cur");
+    return active;
+  }
+
+  function chaptersHTML() {
+    const chapters = l.chapters?.[state.level] || [];
+    return chapters.map((c, i) => {
+      /* beats can start inside the same second: one line per second, not two rows reading 0:01 */
+      const merged = [];
+      (c.beats || []).forEach(b => {
+        const sec = Math.floor(b.t);
+        const last = merged[merged.length - 1];
+        if (last && last.sec === sec) last.texts.push(b.text);
+        else merged.push({ sec, t: b.t, texts: [b.text] });
+      });
+      const lines = merged.map(m => `<button class="beat" data-t="${m.t}">
+          <span class="bt">${m.texts.map(mathHTML).join(" ")}</span>
+          <span class="bs">${fmt(m.t)}</span>
+        </button>`).join("");
+      return `<div class="chap" data-t="${c.t}" data-i="${i}">
+        <button class="chap-h" data-t="${c.t}">
+          <span class="t">${fmt(c.t)}</span>
+          <span class="c"><b>${String(i + 1).padStart(2, "0")} · ${bidi(esc(c.title))}</b>${c.text ? `<p>${mathHTML(c.text)}</p>` : ""}</span>
+        </button>
+        ${lines ? `<span class="beats">${lines}</span>` : ""}
+      </div>`;
+    }).join("");
+  }
+  function seenKey() { return l.id + ":" + state.level; }
+  function seenSet() {
+    state.qaSeen = state.qaSeen || {};
+    if (!Array.isArray(state.qaSeen[seenKey()])) state.qaSeen[seenKey()] = [];
+    return state.qaSeen[seenKey()];
+  }
+  function qaHTML() {
+    const qs = l.questions?.[l.levels ? l.lv : state.level] || [];
+    const seen = seenSet();
+    const cards = qs.map((q, i) => {
+      const open = seen.indexOf(i) >= 0;
+      return `<div class="qa${open ? " open" : ""}" data-i="${i}">
+      <button class="qa-h"><span class="n">${String(i + 1).padStart(2, "0")}</span><span class="q">${mathHTML(q.q)}</span><span class="cv">${IC.down}</span></button>
+      <div class="qa-b">
+        <div class="anslab">الإجابة</div>
+        <div class="ans">${mathHTML(q.a)}</div>
+        <div class="why"><span class="whylab">ليه؟ </span>${mathHTML(q.why)}</div>
+        ${q.at_sec != null ? `<button class="qa-hear" data-t="${q.at_sec}">اسمع الجزء: ${bidi(esc(chapterAtFor(l, q.at_sec)?.title || "اللي بيجاوب عليه"))}</button>` : ""}
+      </div>
+    </div>`;
+    }).join("");
+    return `<div class="qhead">
+      <div><h3>الأسئلة المتوقعة</h3><span class="sub">اضغط على السؤال تشوف الإجابة والسبب. الأسئلة دي متوقعة من المحاضرة نفسها.</span></div>
+      <span class="qcount" id="qcount">${seen.length} من ${qs.length}</span>
+    </div>
+    <div class="qbar"><i id="qfill" style="width:${qs.length ? Math.round((seen.length / qs.length) * 100) : 0}%"></i></div>
+    ${cards}
+    <button class="qall" id="qall">${seen.length === qs.length && qs.length ? "اقفل الكل" : "افتح الكل"}</button>`;
+  }
+  function termWhere(en) {
+    const chs = l.chapters?.[state.level] || [];
+    const k = (en || "").toLowerCase();
+    const i = chs.findIndex(c => (c.text || "").toLowerCase().includes(k) || (c.title || "").toLowerCase().includes(k));
+    return i >= 0 ? { i, t: chs[i].t, title: chs[i].title } : null;
+  }
+  function termsHTML() {
+    const terms = l.terms || [];
+    if (!terms.length) {
+      return `<div class="tempty"><b>المحاضرة دي مفيش فيها مصطلحات لسه</b><p>المصطلحات بتتجمّع من شرح المحاضرة نفسها. لما تكون موجودة هتلاقيها هنا: الكلمة بالإنجليزي، معناها بالمصري، والجزء اللي بتتشرح فيه.</p></div>`;
+    }
+    const chs = l.chapters?.[state.level] || [];
+    const cards = terms.map(t => {
+      const w = (t.part && t.t != null)
+        ? { i: t.part - 1, t: t.t, title: chs[t.part - 1]?.title || "" }
+        : termWhere(t.en);
+      return `<div class="tcard" data-en="${esc(t.en)}">
+        <b class="ten" dir="ltr">${esc(t.en)}</b>
+        <span class="tar">${esc(t.ar)}</span>
+        ${w ? `<button class="twhere" data-t="${w.t}"><span class="mono">${String(w.i + 1).padStart(2, "0")}</span><span>${bidi(esc(w.title))}</span><span class="mono">${fmt(w.t)}</span></button>` : ""}
+      </div>`;
+    }).join("");
+    return `<div class="qhead">
+      <div><h3>مصطلحات المحاضرة</h3><span class="sub">عندك ${(() => { const t = statCount(terms.length, ["مصطلح واحد", "مصطلحين", "مصطلحات", "مصطلحًا"]); return (t.num ? t.num + " " : "") + t.label; })()}، كل واحد بمعناه بالمصري والجزء اللي بيتشرح فيه. اضغط الجزء تسمعه من هناك.</span></div>
+    </div>
+    ${cards}`;
+  }
+
+  function tocHTML() {
+    const chs = l.chapters?.[l.levels ? l.lv : state.level] || [];
+    return chs.map((c, i) => `<button class="toc-row" data-t="${c.t}">
+      <span class="tt">${fmt(c.t)}</span>
+      <span class="tx">${bidi(esc(c.title))}</span>
+      <span class="tn">${String(i + 1).padStart(2, "0")}</span>
+    </button>`).join("");
+  }
+  function docHTML() {
+    const chs = l.chapters?.[l.levels ? l.lv : state.level] || [];
+    const rows = [];
+    chs.forEach(c => {
+      (c.beats || []).forEach(b => {
+        const sec = Math.floor(b.t);
+        const last = rows[rows.length - 1];
+        if (last && last.sec === sec) { last.texts.push(b.text); return; }
+        rows.push({ sec, t: b.t, texts: [b.text] });
+      });
+    });
+    return rows.map(r => `<button class="doc-row" data-t="${r.t}">
+      <span class="tt">${fmt(r.t)}</span>
+      <span class="tx">${r.texts.map(mathHTML).join(" ")}</span>
+    </button>`).join("");
+  }
+  function paintPanel() {
+    const toc = document.getElementById("toc");
+    const doc = document.getElementById("doc");
+    if (toc) toc.innerHTML = tocHTML();
+    if (doc) doc.innerHTML = docHTML();
+    const ts = document.getElementById("termsSec");
+    if (ts) ts.innerHTML = termsHTML();
+    const qa = document.getElementById("qaSec");
+    if (qa) qa.innerHTML = qaHTML();
+    bindSections();
+  }
+  function bindSections() {
+    document.querySelectorAll(".toc-row, .doc-row").forEach(el => el.addEventListener("click", e => {
+      e.stopPropagation();
+      seekTo(Number(el.dataset.t) + 0.05);
+      play();
+    }));
+    document.querySelectorAll(".twhere").forEach(b => b.addEventListener("click", () => {
+      seekTo(Number(b.dataset.t) + 0.05);
+      play();
+    }));
+    document.querySelectorAll(".qa-hear").forEach(b => b.addEventListener("click", e => {
+      e.stopPropagation();
+      goSeek(l.id, b.dataset.t);
+    }));
+    const qs = l.questions?.[l.levels ? l.lv : state.level] || [];
+    const countEl = document.getElementById("qcount");
+    const fillEl = document.getElementById("qfill");
+    const allBtn = document.getElementById("qall");
+    function sync() {
+      const seen = seenSet();
+      if (countEl) countEl.textContent = seen.length + " من " + qs.length;
+      if (fillEl) fillEl.style.width = (qs.length ? Math.round((seen.length / qs.length) * 100) : 0) + "%";
+      if (allBtn) allBtn.textContent = (qs.length && seen.length === qs.length) ? "اقفل الكل" : "افتح الكل";
+    }
+    document.querySelectorAll(".qa-h").forEach(h => h.addEventListener("click", () => {
+      const card = h.parentElement;
+      const i = Number(card.dataset.i);
+      card.classList.toggle("open");
+      const seen = seenSet();
+      const at = seen.indexOf(i);
+      if (card.classList.contains("open") && at < 0) seen.push(i);
+      if (!card.classList.contains("open") && at >= 0) seen.splice(at, 1);
+      save();
+      sync();
+    }));
+    if (allBtn) allBtn.addEventListener("click", () => {
+      const seen = seenSet();
+      const openAll = !(qs.length && seen.length === qs.length);
+      document.querySelectorAll(".qa").forEach(card => card.classList.toggle("open", openAll));
+      state.qaSeen[seenKey()] = openAll ? qs.map((_, i) => i) : [];
+      save();
+      sync();
+    });
+    sync();
+  }
+  function paintPanel_old() {
+    const p = document.getElementById("panel");
+    if (!p) return;
+    p.innerHTML = "";
+    if (tab === "video") {
+      paintChapters();
+      p.querySelectorAll(".chap-h, .beat").forEach(el => el.addEventListener("click", e => {
+        e.stopPropagation();
+        seekTo(Number(el.dataset.t) + 0.05);
+        play();
+      }));
+    }
+    if (tab === "terms") {
+      p.querySelectorAll(".twhere").forEach(b => b.addEventListener("click", () => {
+        const vt = document.querySelector('[data-tab="video"]');
+        if (vt) vt.click();
+        seekTo(Number(b.dataset.t) + 0.05);
+        play();
+      }));
+    }
+    if (tab === "qa") {
+      p.querySelectorAll(".qa-hear").forEach(b => b.addEventListener("click", e => {
+        e.stopPropagation();
+        goSeek(l.id, b.dataset.t);
+      }));
+      const qs = l.questions?.[l.levels ? l.lv : state.level] || [];
+      const countEl = document.getElementById("qcount");
+      const fillEl = document.getElementById("qfill");
+      const allBtn = document.getElementById("qall");
+      function sync() {
+        const seen = seenSet();
+        if (countEl) countEl.textContent = seen.length + " من " + qs.length;
+        if (fillEl) fillEl.style.width = (qs.length ? Math.round((seen.length / qs.length) * 100) : 0) + "%";
+        if (allBtn) allBtn.textContent = (qs.length && seen.length === qs.length) ? "اقفل الكل" : "افتح الكل";
+      }
+      p.querySelectorAll(".qa-h").forEach(h => h.addEventListener("click", () => {
+        const card = h.parentElement;
+        const i = Number(card.dataset.i);
+        card.classList.toggle("open");
+        const seen = seenSet();
+        const at = seen.indexOf(i);
+        if (card.classList.contains("open") && at < 0) seen.push(i);
+        if (!card.classList.contains("open") && at >= 0) seen.splice(at, 1);
+        save();
+        sync();
+      }));
+      if (allBtn) allBtn.addEventListener("click", () => {
+        const seen = seenSet();
+        const openAll = !(qs.length && seen.length === qs.length);
+        p.querySelectorAll(".qa").forEach(card => card.classList.toggle("open", openAll));
+        state.qaSeen[seenKey()] = openAll ? qs.map((_, i) => i) : [];
+        save();
+        sync();
+      });
+      sync();
+    }
+  }
+
+  function play() {
+    const p = vid.play();
+    if (p && p.catch) p.catch(() => {});
+    stage.classList.add("playing");
+    pp.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><rect x="7" y="5.5" width="3.6" height="13" rx="1"/><rect x="13.4" y="5.5" width="3.6" height="13" rx="1"/></svg>';
+  }
+  function pause() {
+    vid.pause();
+    stage.classList.remove("playing");
+    pp.innerHTML = IC.play;
+  }
+  const rail = document.getElementById("rail");
+  let railAt = -1;
+  function paintRail() {
+    if (!rail) return;
+    const chs = l.chapters?.[state.level] || [];
+    let ai = 0;
+    chs.forEach((c, i) => { if ((vid.currentTime || 0) >= c.t) ai = i; });
+    if (ai === railAt) return;
+    railAt = ai;
+    [...rail.children].forEach((el, i) => {
+      el.classList.toggle("on", i === ai);
+      el.classList.toggle("done", i < ai);
+    });
+    const act = rail.children[ai];
+    if (act) act.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }
+  if (rail) {
+    rail.querySelectorAll(".rpill").forEach(el => el.addEventListener("click", () => {
+      seekTo(Number(el.dataset.t) + 0.05);
+      play();
+    }));
+  }
+  const skipBtn = document.getElementById("skip");
+  if (skipBtn) skipBtn.addEventListener("click", () => {
+    const chs = l.chapters?.[state.level] || [];
+    const cur = vid.currentTime || 0;
+    const nxt = chs.find(c => c.t > cur + 0.6);
+    if (nxt) { seekTo(nxt.t + 0.05); play(); }
+  });
+  const finishCard = document.getElementById("finish");
+  vid.addEventListener("ended", () => {
+    stage.classList.remove("playing");
+    if (vtick) { clearTimeout(vtickTimer); vtick.classList.remove("on"); }
+    if (finishCard) {
+      finishCard.hidden = false;
+      setTimeout(() => finishCard.scrollIntoView({ block: "nearest", behavior: "smooth" }), 250);
+    }
+  });
+  if (finishCard) {
+    const fq = document.getElementById("finishQa");
+    const fa = document.getElementById("finishAgain");
+    if (fq) fq.addEventListener("click", () => { location.hash = "#/q/" + l.id; });
+    if (fa) fa.addEventListener("click", () => { seekTo(0); play(); finishCard.scrollIntoView({ block: "start", behavior: "smooth" }); });
+    const ffs = document.getElementById("finishFs");
+    if (ffs) ffs.addEventListener("click", () => fsEnter());
+  }
+  paintRail();
+
+  /* ---- fullscreen stage: tap the video, tap again to come back ---- */
+  let fsOn = false;
+  const stageHome = stage.parentElement;
+  let stageAnchor = stage.nextElementSibling;
+  function fsEnter() {
+    if (fsOn) return;
+    fsOn = true;
+    stageAnchor = stage.nextElementSibling;
+    document.body.appendChild(stage); // outside any transformed ancestor, so fixed = viewport
+    stage.classList.add("fs");
+    document.documentElement.classList.add("fs-lock");
+    try { if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {}); } catch (e) {}
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } catch (e) {}
+    try { history.pushState({ fs: 1 }, ""); } catch (e) {}
+  }
+  function fsExit() {
+    if (!fsOn) return;
+    fsOn = false;
+    stage.classList.remove("fs");
+    if (stageHome && stage.parentElement !== stageHome) stageHome.insertBefore(stage, stageAnchor);
+    document.documentElement.classList.remove("fs-lock");
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  }
+  window.addEventListener("popstate", () => fsExit());
+  vid.addEventListener("click", () => { if (fsOn) fsExit(); else fsEnter(); });
+  const fspp = document.getElementById("fspp");
+  const fstime = document.getElementById("fstime");
+  const fsExitBtn = document.getElementById("fsexit");
+  if (fspp) fspp.addEventListener("click", e => { e.stopPropagation(); vid.paused ? play() : pause(); });
+  if (fsExitBtn) fsExitBtn.addEventListener("click", e => { e.stopPropagation(); fsExit(); });
+  const endfs = document.getElementById("endfs");
+
+
+  /* ---- in-video ticker: part title + the English term in it ---- */
+  const vtick = document.getElementById("vtick");
+  let vtickAt = -1, vtickTimer = null;
+  function latinTerm(txt) {
+    const m = (txt || "").match(/[A-Za-z][A-Za-z0-9 \-\/]{2,26}/);
+    return m ? m[0].trim().replace(/[\s\-\/\.]+$/, "") : "";
+  }
+  function paintTick() {
+    if (!vtick) return;
+    const chs = l.chapters?.[state.level] || [];
+    let ai = 0;
+    chs.forEach((c, i) => { if ((vid.currentTime || 0) >= c.t) ai = i; });
+    if (ai === vtickAt) return;
+    vtickAt = ai;
+    const c = chs[ai];
+    if (!c) return;
+    const own = (l.terms || []).find(t => t.part === ai + 1);
+    const term = own ? own.en : latinTerm(c.text);
+    vtick.dataset.term = term || "";
+    vtick.innerHTML = `<span class="vt-n">${String(ai + 1).padStart(2, "0")}</span><span class="vt-t">${bidi(esc(c.title))}</span>${term ? `<span class="vt-e" dir="ltr">${esc(term)}</span><span class="vt-go">المصطلح</span>` : ""}`;
+    vtick.classList.add("on");
+    clearTimeout(vtickTimer);
+    vtickTimer = setTimeout(() => vtick.classList.remove("on"), 4200);
+  }
+  paintTick();
+  if (vtick) vtick.addEventListener("click", e => {
+    e.stopPropagation();
+    const want = (vtick.dataset.term || "").toLowerCase();
+    const tt = document.querySelector('[data-tab="terms"]');
+    if (!tt) return;
+    tt.click();
+    if (!want) return;
+    // the tab switch re-renders the panel, so wait for the cards to exist
+    let tries = 0;
+    const mark = () => {
+      const cards = [...document.querySelectorAll(".tcard")];
+      if (!cards.length && tries++ < 8) return setTimeout(mark, 90);
+      const card = cards.find(c => (c.dataset.en || "").toLowerCase() === want)
+        || cards.find(c => want.includes((c.dataset.en || "").toLowerCase()))
+        || cards.find(c => (c.dataset.en || "").toLowerCase().includes(want));
+      if (!card) return;
+      card.classList.add("hit");
+      card.scrollIntoView({ block: "center", behavior: "smooth" });
+      setTimeout(() => card.classList.remove("hit"), 2800);
+    };
+    setTimeout(mark, 60);
+  });
+
+  const bp = document.getElementById("bigplay");
+  if (bp) bp.addEventListener("click", play);
+  pp.addEventListener("click", () => (vid.paused ? play() : pause()));
+  vid.addEventListener("play", () => { stage.classList.add("playing"); });
+  vid.addEventListener("pause", () => { stage.classList.remove("playing"); pp.innerHTML = IC.play; });
+  vid.addEventListener("timeupdate", () => {
+    const d = vid.duration || dur(l);
+    const p = Math.min(1, vid.currentTime / d);
+    if (fill) fill.style.width = (p * 100) + "%";
+    if (time) time.textContent = fmt(vid.currentTime) + " / " + fmt(d);
+    if (tab === "video") paintChapters();
+    paintRail();
+    paintTick();
+    if (fstime) fstime.textContent = fmt(vid.currentTime) + " / " + fmt(d);
+    const chs = l.chapters?.[state.level] || [];
+    let ai = 0;
+    chs.forEach((c, i) => { if ((vid.currentTime || 0) >= c.t) ai = i; });
+    const numEl = document.getElementById("nowchapNum"), ttlEl = document.getElementById("nowchapTitle");
+    if (numEl && chs[ai]) numEl.textContent = String(ai + 1).padStart(2, "0");
+    if (ttlEl && chs[ai]) ttlEl.textContent = chs[ai].title;
+    state.progress = state.progress || {};
+    state.progress[pk(l)] = p;
+    if (Math.floor(vid.currentTime) % 5 === 0) save();
+  });
+  vid.addEventListener("progress", () => {
+    if (!vid.buffered.length) return;
+    const d = vid.duration || 1;
+    if (buf) buf.style.width = (vid.buffered.end(vid.buffered.length - 1) / d * 100) + "%";
+  });
+  document.getElementById("scrub").addEventListener("click", e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = 1 - (e.clientX - r.left) / r.width; // RTL: progress grows right-to-left
+    seekTo(Math.max(0, Math.min(1, x)) * (vid.duration || dur(l)));
+  });
+  rateBtn.addEventListener("click", () => {
+    ri = (ri + 1) % rates.length;
+    vid.playbackRate = rates[ri];
+    rateBtn.textContent = rates[ri] + "×";
+  });
+
+  document.querySelectorAll("#lvlSwitch [data-lv]").forEach(b => b.addEventListener("click", () => {
+    const nv = Number(b.dataset.lv);
+    if (!l.levels || !l.levels[nv] || nv === l.lv) return;
+    applyLevel(l, nv);
+    save();
+    if (typeof document.startViewTransition === "function") document.startViewTransition(route);
+    else route();
+  }));
+  document.querySelectorAll("#lvlSeg [data-level]").forEach(b => b.addEventListener("click", () => {
+    const nv = Number(b.dataset.level);
+    if (nv === state.level) return;
+    state.level = nv;
+    save();
+    document.querySelectorAll("#lvlSeg [data-level]").forEach(x => x.classList.toggle("on", x === b));
+    const hint = document.getElementById("lvlHint");
+    if (hint) hint.textContent = nv === 12 ? "شرح مبسّط — أهدى وأبسط" : "شرح كامل — بالمصطلحات";
+    const p = document.getElementById("panel");
+    if (p) { p.style.opacity = ".25"; }
+    setTimeout(() => { paintPanel(); if (p) p.style.opacity = "1"; }, 420);
+  }));
+  function drawTicks() {
+    const d = vid.duration || dur(l);
+    const track = document.querySelector(".scrub .track");
+    if (!track || !d) return;
+    track.querySelectorAll(".ctick").forEach(t => t.remove());
+    (l.chapters?.[state.level] || []).forEach(c => {
+      const s = document.createElement("span");
+      s.className = "ctick";
+      s.style.right = ((c.t / d) * 100) + "%";
+      track.appendChild(s);
+    });
+  }
+  vid.addEventListener("loadedmetadata", drawTicks, { once: true });
+  drawTicks();
+
+  paintPanel();
+  if (state.progress[pk(l)] > 0.02) {
+    vid.addEventListener("loadedmetadata", () => seekTo(state.progress[pk(l)] * (vid.duration || dur(l))), { once: true });
+  }
+}
+
+/* which chapter holds a given second - shared by the player, the questions tab and the quiz */
+function chapterAtFor(l, t) {
+  const chs = l.chapters?.[18] || [];
+  let hit = null;
+  chs.forEach(c => { if (Number(t) >= c.t - 0.5) hit = c; });
+  return hit;
+}
+
+/* ---------------- quiz: اختبر نفسك ---------------- */
+function quizStore() { state.quiz = state.quiz || {}; return state.quiz; }
+function quizResult(l) {
+  const r = quizStore()[pk(l) + "-" + (l.levels ? l.lv : state.level)];
+  return r && r.total ? r : null;
+}
+
+function viewQuiz(id) {
+  const l = byId(id);
+  if (!l || statusOf(l) !== "ready") { location.hash = "#/"; return ""; }
+  const qs = l.questions?.[l.levels ? l.lv : state.level] || [];
+  const head = `<div class="cine-head">
+      <a class="iconbtn" href="#/l/${l.id}">${IC.back}</a>
+      <span class="qz-kicker">اختبر نفسك</span>
+      <span style="width:38px"></span>
+    </div>`;
+  if (!qs.length) {
+    return `<div class="cine">${head}<div class="qz-empty">
+      <b>المحاضرة دي مفيش فيها أسئلة لسه</b>
+      <p>الأسئلة المتوقعة بتتطلع من المحاضرة نفسها، وبتتغير مع مستوى الشرح.</p>
+      <a class="qz-back" href="#/l/${l.id}">ارجع للشرح</a>
+    </div></div>`;
+  }
+  return `<div class="cine">${head}
+    <div class="qz" id="qz">
+      <div class="qz-head"><span class="qz-lec">${esc(l.title)}</span><span class="qz-n" id="qzN"></span></div>
+      <div class="qz-bar"><i id="qzFill" style="width:0%"></i></div>
+      <div class="qz-body" id="qzBody"></div>
+    </div>
+  </div>`;
+}
+
+function afterQuiz(id) {
+  const l = byId(id);
+  if (!l) return;
+  const qs = l.questions?.[l.levels ? l.lv : state.level] || [];
+  const body = document.getElementById("qzBody");
+  if (!body) return;
+  const nEl = document.getElementById("qzN");
+  const fill = document.getElementById("qzFill");
+  const n = qs.length;
+  let idx = 0;
+  const marks = [];
+  const pad = v => String(v).padStart(2, "0");
+  const swap = () => { body.classList.remove("in"); void body.offsetWidth; body.classList.add("in"); };
+
+  function paint() {
+    if (idx >= n) { done(); return; }
+    nEl.textContent = "سؤال " + (idx + 1) + " من " + n;
+    fill.style.width = Math.round((idx / n) * 100) + "%";
+    const q = qs[idx];
+    body.innerHTML = `<div class="qz-card">
+      <div class="qz-q">${mathHTML(q.q)}</div>
+      <button class="qz-reveal" id="qzReveal">شوف الإجابة</button>
+      <div class="qz-a" id="qzA" hidden>
+        <div class="anslab">الإجابة</div>
+        <div class="ans">${mathHTML(q.a)}</div>
+        <div class="why"><span class="whylab">ليه؟ </span>${mathHTML(q.why)}</div>
+        ${q.at_sec != null ? (() => { const c = chapterAtFor(l, q.at_sec); const chs = l.chapters?.[l.levels ? l.lv : state.level] || []; const i = chs.indexOf(c); return `<button class="qz-hear" data-t="${q.at_sec}"><span class="mono">${i >= 0 ? String(i + 1).padStart(2, "0") : ""}</span><span>${bidi(esc(c?.title || "اللي بيجاوب عليه"))}</span><span class="mono">${fmt(q.at_sec)}</span></button>`; })() : ""}
+        <div class="qz-grade">
+          <span class="qz-glab">جبتها؟</span>
+          <button class="qz-ok" data-ok="1">صح</button>
+          <button class="qz-no" data-ok="0">لأ</button>
+        </div>
+      </div>
+    </div>`;
+    swap();
+    document.getElementById("qzReveal").addEventListener("click", e => {
+      const a = document.getElementById("qzA");
+      a.hidden = false;
+      e.currentTarget.style.display = "none";
+      a.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+    const hear = body.querySelector(".qz-hear");
+    if (hear) hear.addEventListener("click", () => goSeek(l.id, hear.dataset.t));
+    body.querySelectorAll(".qz-grade button").forEach(b => b.addEventListener("click", () => {
+      marks[idx] = b.dataset.ok === "1";
+      idx++;
+      paint();
+    }));
+  }
+
+  function done() {
+    const ok = marks.filter(Boolean).length;
+    quizStore()[l.id + "-" + state.level] = { ok, total: n, at: new Date().toISOString() };
+    save();
+    nEl.textContent = "النتيجة";
+    fill.style.width = "100%";
+    const line = ok === n
+      ? "كلهم صح. المحاضرة دي معاك."
+      : ok >= Math.ceil(n * 0.7)
+        ? "كويس. راجع اللي غلطت فيه تحت."
+        : "محتاج ترجع للشرح تاني. الأسئلة اللي غلطت فيها تحت.";
+    const rows = qs.map((q, i) => `<div class="qz-row ${marks[i] ? "ok" : "no"}">
+        <span class="n">${pad(i + 1)}</span>
+        <span class="t">${mathHTML(q.q)}</span>
+        ${q.at_sec != null ? `<button class="qz-rev" data-t="${q.at_sec}">راجع · ${fmt(q.at_sec)}</button>` : ""}
+        <span class="m">${marks[i] ? IC.tick : "&#10005;"}</span>
+      </div>`).join("");
+    body.innerHTML = `<div class="qz-done">
+      <div class="qz-score"><b>${ok}</b><span>من ${n}</span></div>
+      <p class="qz-line">${line}</p>
+      <div class="qz-rows">${rows}</div>
+      <div class="qz-acts">
+        <button id="qzAgain">اختبر تاني</button>
+        <a href="#/l/${l.id}">ارجع للمحاضرة</a>
+      </div>
+    </div>`;
+    swap();
+    body.querySelectorAll(".qz-rev").forEach(b => b.addEventListener("click", () => goSeek(l.id, b.dataset.t)));
+    document.getElementById("qzAgain").addEventListener("click", () => { idx = 0; marks.length = 0; paint(); });
+  }
+
+  paint();
+}
+
+/* فهم — core: state, router, home, subject */
+
+const LS = "fahm.state.v2";
+
+const IC = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  playBig: '<svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="20" height="20"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="18" height="18"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="16" height="16"><path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 016.5 18H19v3H6.5"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c1.2-3.6 4-5.3 7.2-5.3S18 16.4 19.2 20" stroke-linecap="round"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3.5A2.5 2.5 0 006.5 21h11a2.5 2.5 0 002.5-2.5V15" stroke-linecap="round"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></svg>',
+  tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" width="10" height="10"><path d="M5 12.5l4.5 4.5L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  chevL: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="16" height="16"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* Every lecture the app shows comes from a lecture.json embedded at build time
+   (window.__LECTURES). No lecture content lives in the app code. */
+const POSTER_BY_VIDEO = { "pagerank-720.mp4": "C", "os-scheduling.mp4": "A" };
+function subjectIdFromName(name) {
+  const n = String(name || "").trim().toLowerCase();
+  const pool = (window.__SUBJECTS || SEED.subjects || []);
+  const hit = pool.find(x => x.name.toLowerCase() === n || (x.ar || "") === String(name || "").trim() || (x.code || "").toLowerCase() === n);
+  return hit ? hit.id : "subj-" + n.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/* one lecture, two depths: variants share a group_id and are shown as one entry */
+function makeGroup(vs) {
+  const levels = {};
+  vs.forEach(v => { levels[v.lvl === 12 ? 12 : 18] = v; });
+  const base = levels[18] || levels[12];
+  const g = Object.assign({}, base);
+  g.levels = levels;
+  g.group = base.group;
+  g.lv = (state && state.lvPick && state.lvPick[g.group]) || (levels[18] ? 18 : 12);
+  return g;
+}
+function applyLevel(g, lv) {
+  if (!g || !g.levels || !g.levels[lv]) return g;
+  const keep = g.levels;
+  Object.assign(g, g.levels[lv]);
+  g.levels = keep;
+  g.lv = lv;
+  if (state.lvPick) state.lvPick[g.group] = lv;
+  return g;
+}
+function regroup(list) {
+  const singles = [], groups = {};
+  list.forEach(l => {
+    if (!l) return;
+    if (!l.group) { singles.push(l); return; }
+    (groups[l.group] = groups[l.group] || []).push(l);
+  });
+  const out = singles.slice();
+  Object.keys(groups).forEach(k => {
+    const vs = groups[k];
+    out.push(vs.length > 1 ? makeGroup(vs) : vs[0]);
+  });
+  return out;
+}
+/* progress and quiz scores belong to a variant, because the content differs */
+function pk(l) { return l && l.levels ? l.id + ":" + l.lv : (l ? l.id : ""); }
+
+function lecFromFile(j) {
+  const meta = j.meta || {};
+  const parts = (j.parts || []).map(p => ({ ...p }));
+  const beatsOf = pid => (parts.find(p => p.id === pid) || {}).beats || [];
+  const chapters = (j.chapters || []).map(c => {
+    const chParts = parts.filter(p => (c.part_ids || []).includes(p.id));
+    const beats = chParts.reduce((acc, p) => acc.concat((p.beats || []).map(b => ({ t: b.start_sec, text: b.text }))), []);
+    const summaries = chParts.map(p => p.summary).filter(Boolean);
+    return {
+      t: c.start_sec,
+      title: c.title,
+      part_ids: c.part_ids || [],
+      beats,
+      text: summaries.length ? summaries.join(" ") : ""
+    };
+  });
+  const questions = (j.questions || []).map(q => ({
+    q: q.question, a: q.answer, why: q.reason,
+    part_ids: q.part_ids || null, at_sec: q.at_sec == null ? null : q.at_sec
+  }));
+  const partIndex = pid => { const k = parts.findIndex(p => p.id === pid); return k >= 0 ? k + 1 : null; };
+  const terms = (j.terms || []).map(t => ({
+    en: t.term, ar: t.definition_ar || "", def: t.definition || "",
+    part: partIndex(t.part_id), t: t.at_sec == null ? null : t.at_sec
+  }));
+  const slug = String(meta.title || "lecture").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return {
+    id: meta.id ? String(meta.id) : "lec-" + (slug || "lecture"),
+    subjectId: subjectIdFromName(meta.subject),
+    title: meta.title || "محاضرة",
+    ar: "",
+    status: "ready",
+    placeholder: false,
+    source: { name: meta.source || "", kind: "pipeline", pages: 0 },
+    video: { src: meta.video, poster: POSTER_BY_VIDEO[meta.video] || "A", duration: meta.duration_sec || 0 },
+    chapters: { 18: chapters, 12: chapters },
+    questions: { 18: questions, 12: questions },
+    terms,
+    parts,
+    group: meta.group_id ? String(meta.group_id) : null,
+    lvl: meta.level === 12 ? 12 : meta.level === 18 ? 18 : null,
+    lvlLabel: String(meta.level_label_ar || "").trim() || null,
+    single: true,
+    createdAt: meta.generated_by || ""
+  };
+}
+
+let state = load();
+
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LS) || "null");
+    if (raw && raw.lectures) return raw;
+  } catch (e) {}
+  const files = window.__LECTURES || [];
+  const subjects = SEED.subjects.map(s => ({ ...s }));
+  window.__SUBJECTS = subjects;
+  files.forEach(j => {
+    const name = String((j.meta || {}).subject || "").trim();
+    if (!name) return;
+    if (subjects.some(s => s.name.toLowerCase() === name.toLowerCase())) return;
+    const id = "subj-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    subjects.push({ id, name, ar: name, code: "" });
+  });
+  return {
+    level: 18,
+    subjects,
+    lectures: regroup(files.map(lecFromFile)),
+    progress: {},
+    quiz: {},
+    lvPick: {},
+    seen: false
+  };
+}
+function save() {
+  try {
+    /* lectures added on this device keep their files in IndexedDB, not in localStorage:
+       a blob url dies with the page, so only the bundled ones are written here */
+    const copy = Object.assign({}, state, { lectures: state.lectures.filter(l => !l.local) });
+    localStorage.setItem(LS, JSON.stringify(copy));
+  } catch (e) {}
+}
+function fmt(s) {
+  /* floor, never round up: a duration is the time already passed */
+  s = Math.max(0, Math.floor(s || 0));
+  const m = Math.floor(s / 60), r = s % 60;
+  return m + ":" + String(r).padStart(2, "0");
+}
+function posterForLec(l){ const k = l && l.video && l.video.src; return (window.__POSTERS && window.__POSTERS[k]) || posterSrc(posterOf(l)); }
+function posterSrc(p){ return window.__POSTER || ""; }
+function bidi(str) {
+  return String(str).replace(/[A-Za-z0-9][A-Za-z0-9 .,+\-=()\/:'\u2019\u00d7%]*/g, function (m) {
+    var trail = m.match(/\s+$/); trail = trail ? trail[0] : "";
+    return "\u2068" + m.slice(0, m.length - trail.length) + "\u2069" + trail;
+  });
+}
+function escRaw(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+/* Arabic sentence stays intact; every number run is isolated, and a calculation goes on its own
+   left-to-right line so it never reorders or reads backwards. */
+/* Arabic sentence with English technical terms: each latin run is isolated so it neither
+   reorders the sentence nor steals its punctuation. */
+function arChunk(t) {
+  const s = escRaw(t).replace(/[A-Za-z][A-Za-z0-9\u2019'\u2019\-]*(?:[ \u00a0]+[A-Za-z][A-Za-z0-9\u2019'\u2019\-]*)*/g,
+    m => m.length <= 28 ? '<span class="ltr" dir="ltr">' + m + '</span>' : '\u2068' + m + '\u2069');
+  /* a term and the punctuation that follows it are one unit: no break, no orphan mark */
+  return s.replace(/(<\/span>|\u2069)([\u061f?!.,\u060c:])/g, '$1\u2060$2');
+}
+function mathHTML(text) {
+  const s = String(text == null ? "" : text);
+  const re = /[0-9][0-9A-Za-z\s.,+\-\u2212\u00d7\u00f7*\/=()%]*[0-9)%.]/g;
+  const parts = [];
+  let last = 0, m;
+  while ((m = re.exec(s)) !== null) {
+    if (m.index > last) parts.push({ t: "ar", v: s.slice(last, m.index) });
+    const raw = m[0];
+    parts.push({ t: "math", v: raw.trim(), eq: /[=+\u00d7\u00f7]/.test(raw) && raw.trim().length > 3 });
+    last = m.index + raw.length;
+  }
+  if (last < s.length) parts.push({ t: "ar", v: s.slice(last) });
+
+  let out = "";
+  parts.forEach((p, i) => {
+    if (p.t === "math") {
+      out += p.eq
+        ? `<b class="eq" dir="ltr">${escRaw(p.v)}</b>`
+        : `<bdi dir="ltr">${escRaw(p.v)}</bdi>`;
+      return;
+    }
+    const txt = p.v.replace(/\s+$/, "");
+    const nxt = parts[i + 1];
+    const bare = txt.replace(/[\u060c,:\s]/g, "");
+    const shortConnector = bare.length <= 14 && !/[.:]/.test(txt) && nxt && nxt.t === "math" && nxt.eq;
+    out += shortConnector
+      ? `<span class="eqlab">${escRaw(txt.replace(/^[\u060c,\s]+/, ""))}</span>`
+      : arChunk(p.v);
+  });
+  return out;
+}
+function statCount(n, forms) {
+  if (n === 0) return { num: "0", label: forms[2] };
+  if (n === 1) return { num: "", label: forms[0] };
+  if (n === 2) return { num: "", label: forms[1] };
+  const t = n % 100;
+  if (t >= 3 && t <= 10) return { num: String(n), label: forms[2] };
+  return { num: String(n), label: forms[3] };
+}
+function plural(n, forms) {
+  if (n === 1) return forms[0];
+  if (n === 2) return forms[1];
+  const t = n % 100;
+  if (t >= 3 && t <= 10) return n + " " + forms[2];
+  return n + " " + forms[3];
+}
+function attachContent(id, payload) {
+  const l = byId(id);
+  if (!l || !payload) return false;
+  if (payload.video) l.video = payload.video;
+  if (payload.chapters) l.chapters = payload.chapters;
+  if (payload.questions) l.questions = payload.questions;
+  if (payload.terms) l.terms = payload.terms;
+  if (payload.source) l.source = payload.source;
+  l.placeholder = false;
+  l.status = "ready";
+  l.progress = 100;
+  save();
+  if (location.hash.indexOf("#/l/" + l.id) === 0 || location.hash.indexOf("#/gen/" + l.id) === 0) route();
+  return true;
+}
+function esc(t) { return bidi(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function byId(id) { return state.lectures.find(l => l.id === id); }
+/* a question knows the second it is answered in the lecture; tapping it opens the player there */
+function goSeek(lecId, t) {
+  window.__SEEK = { id: lecId, t: Number(t) || 0 };
+  location.hash = "#/l/" + lecId;
+}
+function dur(l) { return (l && (l.video?.duration || l.secs)) || 0; }
+function statusOf(l) { return (l && (l.status || l.state)) || "queued"; }
+function vSrc(l) { return (l && (l.video?.src || l.media)) || ""; }
+function posterOf(l) { return (l && (l.video?.poster || l.poster)) || "A"; }
+function subjById(id) { return state.subjects.find(s => s.id === id); }
+function nextLec(l) {
+  if (!l) return null;
+  const ls = lecturesOf(l.subjectId).filter(x => statusOf(x) === "ready");
+  const i = ls.findIndex(x => x.id === l.id);
+  return i >= 0 && ls[i + 1] ? ls[i + 1] : null;
+}
+function lecturesOf(sid) { return state.lectures.filter(l => l.subjectId === sid); }
+function readyCount(sid) { return lecturesOf(sid).filter(l => statusOf(l) === "ready").length; }
+function allReady() { return state.lectures.filter(l => statusOf(l) === "ready"); }
+function levelLabel(lv) { return lv === 12 ? "شرح مبسّط" : "شرح كامل"; }
+function todayLabel() {
+  try {
+    return new Date().toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" });
+  } catch (e) {
+    const d = new Date();
+    return d.getDate() + "/" + (d.getMonth() + 1);
+  }
+}
+
+/* ---------- shared chrome ---------- */
+function topbar() {
+  return `<div class="topbar">
+    <div class="brand"><b>فهم</b><span>FAHM</span></div>
+    <div class="avatar">S</div>
+  </div>`;
+}
+function nav(active) {
+  return `<nav class="nav">
+    <a href="#/" class="${active === "home" ? "on" : ""}">${IC.grid}<span>موادي</span></a>
+    <button class="add" data-open-sheet aria-label="محاضرة جديدة">${IC.plus}</button>
+    <a href="#/me" class="${active === "me" ? "on" : ""}">${IC.user}<span>حسابي</span></a>
+  </nav>`;
+}
+
+/* ---------- home ---------- */
+function resumeStrip() {
+  const open = state.lectures.filter(l => statusOf(l) === "ready" && (state.progress[pk(l)] || 0) > 0.02 && (state.progress[pk(l)] || 0) < 0.97);
+  if (!open.length) return "";
+  const l = open.slice(-1)[0];
+  const p = state.progress[pk(l)] || 0;
+  return `<a class="resume" href="#/l/${l.id}">
+    <span class="resume-k">كمّل من هنا</span>
+    <span class="resume-t">${esc(l.title)}</span>
+    <span class="resume-m">وقفت عند ${fmt(Math.round(p * dur(l)))} من ${fmt(dur(l))}</span>
+    <span class="resume-go">${IC.play}</span>
+    <span class="resume-bar"><i style="width:${Math.round(p * 100)}%"></i></span>
+  </a>`;
+}
+
+function emptyHome() {
+  return `<div class="empty">
+    <span class="mono">من هنا</span>
+    <b>لسه مفيش محاضرات</b>
+    <p>اختار ملف المحاضرة والفيديو بتاعها، وبتتضاف على جهازك بفصولها وأسئلتها. كل مادة بتتجمع لوحدها.</p>
+    <button class="empty-cta" data-open-sheet>${IC.upload} ارفع أول محاضرة</button>
+  </div>`;
+}
+function emptySubject() {
+  return `<button class="door" data-open-sheet style="margin-top:16px">
+      <span class="mono">أول محاضرة في المادة دي</span>
+      <b>ارفع محاضرة، وخد الشرح</b>
+      <small>ملف المحاضرة والفيديو بتاعها، وبتتضاف بفصولها وأسئلتها ومصطلحاتها زي ما هي في الملف.</small>
+      <span class="go">${IC.upload} ارفع المحاضرة</span>
+    </button>
+    <div class="promise">
+      <div class="pl"><span class="mono">01</span><div><b>شرح، مش تلخيص</b><span>بيبدأ من الفكرة ومثال من الحياة، وبعدين المصطلح الإنجليزي.</span></div></div>
+      <div class="pl"><span class="mono">02</span><div><b>أسئلة متوقعة</b><span>كل سؤال بإجابته، وليه هو متوقع من المحاضرة دي.</span></div></div>
+      <div class="pl"><span class="mono">03</span><div><b>درجتين لنفس المحاضرة</b><span>شرح كامل أو شرح مبسّط، لنفس المحاضرة.</span></div></div>
+    </div>`;
+}
+
+function viewHome() {
+  const ready = allReady();
+  const subs = state.subjects.filter(s => lecturesOf(s.id).length);
+  const rows = [];
+  subs.forEach(sub => {
+    const ls = lecturesOf(sub.id);
+    if (!ls.length) return;
+    rows.push(`<div class="ix-sub"><span class="ix-sub-n">${esc(sub.name)}</span><span class="ix-sub-c">${plural(ls.length, ["محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة"])}</span></div>`);
+    ls.forEach((l, i) => {
+      const pr = state.progress[pk(l)] || 0;
+      const pct = Math.round(pr * 100);
+      const here = pr > 0.02 && pr < 0.97;
+      const st = statusOf(l);
+      const stateWord = st === "ready" ? "جاهزة" : st === "working" ? "بتتجهز" : st === "failed" ? "وقفت" : "في الطابور";
+      rows.push(`<a class="ix-row ${st}" href="${st === "ready" ? `#/l/${l.id}` : `#/l/${l.id}`}">
+        <span class="ix-state ${st}">${stateWord}</span>
+        <span class="ix-main">
+          <span class="ix-t">${esc(l.title)}</span>
+          <span class="ix-m">${fmt(dur(l))} · ${plural((l.chapters?.[l.levels ? l.lv : 18] || []).length, ["جزء واحد", "جزئين", "أجزاء", "جزء"])}${(l.questions?.[l.levels ? l.lv : 18] || []).length ? ` · ${plural((l.questions?.[l.levels ? l.lv : 18] || []).length, ["سؤال متوقع", "سؤالين متوقعين", "أسئلة متوقعة", "سؤال متوقع"])}` : ""}</span>
+          ${here ? `<span class="ix-here">وقفت عند ${fmt(Math.round(pr * dur(l)))}</span>` : ""}
+        </span>
+        <span class="ix-n">${String(i + 1).padStart(2, "0")}</span>
+      </a>`);
+    });
+  });
+
+  return `<div class="screen ix">
+    <div class="ix-top">
+      <b class="ix-brand">فهم</b>
+      <div class="ix-acts">
+        <a class="ix-act" href="#/me">حسابي</a>
+        <button class="ix-act ix-add" data-open-sheet>+ محاضرة</button>
+      </div>
+    </div>
+    ${rows.length ? `<div class="ix-list">${rows.join("")}</div>`
+      : `<div class="ix-empty"><b>مفيش محاضرات لسه</b><p>أضف محاضرة من ملفها، وهتلاقيها هنا في اللستة.</p><button class="ix-act ix-add" data-open-sheet>+ محاضرة</button></div>`}
+  </div>`;
+}
+
+function lecRow(l, i) {
+  const idx = String(i + 1).padStart(2, "0");
+  const st = statusOf(l);
+  const stateIcon = st === "ready" ? IC.play
+    : st === "working" ? '<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="15" height="15"><path d="M12 3a9 9 0 019 9" stroke-linecap="round"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="14" height="14"><circle cx="12" cy="12" r="7.5"/><path d="M12 8v4.2l2.6 1.6" stroke-linecap="round"/></svg>';
+  const href = st === "ready" ? `#/l/${l.id}` : st === "working" ? `#/gen/${l.id}?resume=1` : null;
+  const tag = href ? "a" : "div";
+  const pr = state.progress[pk(l)] || 0;
+  const qr = st === "ready" ? quizResult(l) : null;
+  const partial = st === "ready" && pr > 0.02 && pr < 0.97;
+  const chips = st === "ready"
+    ? `<span class="chip green">${l.questions?.[state.level]?.length || 0} أسئلة</span>${partial ? `<span class="chip amber">كمّل · ${fmt(Math.round(pr * dur(l)))}</span>` : `<span class="chip">${levelLabel(state.level)}</span>`}${qr ? `<span class="chip ${qr.ok === qr.total ? "green" : "amber"}">الاختبار · ${qr.ok} من ${qr.total}</span>` : ""}`
+      
+    : st === "working"
+      ? `<span class="chip amber">بيتعمل · ${l.progress || 40}%</span><span class="chip">${esc(l.step || "بنسجل الصوت")}</span>`
+      : `<span class="chip">في الطابور</span>`;
+  return `<${tag} class="lec spine-${st}" ${href ? `href="${href}"` : ""}>
+    <span class="lec-thumb ${st}">${st === "ready" ? `<img src="${posterForLec(l)}" alt=""><span class="lec-dur">${fmt(dur(l))}</span>` : `<span class="lec-idx">${idx}</span>`}</span>
+    <span class="lec-main">
+      <span class="lec-title">${esc(l.title)}</span>
+      <span class="lec-ar">${esc(l.ar || "")}</span>
+      <span class="lec-chips">${chips}</span>
+      ${partial ? `<span class="lec-prog"><i style="width:${Math.round(pr * 100)}%"></i></span>` : ""}
+    </span>
+    <span class="lec-state ${st}">${stateIcon}</span>
+  </${tag}>`;
+}
+
+/* ---------- account ---------- */
+function viewMe() {
+  return `<div class="screen">
+    ${topbar()}
+    <div class="hello"><span class="mono">الحساب</span><h1>سالم</h1></div>
+    <div class="list">
+      <div class="row"><div class="row-main"><span class="row-title">مستوى الشرح الافتراضي</span><div class="row-sub"><span class="mono">${levelLabel(state.level)}</span></div></div></div>
+      <div class="row"><div class="row-main"><span class="row-title">محاضراتي</span><div class="row-sub"><span class="mono">${plural(state.lectures.length, ["محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة"])} · ${plural(state.subjects.length, ["مادة واحدة", "مادتين", "مواد", "مادة"])}</span></div></div></div>
+    </div>
+    ${state.lectures.filter(l => l.local).length ? `<div class="sec"><h2>من الجهاز</h2><span class="mono">${plural(state.lectures.filter(l => l.local).length, ["محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة"])}</span></div>
+    <div class="list">
+      ${state.lectures.filter(l => l.local).map(l => `<div class="row">
+        <div class="row-main"><span class="row-title">${esc(l.title)}</span><div class="row-sub"><span class="mono">${esc(subjById(l.subjectId)?.name || "")}</span></div></div>
+        <button class="rm" data-rm="${l.id}">امسح</button>
+      </div>`).join("")}
+    </div>` : ""}
+    <p class="footnote">أي محاضرة تضيفها بتدخل بنفس الشكل: فصولها وأسئلتها ومصطلحاتها من ملفها. التوليد الفعلي من المحاضرة لسه مش متوصل.</p>
+    ${nav("me")}
+  </div>`;
+}
+
+/* ---------- router ---------- */
+function route() {
+  const ov = document.getElementById("overlay");
+  if (ov && ov.classList.contains("open")) { ov.classList.remove("open"); ov.innerHTML = ""; }
+  const h = location.hash.replace(/^#/, "") || "/";
+  const app = document.getElementById("app");
+  let m;
+  if (h === "/" || h === "") { app.innerHTML = viewHome(); }
+  else if (h === "/me") { app.innerHTML = viewMe(); }
+  else if ((m = h.match(/^\/s\/([\w-]+)/))) { app.innerHTML = viewSubject(m[1]); }
+  else if ((m = h.match(/^\/l\/([\w-]+)/))) { app.innerHTML = viewPlayer(m[1]); afterPlayer(m[1]); }
+  else if ((m = h.match(/^\/gen\/([\w-]+)/))) { app.innerHTML = viewGen(m[1]); afterGen(m[1], /resume=1/.test(h)); }
+  else if ((m = h.match(/^\/q\/([\w-]+)/))) { app.innerHTML = viewQuiz(m[1]); afterQuiz(m[1]); }
+  else { app.innerHTML = viewHome(); }
+  window.scrollTo(0, 0);
+  bindCommon();
+}
+
+function routeWithTransition() {
+  if (document.startViewTransition) document.startViewTransition(route);
+  else route();
+}
+
+function bindCommon() {
+  /* two taps, no dialog: the first asks, the second deletes */
+  document.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.armed === "1") { intakeRemove(b.dataset.rm); return; }
+    b.dataset.armed = "1";
+    b.textContent = "متأكد؟";
+    b.classList.add("armed");
+    setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.textContent = "امسح"; b.classList.remove("armed"); } }, 4000);
+  }));
+  document.querySelectorAll("[data-open-sheet]").forEach(b => b.addEventListener("click", openSheet));
+  document.querySelectorAll("[data-seg] [data-level]").forEach(b => {
+    b.addEventListener("click", () => {
+      state.level = Number(b.dataset.level);
+      save();
+      document.querySelectorAll("[data-seg] [data-level]").forEach(x => x.classList.toggle("on", x === b));
+      if (location.hash.startsWith("#/l/")) { setLevelUI(); }
+      else { route(); }
+    });
+  });
+}
+
+window.addEventListener("hashchange", routeWithTransition);
+document.addEventListener("DOMContentLoaded", () => {
+  if (!location.hash) location.replace("#/");
+  route();
+  if (typeof intakeHydrate === "function") intakeHydrate();
+});
+
+/* Seam for the production pipeline. A lecture is fully self-contained: its own video, chapters,
+   questions and terms. Nothing in the app is bound to the sample lecture.
+   window.FAHM.attachContent("lec-xxxx", { video:{src:"lec-xxxx.mp4", duration:272, poster:"A"},
+     chapters:{18:[{t,title,text}],12:[...]}, questions:{18:[{q,a,why}],12:[...]},
+     terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
+   window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
+window.FAHM = {
+  version: "v6.3",
+  attachContent,
+  lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
+  addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
+};
+
+/* فهم — intake: a lecture bundle the app has never seen, added from the phone.
+   The student picks a lecture.json, its video and (optionally) a poster.
+   Everything is kept in IndexedDB on the device: no server, survives a reload, removable. */
+
+const INTAKE_DB = "fahm.intake";
+const INTAKE_STORE = "lectures";
+const LOCAL_IDS = new Set();   /* ids added on this device, so the UI can offer removal */
+const LOCAL_URLS = [];         /* object URLs to revoke when a lecture is removed */
+
+function idb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(INTAKE_DB, 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(INTAKE_STORE)) r.result.createObjectStore(INTAKE_STORE, { keyPath: "id" }); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbAll() {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(INTAKE_STORE, "readonly").objectStore(INTAKE_STORE).getAll();
+    tx.onsuccess = () => res(tx.result || []);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbPut(rec) {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(INTAKE_STORE, "readwrite").objectStore(INTAKE_STORE).put(rec);
+    tx.onsuccess = () => res(true);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbDel(id) {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(INTAKE_STORE, "readwrite").objectStore(INTAKE_STORE).delete(id);
+    tx.onsuccess = () => res(true);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+/* ---- validation: every message is a plain Arabic line, never a stack trace ---- */
+function intakeCheck(j) {
+  const bad = (msg) => ({ ok: false, msg });
+  if (!j || typeof j !== "object") return bad("الملف مش ملف محاضرة صالح.");
+  const m = j.meta;
+  if (!m || typeof m !== "object") return bad("الملف ناقصه الجزء اللي فيه بيانات المحاضرة (meta).");
+  if (!String(m.title || "").trim()) return bad("الملف مش مكتوب فيه عنوان المحاضرة.");
+  if (!String(m.subject || "").trim()) return bad("الملف مش مكتوب فيه اسم المادة.");
+  if (!Array.isArray(j.parts) || !j.parts.length) return bad("الملف مفيهوش ولا جزء من المحاضرة (parts).");
+  if (!Array.isArray(j.chapters) || !j.chapters.length) return bad("الملف مفيهوش فصول (chapters).");
+  const ids = new Set(j.parts.map(p => p && p.id).filter(Boolean));
+  if (ids.size !== j.parts.length) return bad("فيه جزء في الملف من غير معرف، أو معرف مكرر.");
+  for (const c of j.chapters) {
+    if (!c || typeof c.start_sec !== "number") return bad("فيه فصل في الملف من غير وقت بداية صحيح.");
+    const refs = c.part_ids || [];
+    const missing = refs.filter(r => !ids.has(r));
+    if (missing.length) return bad("فصل " + (c.title || "") + " بيشاور على جزء مش موجود في الملف.");
+  }
+  if (!Number.isFinite(Number(m.duration_sec)) || Number(m.duration_sec) <= 0) return bad("الملف مش مكتوب فيه مدة المحاضرة بالثواني.");
+  return { ok: true };
+}
+
+function intakeVideoDuration(file) {
+  return new Promise((res) => {
+    const v = document.createElement("video");
+    const url = URL.createObjectURL(file);
+    v.preload = "metadata";
+    v.onloadedmetadata = () => { const d = v.duration || 0; URL.revokeObjectURL(url); res(d); };
+    v.onerror = () => { URL.revokeObjectURL(url); res(0); };
+    v.src = url;
+  });
+}
+
+/* turn a stored record back into the lecture shape the app already renders */
+function localLecture(rec) {
+  const j = rec.json;
+  const l = lecFromFile(j);
+  l.local = true;
+  l.id = rec.id;
+  if (rec.videoBlob) {
+    const u = URL.createObjectURL(rec.videoBlob);
+    LOCAL_URLS.push(u);
+    l.video = { src: u, poster: l.video.poster, duration: Number((j.meta || {}).duration_sec) || l.video.duration };
+  }
+  if (rec.posterBlob) {
+    const p = URL.createObjectURL(rec.posterBlob);
+    LOCAL_URLS.push(p);
+    l.video.poster = p;
+  }
+  LOCAL_IDS.add(l.id);
+  return l;
+}
+
+/* every variant the app knows, flat: bundled ones and the ones on this device */
+function flatVariants() {
+  const out = [];
+  state.lectures.forEach(l => { if (l.levels) Object.keys(l.levels).forEach(k => out.push(l.levels[k])); else out.push(l); });
+  return out;
+}
+
+async function intakeHydrate() {
+  let recs = [];
+  try { recs = await idbAll(); } catch (e) { return; }
+  if (!recs.length) return;
+  let changed = false;
+  const flat = flatVariants();
+  recs.forEach(rec => {
+    if (!rec || !rec.json) return;
+    const l = localLecture(rec);
+    const i = flat.findIndex(x => x.id === l.id);
+    if (i >= 0) flat[i] = l; else flat.push(l);
+    const nm = String((rec.json.meta || {}).subject || "").trim();
+    if (nm && !state.subjects.some(s => s.name.toLowerCase() === nm.toLowerCase())) {
+      state.subjects.push({ id: subjectIdFromName(nm), name: nm, ar: nm, code: "" });
+    }
+    changed = true;
+  });
+  if (changed) { state.lectures = regroup(flat); save(); route(); }
+}
+
+async function intakeAdd(bundle) {
+  /* bundle: { json, jsonName, video, poster } — already validated, nothing is written before every check passes */
+  const j = bundle.json;
+  const meta = j.meta;
+  const id = meta.id ? String(meta.id) : "lec-" + (String(meta.title || "lecture").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "lecture");
+  const group = meta.group_id ? String(meta.group_id) : null;
+  const lvl = meta.level === 12 ? 12 : meta.level === 18 ? 18 : null;
+  const flat = flatVariants();
+  const twin = group ? flat.find(x => x.group === group && (x.lvl === lvl || !lvl)) : null;
+  if (flat.some(l => l.id === id && !(twin && l.group === group))) return { ok: false, where: "json", msg: "فيه محاضرة على الجهاز بنفس المعرف (" + id + "). امسحها الأول لو عايز تحل محلها." };
+
+  const real = await intakeVideoDuration(bundle.video);
+  const said = Number(meta.duration_sec) || 0;
+  if (!real) return { ok: false, where: "vid", msg: "مش قادر أقرا الفيديو ده. جرّب ملف mp4 تاني." };
+  if (Math.abs(real - said) > 2.5) return { ok: false, where: "vid", msg: "مدة الفيديو " + fmt(real) + " والملف بيقول " + fmt(said) + ". الاتنين لازم يتطابقوا." };
+
+  const rec = { id, json: j, jsonName: bundle.jsonName || "", videoBlob: bundle.video, posterBlob: bundle.poster || null, addedAt: Date.now(), group, lvl };
+  try { await idbPut(rec); } catch (e) { return { ok: false, where: "json", msg: "مش قادر أحفظ المحاضرة على الجهاز. المساحة ممكن تكون مليانة." }; }
+
+  const l = localLecture(rec);
+  const all = flatVariants();
+  const k = all.findIndex(x => x.id === l.id);
+  if (k >= 0) all[k] = l; else all.push(l);
+  state.lectures = regroup(all);
+  const nm = String(meta.subject).trim();
+  if (!state.subjects.some(s => s.name.toLowerCase() === nm.toLowerCase())) state.subjects.push({ id: subjectIdFromName(nm), name: nm, ar: nm, code: "" });
+  save();
+  const entry = state.lectures.find(x => x.id === l.id) || state.lectures.find(x => x.levels && x.levels[l.lvl === 12 ? 12 : 18] === l) || state.lectures.find(x => x.group && x.group === group);
+  return { ok: true, id: entry ? entry.id : l.id };
+}
+
+async function intakeRemove(id) {
+  id = String(id || "").replace(/[\u2066-\u2069]/g, "");
+  const entry = state.lectures.find(l => l.id === id);
+  if (entry && entry.levels) {
+    const lv = entry.lv;
+    const v = entry.levels[lv];
+    await idbDel(v.id);
+    const keep = Object.keys(entry.levels).filter(k => Number(k) !== lv).map(k => entry.levels[k]);
+    if (keep.length === 1) { keep[0].levels = null; }
+    state.lectures = regroup(flatVariants().filter(x => x.id !== v.id));
+    delete state.progress[id + ":" + lv];
+    save();
+    route();
+    return;
+  }
+  try { await idbDel(id); } catch (e) {}
+  state.lectures = state.lectures.filter(l => l.id !== id);
+  delete state.progress[id];
+  LOCAL_IDS.delete(id);
+  save();
+  route();
+}
+
+</script>
+</body>
+</html>
