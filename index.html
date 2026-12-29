@@ -238,6 +238,19 @@ a{color:inherit;text-decoration:none}
 
 .footnote{margin:34px 0 0;font-size:11.5px;color:var(--ink-40);line-height:1.6}
 
+/* subject band */
+.subband{margin:0 calc(-1 * var(--pad));padding:calc(10px + env(safe-area-inset-top)) var(--pad) 22px;background:var(--cine);color:var(--cine-ink);border-radius:0 0 24px 24px}
+.subband .crumb .mono{color:rgba(246,243,234,.45)}
+.subband h1{color:var(--cine-ink)}
+.subband .ar{color:rgba(246,243,234,.5)}
+.subband .stats{border-top-color:rgba(246,243,234,.12);border-bottom-color:rgba(246,243,234,.12)}
+.subband .stat b{color:var(--cine-ink)}
+.subband .stat span{color:rgba(246,243,234,.42)}
+.subband .levelbar .lbl{color:rgba(246,243,234,.6)}
+.subband .seg button.on{background:var(--cine-ink);color:var(--ink)}
+.iconbtn.dark{border-color:rgba(246,243,234,.2);color:var(--cine-ink);background:rgba(246,243,234,.06)}
+.subhead + .list{margin-top:20px}
+
 /* ============ overlay + sheet ============ */
 #overlay{position:fixed;inset:0;z-index:200;pointer-events:none}
 #overlay.open{pointer-events:auto}
@@ -1074,6 +1087,13 @@ function bidi(str) {
     return "\u2068" + m.slice(0, m.length - trail.length) + "\u2069" + trail;
   });
 }
+function statCount(n, forms) {
+  if (n === 1) return { num: "", label: forms[0] };
+  if (n === 2) return { num: "", label: forms[1] };
+  const t = n % 100;
+  if (t >= 3 && t <= 10) return { num: String(n), label: forms[2] };
+  return { num: String(n), label: forms[3] };
+}
 function plural(n, forms) {
   if (n === 1) return forms[0];
   if (n === 2) return forms[1];
@@ -1170,23 +1190,28 @@ function viewSubject(sid) {
   if (!s) return viewHome();
   const ls = lecturesOf(sid);
   const total = ls.reduce((n, l) => n + (l.secs || 0), 0);
+  const sc = statCount(ls.length, ["محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة"]);
+  const qn = Math.max(0, ...ls.map(l => (l.questions?.[18]?.length || 0)));
+  const sq = statCount(qn, ["سؤال واحد لكل محاضرة", "سؤالين لكل محاضرة", "أسئلة لكل محاضرة", "سؤال لكل محاضرة"]);
   return `<div class="screen">
     <div class="subhead">
-      <div class="crumb"><a class="iconbtn" href="#/">${IC.back}</a><span class="mono">${esc(s.code)}</span></div>
+     <div class="subband">
+      <div class="crumb"><a class="iconbtn dark" href="#/">${IC.back}</a><span class="mono">${esc(s.code)}</span></div>
       <h1>${esc(s.name)}</h1>
       <p class="ar">${esc(s.ar)}</p>
       <div class="stats">
-        <div class="stat"><b>${ls.length}</b><span>${ls.length === 1 ? "محاضرة" : ls.length === 2 ? "محاضرتين" : "محاضرات"}</span></div>
+        <div class="stat"><b>${sc.num}</b><span>${sc.label}</span></div>
         <div class="stat"><b>${total ? fmt(total) : "—"}</b><span>وقت الشرح</span></div>
-        <div class="stat"><b>${Math.max(...ls.map(l => (l.questions?.[18]?.length || 0)))}</b><span>سؤال لكل محاضرة</span></div>
+        <div class="stat"><b>${sq.num}</b><span>${sq.label}</span></div>
       </div>
       <div class="levelbar">
         <span class="lbl">مستوى الشرح</span>
-        <div class="seg" data-seg>
+        <div class="seg dark" data-seg>
           <button data-level="18" class="${state.level === 18 ? "on" : ""}">18 سنة</button>
           <button data-level="12" class="${state.level === 12 ? "on" : ""}">12 سنة</button>
         </div>
       </div>
+     </div>
     </div>
     <div class="list" style="margin-top:14px">
       ${ls.map((l, i) => lecRow(l, i)).join("")}
