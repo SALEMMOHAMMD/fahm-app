@@ -601,16 +601,14 @@ const SEED = {
       subjectId: "os",
       title: "CPU Scheduling",
       ar: "مين يشتغل دلوقتي",
-      secs: 272,
-      state: "ready",
-      real: true,
-      source: "OS_Lecture7.pdf",
-      pages: 34,
-      media: SAMPLE_MEDIA,
-      poster: "A",
+      status: "ready",
+      placeholder: false,
+      source: { name: "OS_Lecture7.pdf", kind: "pdf", pages: 34 },
+      video: { src: "os-scheduling.mp4", poster: "A", duration: 272 },
       chapters: { 18: CHAPTERS_18, 12: CHAPTERS_12 },
       questions: { 18: Q18, 12: Q12 },
-      terms: TERMS
+      terms: TERMS,
+      createdAt: "2026-12-29T00:00:00Z"
     }
   ]
 };
@@ -648,7 +646,7 @@ function openSheet() {
       <div id="sourceSlot"></div>
       <input type="file" id="fileInput" accept=".pdf,application/pdf,image/*" hidden>
 
-      <div class="fieldlabel"><span>المادة</span><span class="mono">SUBJECT</span></div>
+      <div class="fieldlabel"><span>المادة</span><span class="mono">مادة</span></div>
       <select id="subjSel">
         ${state.subjects.map(s => `<option value="${s.id}" ${s.id === sheetPick.subjectId ? "selected" : ""}>${esc(s.name)} — ${esc(s.code)}</option>`).join("")}
         <option value="__new">+ مادة جديدة</option>
@@ -657,7 +655,7 @@ function openSheet() {
         <input type="text" id="newSubjName" placeholder="اسم المادة بالإنجليزي — مثال: Computer Networks">
       </div>
 
-      <div class="fieldlabel"><span>مستوى الشرح</span><span class="mono">LEVEL</span></div>
+      <div class="fieldlabel"><span>مستوى الشرح</span><span class="mono">مستوى</span></div>
       <div class="levels" id="lvlSlot">
         <button class="lvl ${sheetPick.level === 18 ? "on" : ""}" data-lvl="18"><b>18 سنة</b><small>الافتراضي — شرح كامل بالمصطلحات</small></button>
         <button class="lvl ${sheetPick.level === 12 ? "on" : ""}" data-lvl="12"><b>12 سنة</b><small>أبسط، من غير مصطلحات كتير</small></button>
@@ -725,6 +723,17 @@ function closeSheet() {
   setTimeout(() => { document.getElementById("overlay").innerHTML = ""; }, 320);
 }
 
+function attachDemo(l) {
+  /* TEMP seam: until the real pipeline lands, every produced lecture borrows the sample explainer.
+     A real lecture arrives through attachContent(id, {video, chapters, questions, terms, source}). */
+  l.status = "ready";
+  l.placeholder = true;
+  l.video = { src: SAMPLE_MEDIA, poster: "A", duration: 272 };
+  l.chapters = { 18: CHAPTERS_18, 12: CHAPTERS_12 };
+  l.questions = { 18: Q18, 12: Q12 };
+  l.terms = TERMS;
+}
+
 function startGenerate() {
   const ov = document.getElementById("overlay");
   let sid = sheetPick.subjectId;
@@ -742,16 +751,17 @@ function startGenerate() {
     subjectId: sid,
     title: title,
     ar: "مستوى " + lv,
-    secs: 272,
-    state: "working",
+    status: "working",
+    placeholder: true,
     progress: 0,
     step: GEN_STEPS[0],
     level: lv,
-    media: SAMPLE_MEDIA,
-    poster: "assets/poster-a.jpg",
-    chapters: { 18: CHAPTERS_18, 12: CHAPTERS_12 },
-    questions: { 18: Q18, 12: Q12 },
-    terms: TERMS
+    source: { name: fname, kind: sheetPick.kind || "text", pages: 0 },
+    video: null,
+    chapters: {},
+    questions: {},
+    terms: [],
+    createdAt: new Date().toISOString()
   };
   state.lectures.push(lec);
   state.level = lv;
@@ -767,7 +777,7 @@ function viewGen(id) {
   const C = 2 * Math.PI * 88;
   return `<div class="gen" id="genScreen">
     <div class="gen-top">
-      <span class="mono">GENERATING · ${esc(sub?.code || "LECTURE")}</span>
+      <span class="mono">بيتعمل دلوقتي · ${esc(sub?.code || "")}</span>
       <h2>${esc(l?.title || "محاضرة جديدة")}</h2>
     </div>
     <div class="gen-mid">
@@ -805,7 +815,7 @@ function afterGen(id, resume) {
   const t0 = performance.now() - (start / 100) * DURATION;
 
   document.getElementById("genCancel").addEventListener("click", () => {
-    l.state = "queued";
+    l.status = "queued";
     save();
     location.hash = "#/s/" + l.subjectId;
   });
@@ -832,12 +842,12 @@ function afterGen(id, resume) {
   }
 
   function finish() {
-    l.state = "ready";
+    attachDemo(l);
     l.progress = 100;
     save();
     const gen = document.getElementById("genScreen");
     if (gen) {
-      gen.querySelector(".gen-foot").innerHTML = `<span style="color:#8FE0B0">الفيديو جاهز · ${fmt(l.secs)}</span>
+      gen.querySelector(".gen-foot").innerHTML = `<span style="color:#8FE0B0">الفيديو جاهز · ${fmt(dur(l))}</span>
         <button class="gen-cancel" style="color:#8FE0B0" id="genGo">شوف الشرح ←</button>`;
       document.getElementById("genGo").addEventListener("click", () => { location.hash = "#/l/" + l.id; });
     }
@@ -849,7 +859,7 @@ function afterGen(id, resume) {
 /* ---------------- player ---------------- */
 function viewPlayer(id) {
   const l = byId(id);
-  if (!l || l.state !== "ready") { location.hash = "#/"; return ""; }
+  if (!l || statusOf(l) !== "ready") { location.hash = "#/"; return ""; }
   const s = subjById(l.subjectId);
   const lv = state.level;
   return `<div class="cine">
@@ -860,7 +870,7 @@ function viewPlayer(id) {
     </div>
 
     <div class="stage" id="stage">
-      <video id="vid" playsinline preload="metadata" poster="${posterSrc(l.poster)}" src="${l.media}"></video>
+      <video id="vid" playsinline preload="metadata" poster="${posterSrc(posterOf(l))}" src="${vSrc(l)}"></video>
       <button class="bigplay" id="bigplay" aria-label="شغل"><i>${IC.playBig}</i></button>
     </div>
 
@@ -868,7 +878,7 @@ function viewPlayer(id) {
     <div class="ctrl">
       <button class="pp" id="pp" aria-label="تشغيل">${IC.play}</button>
       <div class="scrub" id="scrub"><div class="track"><div class="buf" id="buf"></div><div class="fill" id="fill"></div></div></div>
-      <span class="time" id="time">0:00 / ${fmt(l.secs)}</span>
+      <span class="time" id="time">0:00 / ${fmt(dur(l))}</span>
       <button class="rate" id="rate">1×</button>
     </div>
 
@@ -898,7 +908,7 @@ function viewPlayer(id) {
     </div>
     <div class="panel" id="panel"></div>
 
-    ${l.real ? "" : `<div class="notebar">الفيديو ده عيّنة من محاضرة تانية. التوليد الفعلي من ملفك لسه مش متوصل — الشكل والتدفق هو اللي بتشوفه دلوقتي.</div>`}
+    ${l.placeholder === false ? "" : `<div class="notebar">الفيديو ده عيّنة من محاضرة تانية. التوليد الفعلي من ملفك لسه مش متوصل — الشكل والتدفق هو اللي بتشوفه دلوقتي.</div>`}
   </div>`;
 }
 
@@ -978,7 +988,7 @@ function afterPlayer(id) {
   vid.addEventListener("play", () => { stage.classList.add("playing"); });
   vid.addEventListener("pause", () => { stage.classList.remove("playing"); pp.innerHTML = IC.play; });
   vid.addEventListener("timeupdate", () => {
-    const d = vid.duration || l.secs;
+    const d = vid.duration || dur(l);
     const p = Math.min(1, vid.currentTime / d);
     if (fill) fill.style.width = (p * 100) + "%";
     if (time) time.textContent = fmt(vid.currentTime) + " / " + fmt(d);
@@ -1001,7 +1011,7 @@ function afterPlayer(id) {
   document.getElementById("scrub").addEventListener("click", e => {
     const r = e.currentTarget.getBoundingClientRect();
     const x = 1 - (e.clientX - r.left) / r.width; // RTL: progress grows right-to-left
-    seekTo(Math.max(0, Math.min(1, x)) * (vid.duration || l.secs));
+    seekTo(Math.max(0, Math.min(1, x)) * (vid.duration || dur(l)));
   });
   rateBtn.addEventListener("click", () => {
     ri = (ri + 1) % rates.length;
@@ -1026,7 +1036,7 @@ function afterPlayer(id) {
     setTimeout(() => { paintPanel(); if (p) p.style.opacity = "1"; }, 420);
   }));
   function drawTicks() {
-    const d = vid.duration || l.secs;
+    const d = vid.duration || dur(l);
     const track = document.querySelector(".scrub .track");
     if (!track || !d) return;
     track.querySelectorAll(".ctick").forEach(t => t.remove());
@@ -1042,7 +1052,7 @@ function afterPlayer(id) {
 
   paintPanel();
   if (state.progress[l.id] > 0.02) {
-    vid.addEventListener("loadedmetadata", () => seekTo(state.progress[l.id] * (vid.duration || l.secs)), { once: true });
+    vid.addEventListener("loadedmetadata", () => seekTo(state.progress[l.id] * (vid.duration || dur(l))), { once: true });
   }
 }
 
@@ -1096,6 +1106,7 @@ function bidi(str) {
   });
 }
 function statCount(n, forms) {
+  if (n === 0) return { num: "0", label: forms[2] };
   if (n === 1) return { num: "", label: forms[0] };
   if (n === 2) return { num: "", label: forms[1] };
   const t = n % 100;
@@ -1109,12 +1120,31 @@ function plural(n, forms) {
   if (t >= 3 && t <= 10) return n + " " + forms[2];
   return n + " " + forms[3];
 }
+function attachContent(id, payload) {
+  const l = byId(id);
+  if (!l || !payload) return false;
+  if (payload.video) l.video = payload.video;
+  if (payload.chapters) l.chapters = payload.chapters;
+  if (payload.questions) l.questions = payload.questions;
+  if (payload.terms) l.terms = payload.terms;
+  if (payload.source) l.source = payload.source;
+  l.placeholder = false;
+  l.status = "ready";
+  l.progress = 100;
+  save();
+  if (location.hash.indexOf("#/l/" + l.id) === 0 || location.hash.indexOf("#/gen/" + l.id) === 0) route();
+  return true;
+}
 function esc(t) { return bidi(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 function byId(id) { return state.lectures.find(l => l.id === id); }
+function dur(l) { return (l && (l.video?.duration || l.secs)) || 0; }
+function statusOf(l) { return (l && (l.status || l.state)) || "queued"; }
+function vSrc(l) { return (l && (l.video?.src || l.media)) || ""; }
+function posterOf(l) { return (l && (l.video?.poster || l.poster)) || "A"; }
 function subjById(id) { return state.subjects.find(s => s.id === id); }
 function lecturesOf(sid) { return state.lectures.filter(l => l.subjectId === sid); }
-function readyCount(sid) { return lecturesOf(sid).filter(l => l.state === "ready").length; }
-function allReady() { return state.lectures.filter(l => l.state === "ready"); }
+function readyCount(sid) { return lecturesOf(sid).filter(l => statusOf(l) === "ready").length; }
+function allReady() { return state.lectures.filter(l => statusOf(l) === "ready"); }
 function levelLabel(lv) { return lv === 12 ? "12 سنة" : "18 سنة"; }
 
 /* ---------- shared chrome ---------- */
@@ -1135,7 +1165,7 @@ function nav(active) {
 /* ---------- home ---------- */
 function emptyHome() {
   return `<div class="empty">
-    <span class="mono">START HERE</span>
+    <span class="mono">من هنا</span>
     <b>لسه مفيش محاضرات</b>
     <p>ارفع أول محاضرة من اللي عندك، وبعد شوية يطلع لك شرح كامل بالمصري على نفس المحاضرة. كل مادة بتتجمع لوحدها.</p>
     <button class="empty-cta" data-open-sheet>${IC.upload} ارفع أول محاضرة</button>
@@ -1143,7 +1173,7 @@ function emptyHome() {
 }
 function emptySubject() {
   return `<div class="empty">
-    <span class="mono">NO LECTURES YET</span>
+    <span class="mono">لسه فاضية</span>
     <b>المادة دي لسه فاضية</b>
     <p>ارفع محاضرة من المادة دي، وهتلاقيها هنا بالشرح والأسئلة المتوقعة.</p>
     <button class="empty-cta" data-open-sheet>${IC.upload} ارفع محاضرة للمادة دي</button>
@@ -1153,7 +1183,7 @@ function emptySubject() {
 function viewHome() {
   const last = allReady().slice(-1)[0];
   const subs = state.subjects.filter(s => lecturesOf(s.id).length);
-  const totalQ = Math.max(0, ...state.lectures.filter(l => l.state === "ready").map(l => (l.questions?.[18]?.length || 0)));
+  const totalQ = Math.max(0, ...state.lectures.filter(l => statusOf(l) === "ready").map(l => (l.questions?.[18]?.length || 0)));
 
   return `<div class="screen">
     ${topbar()}
@@ -1163,7 +1193,7 @@ function viewHome() {
     </div>
 
     <button class="door" data-open-sheet>
-      <span class="mono">NEW LECTURE</span>
+      <span class="mono">الخطوة الأولى</span>
       <b>محاضرة جديدة</b>
       <small>PDF أو صور أو نص — والفيديو بالمصري جاهز بعد دقايق</small>
       <span class="go">${IC.upload} ارفع المحاضرة</span>
@@ -1172,11 +1202,11 @@ function viewHome() {
     <div class="claims">
       <div class="claimrow"><span class="mono">01</span><span>شرح من الأول، مش تلخيص</span></div>
       <div class="claimrow"><span class="mono">02</span><span>كود سطر بسطر، و formulas مكتوبة</span></div>
-      <div class="claimrow"><span class="mono">03</span><span>${plural(totalQ, ["سؤال متوقع واحد، بإجابته", "سؤالين متوقعين، بإجابتهم", "أسئلة متوقعة، بإجابتها", "سؤال متوقع، بإجابته"])}</span></div>
+      <div class="claimrow"><span class="mono">03</span><span>${totalQ ? plural(totalQ, ["سؤال متوقع واحد، بإجابته", "سؤالين متوقعين، بإجابتهم", "أسئلة متوقعة، بإجابتها", "سؤال متوقع، بإجابته"]) : "أسئلة متوقعة، بإجابتها"}</span></div>
     </div>
 
     ${last ? `<a class="hero" href="#/l/${last.id}">
-      <img src="${posterSrc(last.poster)}" alt="">
+      <img src="${posterSrc(posterOf(last))}" alt="">
       <span class="hero-play">${IC.playBig}</span>
       <div class="hero-body">
         <h3 class="hero-title">${esc(last.title)}</h3>
@@ -1214,10 +1244,10 @@ function viewSubject(sid) {
   const s = subjById(sid);
   if (!s) return viewHome();
   const ls = lecturesOf(sid);
-  const total = ls.reduce((n, l) => n + (l.secs || 0), 0);
+  const total = ls.reduce((n, l) => n + dur(l), 0);
   const sc = statCount(ls.length, ["محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة"]);
   const qn = Math.max(0, ...ls.map(l => (l.questions?.[18]?.length || 0)));
-  const sq = statCount(qn, ["سؤال واحد لكل محاضرة", "سؤالين لكل محاضرة", "أسئلة لكل محاضرة", "سؤال لكل محاضرة"]);
+  const sq = qn ? statCount(qn, ["سؤال واحد لكل محاضرة", "سؤالين لكل محاضرة", "أسئلة لكل محاضرة", "سؤال لكل محاضرة"]) : { num: "—", label: "أسئلة لكل محاضرة" };
   return `<div class="screen">
     <div class="subhead">
      <div class="subband">
@@ -1241,21 +1271,21 @@ function viewSubject(sid) {
     ${ls.length === 0 ? emptySubject() : `<div class="list" style="margin-top:14px">
       ${ls.map((l, i) => lecRow(l, i)).join("")}
     </div>`}
-    <button class="addrow" data-open-sheet>${IC.plus} محاضرة جديدة</button>
+    ${ls.length === 0 ? "" : `<button class="addrow" data-open-sheet>${IC.plus} محاضرة جديدة</button>`}
     ${nav("home")}
   </div>`;
 }
 
 function lecRow(l, i) {
   const idx = String(i + 1).padStart(2, "0");
-  const st = l.state;
+  const st = statusOf(l);
   const stateIcon = st === "ready" ? IC.play
     : st === "working" ? '<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="15" height="15"><path d="M12 3a9 9 0 019 9" stroke-linecap="round"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" width="14" height="14"><circle cx="12" cy="12" r="7.5"/><path d="M12 8v4.2l2.6 1.6" stroke-linecap="round"/></svg>';
   const href = st === "ready" ? `#/l/${l.id}` : st === "working" ? `#/gen/${l.id}?resume=1` : null;
   const tag = href ? "a" : "div";
   const chips = st === "ready"
-    ? `<span class="chip">${fmt(l.secs)}</span><span class="chip green">${l.questions?.[state.level]?.length || 0} أسئلة</span><span class="chip">مستوى ${state.level}</span>`
+    ? `<span class="chip">${fmt(dur(l))}</span><span class="chip green">${l.questions?.[state.level]?.length || 0} أسئلة</span><span class="chip">مستوى ${state.level}</span>`
     : st === "working"
       ? `<span class="chip amber">بيتعمل · ${l.progress || 40}%</span><span class="chip">${esc(l.step || "بنسجل الصوت")}</span>`
       : `<span class="chip">في الطابور</span>`;
@@ -1274,7 +1304,7 @@ function lecRow(l, i) {
 function viewMe() {
   return `<div class="screen">
     ${topbar()}
-    <div class="hello"><span class="mono">ACCOUNT</span><h1>سالم</h1></div>
+    <div class="hello"><span class="mono">الحساب</span><h1>سالم</h1></div>
     <div class="list">
       <div class="row"><div class="row-main"><span class="row-title">مستوى الشرح الافتراضي</span><div class="row-sub"><span class="mono">${levelLabel(state.level)}</span></div></div></div>
       <div class="row"><div class="row-main"><span class="row-title">محاضراتي</span><div class="row-sub"><span class="mono">${plural(state.lectures.length, ["محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة"])} · ${plural(state.subjects.length, ["مادة واحدة", "مادتين", "مواد", "مادة"])}</span></div></div></div>
@@ -1321,6 +1351,19 @@ function bindCommon() {
 
 window.addEventListener("hashchange", routeWithTransition);
 document.addEventListener("DOMContentLoaded", () => { if (!location.hash) location.replace("#/"); route(); });
+
+/* Seam for the production pipeline. A lecture is fully self-contained: its own video, chapters,
+   questions and terms. Nothing in the app is bound to the sample lecture.
+   window.FAHM.attachContent("lec-xxxx", { video:{src:"lec-xxxx.mp4", duration:272, poster:"A"},
+     chapters:{18:[{t,title,text}],12:[...]}, questions:{18:[{q,a,why}],12:[...]},
+     terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
+   window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
+window.FAHM = {
+  version: "v1.7",
+  attachContent,
+  lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
+  addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
+};
 
 </script>
 </body>
