@@ -251,6 +251,14 @@ a{color:inherit;text-decoration:none}
 .iconbtn.dark{border-color:rgba(246,243,234,.2);color:var(--cine-ink);background:rgba(246,243,234,.06)}
 .subhead + .list{margin-top:20px}
 
+/* empty states */
+.empty{border:1px solid var(--line);border-radius:20px;padding:28px 22px 24px;text-align:center;background:rgba(255,255,255,.4)}
+.empty .mono{font-size:10.5px;letter-spacing:.14em;color:var(--ink-55)}
+.empty b{display:block;font-size:21px;font-weight:600;margin:10px 0 8px;letter-spacing:-.01em}
+.empty p{margin:0 auto 18px;max-width:28ch;font-size:14.5px;line-height:1.65;color:var(--ink-55)}
+.empty-cta{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:15px;font-weight:500;padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--paper);border:0;cursor:pointer}
+.empty-cta svg{width:16px;height:16px}
+
 /* ============ overlay + sheet ============ */
 #overlay{position:fixed;inset:0;z-index:200;pointer-events:none}
 #overlay.open{pointer-events:auto}
@@ -1125,6 +1133,23 @@ function nav(active) {
 }
 
 /* ---------- home ---------- */
+function emptyHome() {
+  return `<div class="empty">
+    <span class="mono">START HERE</span>
+    <b>لسه مفيش محاضرات</b>
+    <p>ارفع أول محاضرة من اللي عندك، وبعد شوية يطلع لك شرح كامل بالمصري على نفس المحاضرة. كل مادة بتتجمع لوحدها.</p>
+    <button class="empty-cta" data-open-sheet>${IC.upload} ارفع أول محاضرة</button>
+  </div>`;
+}
+function emptySubject() {
+  return `<div class="empty">
+    <span class="mono">NO LECTURES YET</span>
+    <b>المادة دي لسه فاضية</b>
+    <p>ارفع محاضرة من المادة دي، وهتلاقيها هنا بالشرح والأسئلة المتوقعة.</p>
+    <button class="empty-cta" data-open-sheet>${IC.upload} ارفع محاضرة للمادة دي</button>
+  </div>`;
+}
+
 function viewHome() {
   const last = allReady().slice(-1)[0];
   const subs = state.subjects.filter(s => lecturesOf(s.id).length);
@@ -1161,8 +1186,8 @@ function viewHome() {
       <span class="hero-bar"><i style="width:${Math.round((state.progress[last.id] || 0) * 100)}%"></i></span>
     </a>` : ""}
 
-    <div class="sec"><h2>موادي</h2><span class="mono">${plural(subs.length, ["مادة واحدة", "مادتين", "مواد", "مادة"])}</span></div>
-    <div class="list">
+    <div class="sec"><h2>موادي</h2><span class="mono">${subs.length ? plural(subs.length, ["مادة واحدة", "مادتين", "مواد", "مادة"]) : "ابدأ من هنا"}</span></div>
+    ${subs.length === 0 ? emptyHome() : `<div class="list">
       ${subs.map((s, i) => {
         const ls = lecturesOf(s.id);
         const pct = Math.round((readyCount(s.id) / Math.max(1, ls.length)) * 100);
@@ -1178,7 +1203,7 @@ function viewHome() {
           </div>
         </a>`;
       }).join("")}
-    </div>
+    </div>`}
     <p class="footnote">كل محاضرة بتتشرح بالمصري، والمصطلحات بتفضل إنجليزي زي ما هي في المحاضرة.</p>
     ${nav("home")}
   </div>`;
@@ -1213,9 +1238,9 @@ function viewSubject(sid) {
       </div>
      </div>
     </div>
-    <div class="list" style="margin-top:14px">
+    ${ls.length === 0 ? emptySubject() : `<div class="list" style="margin-top:14px">
       ${ls.map((l, i) => lecRow(l, i)).join("")}
-    </div>
+    </div>`}
     <button class="addrow" data-open-sheet>${IC.plus} محاضرة جديدة</button>
     ${nav("home")}
   </div>`;
