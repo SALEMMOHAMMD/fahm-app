@@ -1788,7 +1788,7 @@ function fmt(s) {
   const m = Math.floor(s / 60), r = s % 60;
   return m + ":" + String(r).padStart(2, "0");
 }
-function posterForLec(l){ const k = l && l.video && l.video.src; return (window.__POSTERS && window.__POSTERS[k]) || posterForLec(l); }
+function posterForLec(l){ const k = l && l.video && l.video.src; return (window.__POSTERS && window.__POSTERS[k]) || posterSrc(posterOf(l)); }
 function posterSrc(p){ return p === "B" ? (window.__POSTER_B || "") : p === "C" ? (window.__POSTER_C || window.__POSTER || "") : (window.__POSTER || ""); }
 function bidi(str) {
   return String(str).replace(/[A-Za-z0-9][A-Za-z0-9 .,+\-=()\/:'\u2019\u00d7%]*/g, function (m) {
