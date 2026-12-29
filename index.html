@@ -1085,11 +1085,6 @@ function viewPlayer(id) {
         <button class="fsexit" id="fsexit" aria-label="اقفل">&#10005;</button>
       </div>
       <div class="vtick" id="vtick"></div>
-      <div class="endcard" id="endcard">
-        <b>خلصت الشرح</b>
-        <p>${plural(l.questions?.[lv]?.length || 0, ["سؤال متوقع واحد مستنيك", "سؤالين متوقعين مستنيينك", "أسئلة متوقعة مستنياك", "سؤال متوقع مستنيك"])} على نفس المحاضرة.</p>
-        <div class="endbtns"><button id="endqa">اختبر نفسك</button><button id="endreplay">من الأول</button><button id="endfs" aria-label="ملء الشاشة">ملء الشاشة</button></div>
-      </div>
     </div>
 
     <div class="finish" id="finish" hidden>
@@ -1102,6 +1097,7 @@ function viewPlayer(id) {
       <div class="finish-btns">
         <button id="finishQa" class="finish-main">اختبر نفسك</button>
         <button id="finishAgain">من الأول</button>
+        <button id="finishFs">ملء الشاشة</button>
       </div>
       ${nextLec(l) ? `<a class="finish-next" href="#/l/${nextLec(l).id}">
         <span class="mono">بعدها</span>
@@ -1301,7 +1297,6 @@ function afterPlayer(id) {
     pp.innerHTML = IC.play;
   }
   const rail = document.getElementById("rail");
-  const endcard = document.getElementById("endcard");
   let railAt = -1;
   function paintRail() {
     if (!rail) return;
@@ -1333,7 +1328,6 @@ function afterPlayer(id) {
   const finishCard = document.getElementById("finish");
   vid.addEventListener("ended", () => {
     stage.classList.remove("playing");
-    if (endcard) endcard.classList.add("on");
     if (finishCard) {
       finishCard.hidden = false;
       setTimeout(() => finishCard.scrollIntoView({ block: "nearest", behavior: "smooth" }), 250);
@@ -1347,16 +1341,9 @@ function afterPlayer(id) {
       if (t) t.click();
       finishCard.scrollIntoView({ block: "start", behavior: "smooth" });
     });
-    if (fa) fa.addEventListener("click", () => { if (endcard) endcard.classList.remove("on"); seekTo(0); play(); });
-  }
-  vid.addEventListener("play", () => { if (endcard) endcard.classList.remove("on"); });
-  if (endcard) {
-    document.getElementById("endreplay").addEventListener("click", () => { seekTo(0); play(); });
-    document.getElementById("endqa").addEventListener("click", () => {
-      const t = document.querySelector('[data-tab="qa"]');
-      if (t) t.click();
-      endcard.classList.remove("on");
-    });
+    if (fa) fa.addEventListener("click", () => { seekTo(0); play(); finishCard.scrollIntoView({ block: "start", behavior: "smooth" }); });
+    const ffs = document.getElementById("finishFs");
+    if (ffs) ffs.addEventListener("click", () => fsEnter());
   }
   paintRail();
 
@@ -1392,7 +1379,7 @@ function afterPlayer(id) {
   if (fspp) fspp.addEventListener("click", e => { e.stopPropagation(); vid.paused ? play() : pause(); });
   if (fsExitBtn) fsExitBtn.addEventListener("click", e => { e.stopPropagation(); fsExit(); });
   const endfs = document.getElementById("endfs");
-  if (endfs) endfs.addEventListener("click", () => { if (endcard) endcard.classList.remove("on"); fsEnter(); });
+
 
   /* ---- in-video ticker: part title + the English term in it ---- */
   const vtick = document.getElementById("vtick");
@@ -1893,7 +1880,7 @@ document.addEventListener("DOMContentLoaded", () => { if (!location.hash) locati
      terms:[{en,ar}], source:{name:"OS_Lecture7.pdf"} })
    window.FAHM.lectures() lists id/title/status so the pipeline can find what is waiting. */
 window.FAHM = {
-  version: "v3.3",
+  version: "v3.3b",
   attachContent,
   lectures: () => state.lectures.map(l => ({ id: l.id, title: l.title, subjectId: l.subjectId, status: statusOf(l), placeholder: !!l.placeholder })),
   addLecture: (subjectId, title) => { const l = { id: "lec-" + Date.now().toString(36), subjectId, title, ar: "", status: "working", placeholder: true, progress: 0, source: { name: title, kind: "pipeline", pages: 0 }, video: null, chapters: {}, questions: {}, terms: [], createdAt: new Date().toISOString() }; state.lectures.push(l); save(); return l.id; }
