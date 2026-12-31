@@ -2,6 +2,7 @@ name: tts probe
 
 # One-off probe (2026-12-31): can the Egyptian-Arabic Qwen3-TTS GGUF run on a
 # GitHub-hosted runner, and how long does one line take. Touches nothing in the app.
+# Round 2: does it carry English technical terms inside an Arabic line.
 on:
   push:
     paths:
@@ -22,9 +23,6 @@ jobs:
           {
             echo "runner_start_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo "cores=$(nproc)"
-            ldd --version | head -1
-            free -m | head -2
-            df -h / | tail -1
           } | tee timing.txt
       - name: get cli
         run: |
@@ -33,46 +31,48 @@ jobs:
           mkdir -p /tmp/ac
           tar -xzf /tmp/ac.tar.gz -C /tmp/ac
           echo "cli_fetch_s=$(( $(date +%s) - t0 ))" | tee -a timing.txt
-          find /tmp/ac -maxdepth 4 -name 'audiocpp_cli*' | tee -a timing.txt
       - name: get model
         run: |
           t0=$(date +%s)
           curl -sSfL -o model.gguf "https://huggingface.co/abdelfattah-khaled/Qwen3-TTS-12Hz-1.7B-Base-Egy-Arabic-GGUF/resolve/main/qwen3-tts-12hz-1.7b-egy-arabic-q8_0.gguf"
           echo "740e493de77d3997a17760766de85b7e8d8501ea434096ac929413b403cfa2cd  model.gguf" | sha256sum -c - | tee -a timing.txt
           echo "model_fetch_s=$(( $(date +%s) - t0 ))" | tee -a timing.txt
-      - name: synth one line
+      - name: synth english-term pair
         run: |
           BIN=$(find /tmp/ac -name audiocpp_cli -type f | head -1)
           D1=$(dirname "$BIN")
           D2=$(dirname "$D1")
           export LD_LIBRARY_PATH="$D1:$D2:$D2/lib:$D2/lib64:$LD_LIBRARY_PATH"
-          echo "bin=$BIN" | tee -a timing.txt
-          echo "2KrYrtmK2YQg2LnZhtiv2YMg2YLYp9im2YXYqSDZgdmK2YfYpyDYo9mE2YEg2KfYs9mF2Iwg2YjYudin2YrYsiDYqtmE2KfZgtmKINin2LPZhSDZiNin2K3YryDYqNizLiDZhNmIINmG2LLZhNiqINiz2LfYsSDYs9i32LHYjCDYr9mHINij2YTZgSDZhdmC2KfYsdmG2KkuINmE2YPZhiBiaW5hcnkgc2VhcmNoIHRyZWUg2KjYqtmI2LXZhNmDINmB2Yog2LnYtNixINmF2YLYp9ix2YbYp9iqLg==" | base64 -d > line.txt
-          wc -c line.txt | tee -a timing.txt
+          echo '2KfZhNmAIGJpbmFyeSBzZWFyY2ggdHJlZSDYqNiq2YjYtdmE2YbYpyDZgdmKINi52LTYsSDZhdmC2KfYsdmG2KfYqiDYqNizLg==' | base64 -d > a.txt
+          echo '2KfZhNmAINi02KzYsdipINin2YTYqNit2Ksg2KfZhNir2YbYp9im2YrYqSDYqNiq2YjYtdmE2YbYpyDZgdmKINi52LTYsSDZhdmC2KfYsdmG2KfYqiDYqNizLg==' | base64 -d > b.txt
           t0=$(date +%s)
-          "$BIN" --task tts --family qwen3_tts --model "$PWD/model.gguf" --backend cpu \
-            --text "$(cat line.txt)" --speaker egyptian_speaker --language auto \
-            --out "$PWD/out.wav" 2>&1 | tail -80 | tee -a timing.txt
-          echo "synth_s=$(( $(date +%s) - t0 ))" | tee -a timing.txt
-          ls -l out.wav | tee -a timing.txt
-          python3 -c "import wave;w=wave.open('out.wav');print('wav_sr',w.getframerate(),'ch',w.getnchannels(),'frames',w.getnframes(),'dur_s',round(w.getnframes()/w.getframerate(),2))" | tee -a timing.txt
+          "$BIN" --task tts --family qwen3_tts --model "$PWD/model.gguf" --backend cpu --text "$(cat a.txt)" --speaker egyptian_speaker --language auto --out "$PWD/a.wav" 2>&1 | tail -20 | tee -a timing.txt
+          t1=$(date +%s)
+          "$BIN" --task tts --family qwen3_tts --model "$PWD/model.gguf" --backend cpu --text "$(cat b.txt)" --speaker egyptian_speaker --language auto --out "$PWD/b.wav" 2>&1 | tail -20 | tee -a timing.txt
+          t2=$(date +%s)
+          echo "a_s=$(( t1 - t0 )) b_s=$(( t2 - t1 ))" | tee -a timing.txt
+          for f in a b; do
+            python3 -c "import wave;w=wave.open('$f.wav');print('$f dur_s',round(w.getnframes()/w.getframerate(),2))" | tee -a timing.txt
+          done
       - name: upload artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tts-probe-wav
-          path: out.wav
+          name: tts-probe-terms
+          path: |
+            a.wav
+            b.wav
           if-no-files-found: warn
           retention-days: 1
       - name: publish copy to tts-probe branch
         if: always()
         run: |
           rm -rf /tmp/pub && mkdir -p /tmp/pub && cd /tmp/pub
-          cp "$GITHUB_WORKSPACE/out.wav" . 2>/dev/null || echo "no wav produced" > missing.txt
+          cp "$GITHUB_WORKSPACE"/a.wav "$GITHUB_WORKSPACE"/b.wav . 2>/dev/null || echo "no wav" > missing.txt
           cp "$GITHUB_WORKSPACE/timing.txt" . 2>/dev/null || true
           git init -q
           git config user.name "tts probe"
           git config user.email "actions@users.noreply.github.com"
           git add -A
-          git commit -qm "tts probe output"
+          git commit -qm "tts probe round 2"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/tts-probe
