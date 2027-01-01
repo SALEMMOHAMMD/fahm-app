@@ -1,0 +1,143 @@
+{
+ "title": "OS · CPU Scheduling",
+ "subject": "Operating Systems",
+ "lang": "ar-EG",
+ "chapters": [
+  {"id": "c1", "title": "الفكرة", "summary": "معالج واحد وبرامج كتير"},
+  {"id": "c2", "title": "المقاييس والأرقام", "summary": "waiting و turnaround و Gantt"},
+  {"id": "c3", "title": "الطرق الثلاثة", "summary": "FCFS و SJF و Round Robin"},
+  {"id": "c4", "title": "المقارنة", "summary": "مين أحسن ولا مين"}
+ ],
+ "scenes": [
+  {
+   "id": "s1", "chapter_id": "c1",
+   "narration": "جهازك فيه معالج واحد، وعليه عشرين برنامج شغالين في نفس الوقت. مين فيهم بيشتغل دلوقتي؟ ومين بيستنى؟",
+   "callout": "CPU واحد · عشرين برنامج",
+   "on_screen": ["CPU", "20 process"],
+   "visual": {"kind": "statement"}
+  },
+  {
+   "id": "s2", "chapter_id": "c1",
+   "narration": "الاختيار ده اسمه CPU Scheduling، وهو مش تفصيلة صغيرة في النظام، هو الفرق بين جهاز بيستجيب وجهاز بيعلّق.",
+   "callout": "CPU Scheduling",
+   "on_screen": ["CPU Scheduling"],
+   "visual": {"kind": "statement"}
+  },
+  {
+   "id": "s3", "chapter_id": "c1",
+   "narration": "تعالى نقربها لحاجة انت عارفها: تخيل شباك واحد في البنك، وطابور ناس واقف عليه. الموظف اللي ورا الشباك هو الـ CPU، وبيخدم واحد بس في المرة.",
+   "callout": "شباك واحد وطابور",
+   "on_screen": ["CPU", "queue"],
+   "visual": {"kind": "statement"}
+  },
+  {
+   "id": "s4", "chapter_id": "c1",
+   "narration": "كل واحد في الطابور ده اسمه process، وجاي يخلص مشواره. بس المشاوير مش زي بعض: واحد معاه ورقة صغيرة، والتاني بيفتح حساب. الوقت اللي كل process محتاجاه اسمه burst time.",
+   "callout": "process و burst time",
+   "on_screen": ["process", "burst time"],
+   "visual": {"kind": "statement"}
+  },
+  {
+   "id": "s5", "chapter_id": "c1",
+   "narration": "والطابور نفسه اسمه ready queue، وده اللي بيستنى فيه كل process جاهزة تشتغل، ومستنية دورها في الـ CPU.",
+   "callout": "ready queue",
+   "on_screen": ["ready queue"],
+   "visual": {"kind": "statement"}
+  },
+  {
+   "id": "s6", "chapter_id": "c1",
+   "narration": "وليه ده مهم؟ لو الموظف ساب واحد يقعد ساعة، الطابور كله بيقف. في الجهاز نفس الحكاية: عملية تقيلة واحدة بتخلي كل حاجة تحس إنها بطيئة.",
+   "callout": "الاختيار هو الفرق كله",
+   "on_screen": ["waiting", "CPU"],
+   "visual": {"kind": "statement"}
+  },
+  {
+   "id": "s7", "chapter_id": "c2",
+   "narration": "وعشان نعرف مين أحسن، لازم نقيس. أول مقياس اسمه waiting time: قد إيه الـ process قعدت مستنية قبل ما تبدأ، يعني start time ناقص arrival time.",
+   "callout": "waiting time",
+   "on_screen": ["waiting time", "start - arrival"],
+   "visual": {"kind": "statement"}
+  },
+  {
+   "id": "s8", "chapter_id": "c2",
+   "narration": "تاني مقياس اسمه turnaround time: من أول ما وصلت لحد ما خلّصت، يعني finish time ناقص arrival time. وفيه حاجة بتسهّل عليك: turnaround يساوي burst زائد waiting.",
+   "callout": "turnaround = burst + waiting",
+   "on_screen": ["turnaround time"],
+   "visual": {"kind": "statement"}
+  },
+  {
+   "id": "s9", "chapter_id": "c2",
+   "narration": "تعالى نجرب على أربع processes، والـ burst بتاعهم تمانية، وأربعة، واتنين، وستة، وكلهم وصلوا في نفس الوقت. يعني الـ waiting هو اللي هيفرق.",
+   "callout": "8 · 4 · 2 · 6",
+   "on_screen": ["P1 8", "P2 4", "P3 2", "P4 6"],
+   "visual": {"kind": "table", "table": {"headers": ["process", "burst"], "rows": [["P1", "8"], ["P2", "4"], ["P3", "2"], ["P4", "6"]]}}
+  },
+  {
+   "id": "s10", "chapter_id": "c2",
+   "narration": "هنرسم شريط زمن، واسمه Gantt chart. كل مستطيل فيه process ماسكة الـ CPU لشوية، والشريط كله بيوريك الترتيب اللي حصل فعلا.",
+   "callout": "Gantt chart",
+   "on_screen": ["Gantt chart"],
+   "visual": {"kind": "diagram",
+    "nodes": [{"id": "n1", "value": "P1"}, {"id": "n2", "value": "P2"}, {"id": "n3", "value": "P3"}, {"id": "n4", "value": "P4"}],
+    "edges": [{"from": "n1", "to": "n2"}, {"from": "n2", "to": "n3"}, {"from": "n3", "to": "n4"}]}
+  },
+  {
+   "id": "s11", "chapter_id": "c3",
+   "narration": "أول طريقة سهلة: اللي جه الأول يتخدم الأول، واسمها FCFS. فالـ CPU ماشي بالترتيب: الأول يخلص، بعده التاني، وبعدين التالت والرابع.",
+   "callout": "FCFS",
+   "on_screen": ["FCFS"],
+   "visual": {"kind": "steps", "steps": {"items": ["P1 burst 8", "P2 burst 4", "P3 burst 2", "P4 burst 6"], "current": 0}}
+  },
+  {
+   "id": "s12", "chapter_id": "c3",
+   "narration": "بص على الشريط: كل واحد بدأ بعد ما اللي قبله خلّص. التالت شغله صغير، وقعد مستني أطول من شغله بكتير. ده اسمه convoy effect: وظيفة طويلة بتعمل زحمة وراها. ومتوسط الـ waiting هنا تمانية ونص.",
+   "callout": "convoy effect · waiting 8.5",
+   "on_screen": ["convoy effect"],
+   "visual": {"kind": "statement"}
+  },
+  {
+   "id": "s13", "chapter_id": "c3",
+   "narration": "طيب لو الموظف شاف مين أسرع وبدأ بيه؟ دي SJF، يعني shortest job first. نفس الأربع processes، بس الترتيب مختلف، ومتوسط الـ waiting بقى خمسة.",
+   "callout": "SJF · waiting 5",
+   "on_screen": ["SJF"],
+   "visual": {"kind": "steps", "steps": {"items": ["P3 burst 2", "P2 burst 4", "P4 burst 6", "P1 burst 8"], "current": 0}}
+  },
+  {
+   "id": "s14", "chapter_id": "c3",
+   "narration": "بس عندها مشكلتين: إزاي تعرف الـ burst قبل ما الـ process تشتغل؟ والتانية إن الوظيفة الطويلة ممكن تستنى للأبد، وده اسمه starvation.",
+   "callout": "starvation",
+   "on_screen": ["starvation"],
+   "visual": {"kind": "statement"}
+  },
+  {
+   "id": "s15", "chapter_id": "c3",
+   "narration": "الحل التالت هو اللي الأنظمة بتستخدمه: Round Robin. بدل ما تسيب واحد يخلص، بتدي كل واحد شريحة وقت صغيرة اسمها time quantum، وكل واحد يشتغل شوية ويرجع آخر الطابور.",
+   "callout": "Round Robin",
+   "on_screen": ["Round Robin", "time quantum"],
+   "visual": {"kind": "steps", "steps": {"items": ["time quantum", "يشتغل شوية", "يرجع آخر الطابور"], "current": 0}}
+  },
+  {
+   "id": "s16", "chapter_id": "c3",
+   "narration": "متوسط الـ waiting هنا تسعة، أعلى من تمانية ونص، بس بص على حاجة تانية: كلهم اشتغلوا في أول شوية. الوقت ده اسمه response time، وده اللي بيخلي الجهاز يحس إنه سريع.",
+   "callout": "response time",
+   "on_screen": ["response time"],
+   "visual": {"kind": "statement"}
+  },
+  {
+   "id": "s17", "chapter_id": "c4",
+   "narration": "يبقى الخلاصة: FCFS بسيط، بس ظالم لو حد طويل في الأول. SJF أحسن في المتوسط، بس مش عملي وممكن يجوّع وظيفة. وRound Robin عادل ومستقر، وده اللي الأنظمة بتستخدمه.",
+   "callout": "مفيش واحد صح في كل الحالات",
+   "on_screen": ["FCFS", "SJF", "Round Robin"],
+   "visual": {"kind": "table",
+    "table": {"headers": ["الطريقة", "متوسط waiting", "المشكلة"],
+              "rows": [["FCFS", "8.5", "convoy effect"], ["SJF", "5", "starvation"], ["Round Robin", "9", "أعلى waiting"]]}}
+  },
+  {
+   "id": "s18", "chapter_id": "c4",
+   "narration": "والـ Gantt chart بيوريك القصة كلها في نظرة. والمرة الجاية لما تشوف طابور، مش هتشوف ناس، هتشوف processes مستنية الـ CPU.",
+   "callout": "الخلاصة",
+   "on_screen": ["Gantt chart"],
+   "visual": {"kind": "statement"}
+  }
+ ]
+}
