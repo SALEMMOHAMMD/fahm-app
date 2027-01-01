@@ -6,7 +6,20 @@ name: lecture video
 on:
   schedule:
     - cron: "*/10 * * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: "Voice to build with (empty = use the repository variable)"
+        required: false
+        default: ""
+      only_id:
+        description: "Build only this lecture id (empty = take the next waiting one)"
+        required: false
+        default: ""
+      plan_path:
+        description: "Use this plan JSON from the repo instead of generating one"
+        required: false
+        default: ""
 
 concurrency:
   group: lecture-video
@@ -15,7 +28,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -26,7 +39,7 @@ jobs:
       - name: system deps
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get install -y -qq ffmpeg tesseract-ocr tesseract-ocr-ara
 
       - name: python deps
         run: pip install --quiet pymupdf pillow arabic-reshaper python-bidi
@@ -63,11 +76,12 @@ jobs:
           ls -la .voice
 
       # the keyless voice is Salem's decision, not ours: the workflow does nothing
-      # until the repository variable FAHM_VOICE is set to "qwen" (or another voice).
+      # until the repository variable FAHM_VOICE is set to "qwen" (or another voice),
+      # or a manual run names one.
       - name: voice approved?
         id: armed
         run: |
-          if [ -z "${{ vars.FAHM_VOICE }}" ]; then
+          if [ -z "${{ inputs.voice }}${{ vars.FAHM_VOICE }}" ]; then
             echo "FAHM_VOICE is not set: the queue is left untouched."
             echo "armed=false" >> "$GITHUB_OUTPUT"
           else
@@ -77,7 +91,9 @@ jobs:
       - name: build one lecture
         if: steps.armed.outputs.armed == 'true'
         env:
-          FAHM_VOICE: ${{ vars.FAHM_VOICE }}
+          FAHM_VOICE: ${{ inputs.voice || vars.FAHM_VOICE }}
+          FAHM_ONLY_ID: ${{ inputs.only_id }}
+          FAHM_PLAN_JSON: ${{ inputs.plan_path }}
           FAHM_BATCH: "1"
           QWEN_TTS_CLI: ${{ github.workspace }}/.voice/audiocpp/audiocpp_cli
           QWEN_TTS_MODEL: ${{ github.workspace }}/.voice/model.gguf
