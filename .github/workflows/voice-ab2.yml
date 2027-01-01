@@ -1,0 +1,78 @@
+name: voice ab
+
+# One A/B of two Egyptian voices on one scene, built on the runner: A is the
+# self-hosted Qwen GGUF the pipeline uses today, B is the Higgs-Audio-2 102M
+# Egyptian model. Nothing here holds a secret and nothing here touches a lecture.
+on:
+  workflow_dispatch: {}
+
+concurrency:
+  group: voice-ab
+  cancel-in-progress: false
+
+jobs:
+  ab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: system deps
+        run: |
+          sudo apt-get update -qq -o Acquire::Retries=3 || true
+          sudo apt-get install -y -qq ffmpeg cmake g++ make || echo "apt was slow; continuing with what is there"
+          command -v ffmpeg && ffmpeg -version | head -1
+
+      - name: python deps
+        run: |
+          pip install --quiet numpy soundfile
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: espeak arz build
+        run: |
+          mkdir -p "$HOME/espeak"
+          curl -sSfL -o /tmp/espeak-arz.tar.gz "https://huggingface.co/Mng-dev-ai/Higgs-Audio-2-Egyptian-Emotion-TTS-102M/resolve/main/third_party/espeak-ng-arz.tar.gz"
+          tar xzf /tmp/espeak-arz.tar.gz -C "$HOME/espeak"
+          cd "$HOME/espeak" && cmake -B build -DCMAKE_BUILD_TYPE=Release -DUSE_LIBPCAUDIO=OFF -DUSE_LIBSONIC=OFF -DUSE_MBROLA=OFF >/dev/null && cmake --build build -j4 >/dev/null
+          ls "$HOME/espeak/build" | head
+
+      - name: higgs model
+        run: |
+          pip install --quiet huggingface_hub
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          p = snapshot_download("Mng-dev-ai/Higgs-Audio-2-Egyptian-Emotion-TTS-102M",
+                                local_dir="/tmp/higgs", allow_patterns=["model.pt", "speak.py", "code/**", "phonemizer/**", "cache/**"])
+          print("downloaded", p)
+          PY
+
+      - name: qwen voice
+        id: voicecache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .voice/audiocpp
+            .voice/model.gguf
+          key: qwen-egy-tts-v1
+
+      - name: qwen voice files
+        if: steps.voicecache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .voice
+          curl -sSfL -o /tmp/ac.tar.gz "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.10-preview/audio-v0.9.10-preview-bin-ubuntu-x64-cpu.tar.gz"
+          mkdir -p .voice/audiocpp && tar -xzf /tmp/ac.tar.gz -C .voice/audiocpp
+          curl -sSfL -o .voice/model.gguf "https://huggingface.co/abdelfattah-khaled/Qwen3-TTS-12Hz-1.7B-Base-Egy-Arabic-GGUF/resolve/main/qwen3-tts-12hz-1.7b-egy-arabic-q8_0.gguf"
+
+      - name: build the A/B
+        env:
+          HIGGS_DIR: /tmp/higgs
+          QWEN_TTS_CLI: ${{ github.workspace }}/.voice/audiocpp/audiocpp_cli
+          QWEN_TTS_MODEL: ${{ github.workspace }}/.voice/model.gguf
+        run: |
+          export ARZ_ESPEAK_ROOT="$HOME/espeak/build"
+          export LD_LIBRARY_PATH="$PWD/.voice/audiocpp:$LD_LIBRARY_PATH"
+          python -m pipeline.ab_voice
