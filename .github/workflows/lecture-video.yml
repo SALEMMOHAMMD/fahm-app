@@ -38,8 +38,15 @@ jobs:
 
       - name: system deps
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg tesseract-ocr tesseract-ocr-ara
+          # the runner image already carries ffmpeg; only fetch it if it is missing
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq -o Acquire::Retries=3
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          ffmpeg -version | head -1
+          # arabic OCR is only needed when a PDF's text layer is transposed
+          sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-ara || echo "no tesseract on this runner"
+          tesseract --list-langs 2>/dev/null | head -5 || true
 
       - name: python deps
         run: pip install --quiet pymupdf pillow arabic-reshaper python-bidi
