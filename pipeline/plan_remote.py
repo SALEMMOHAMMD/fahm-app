@@ -35,7 +35,7 @@ Hard rules:
 4. The first scene opens with the question or situation the lecture starts from. The last scene says what the student should be able to do now.
 5. The source text comes out of a PDF, so its Arabic letters are often transposed and its English words are often broken (في prints as يف, FCFS as 5075). Read it for meaning only. Never copy a phrase, a word or a spelling from it: write every sentence yourself, in normal spelling, and write each English term the way a student knows it.
 6. Write numbers the way an Egyptian says them: تمانية, مش 8.
-7. callout is 2 to 5 words, what the frame shows in big type. on_screen is 0 to 5 short labels.
+7. callout is 2 to 5 Arabic words, what the frame shows in big type. on_screen holds 3 to 5 short labels for a steps, table, tree, code or diagram scene and 0 to 2 for a statement scene; a label is Arabic with the technical term in English letters, never an English phrase ("حذف الورقة", not "leaf remove").
 8. visual.kind is one of: statement, steps, table, diagram, tree, code.
 9. narration is in Arabic letters (Egyptian colloquial) even when the source is English. An English lecture is still explained in Egyptian Arabic; only the technical terms stay in English letters, with a space on both sides.
 
