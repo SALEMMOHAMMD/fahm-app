@@ -8,6 +8,14 @@ URL per file, and post the result back. The public anon key is the only key here
   python3 -m pipeline.worker                 # one lecture, then exit
   FAHM_BATCH=3 python3 -m pipeline.worker    # up to three
 
+Text: an Arabic PDF usually comes out of its text layer with the letters
+transposed (في prints as يف), which poisons everything written from it. When that
+is detected the worker renders the pages and reads them with tesseract instead.
+
+Plan: `explain` first (the app's own function, free while its daily allowance
+lasts), then a keyless public text endpoint, so a lecture never sits in the queue
+waiting for a quota to reset.
+
 Voice: FAHM_VOICE=provided|gemini|qwen. `qwen` is the keyless self-hosted voice.
 Without any of them the worker stops on that row and says so; it never silently
 swaps a voice Salem has not heard.
@@ -16,17 +24,22 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 
-from . import assemble, frames, run as runmod, visuals, voice as voicemod
+from . import assemble, frames, plan_remote, run as runmod, visuals, voice as voicemod
 
 URL_ = (os.environ.get("SUPABASE_URL") or "https://yxdigojoyneujiwewsaa.supabase.co").rstrip("/")
 KEY = os.environ.get("SUPABASE_KEY") or "sb_publishable_qkgSaf-53Cm04zm5AnSPZA_UJG2WbFa"
 BATCH = int(os.environ.get("FAHM_BATCH", "1"))
 WORK = os.environ.get("FAHM_WORK", "/tmp/fahm")
+
+# Arabic that came out of a PDF text layer keeps its letters transposed.
+GARBLED = (" يف ", " مني ", " الزم ", " تعاىل ", " التاين ", " صغرية ", " الرتتيب ", "األ", "اإل", "دلوقيت", "بيستىن", "عرشين", "شغالني")
 
 
 class Busy(Exception):
@@ -60,6 +73,43 @@ def upload(url: str, path: str, ctype: str) -> None:
             raise RuntimeError("upload %s -> %s" % (os.path.basename(path), r.status))
 
 
+def looks_garbled(text: str) -> bool:
+    t = " " + re.sub(r"\s+", " ", text) + " "
+    hits = sum(1 for g in GARBLED if g in t)
+    arabic = len(re.findall(r"[\u0600-\u06FF]", text))
+    return arabic > 200 and hits >= 2
+
+
+def ocr_text(pdf: str, work: str) -> str:
+    """Read the pages as pictures when the text layer cannot be trusted."""
+    import pymupdf
+    pages = os.path.join(work, "pages")
+    os.makedirs(pages, exist_ok=True)
+    doc = pymupdf.open(pdf)
+    out = []
+    for i, page in enumerate(doc, 1):
+        png = os.path.join(pages, "p%02d.png" % i)
+        page.get_pixmap(dpi=300).save(png)
+        try:
+            got = subprocess.run(["tesseract", png, "-", "-l", "ara+eng", "--psm", "6"],
+                                 capture_output=True, text=True, timeout=180)
+            out.append(got.stdout)
+        except Exception:
+            return ""
+    return "\n".join(out)
+
+
+def read_lecture(pdf: str, work: str) -> str:
+    import pymupdf
+    text = "\n".join(p.get_text() for p in pymupdf.open(pdf))
+    if looks_garbled(text):
+        fixed = ocr_text(pdf, work)
+        if len(fixed.strip()) > len(text.strip()) * 0.5:
+            print("text layer was transposed; read the pages instead (%d chars)" % len(fixed), flush=True)
+            return fixed
+    return text
+
+
 def explain(text: str, title: str, subject: str) -> dict:
     body = json.dumps({"text": text, "title": title, "subject": subject}).encode()
     req = urllib.request.Request(URL_ + "/functions/v1/explain", data=body, method="POST",
@@ -70,10 +120,19 @@ def explain(text: str, title: str, subject: str) -> dict:
     plan = j.get("lecture") or j
     if not plan.get("scenes"):
         status = str(j.get("status") or j.get("error") or "")
-        if status in ("busy", "waiting", "all_spent"):
+        if status in ("busy", "waiting", "all_spent", "rate_limited"):
             raise Busy("the model is at its free daily limit right now")
         raise RuntimeError("explain returned no plan: %s" % status)
     return plan
+
+
+def plan_for(text: str, title: str, subject: str) -> dict:
+    """The app's own function when it has allowance, a keyless endpoint after that."""
+    try:
+        return explain(text, title, subject)
+    except Busy as e:
+        print("explain is %s; asking the keyless endpoint" % e, flush=True)
+    return plan_remote.generate(text, title, subject)
 
 
 def build(job: dict) -> dict:
@@ -82,8 +141,7 @@ def build(job: dict) -> dict:
     os.makedirs(work, exist_ok=True)
 
     pdf = download(job["source_url"], os.path.join(work, "source.pdf"))
-    import pymupdf
-    text = "\n".join(p.get_text() for p in pymupdf.open(pdf))
+    text = read_lecture(pdf, work)
     if len(text.strip()) < 200:
         raise RuntimeError("the file has no text layer to explain")
 
@@ -92,7 +150,7 @@ def build(job: dict) -> dict:
         with open(cached, encoding="utf-8") as f:
             plan = json.load(f)
     else:
-        plan = explain(text, job.get("title") or "lecture", job.get("subject") or "")
+        plan = plan_for(text, job.get("title") or "lecture", job.get("subject") or "")
     plan_path = os.path.join(work, "plan.json")
     with open(plan_path, "w", encoding="utf-8") as f:
         json.dump(plan, f, ensure_ascii=False)
@@ -132,7 +190,7 @@ def build(job: dict) -> dict:
             "image_path": job["upload"]["frames"] + sid + ".png",
             "audio_path": job["upload"]["audio"] + sid + ".opus",
             "audio_path_opus": job["upload"]["audio"] + sid + ".opus",
-            "visual": {"kind": "statement"},
+            "visual": sc.get("visual") or {"kind": "statement"},
         })
 
     base_video = job["upload"]["video"].split("/object/upload/sign/lectures/")[-1].split("?")[0]
