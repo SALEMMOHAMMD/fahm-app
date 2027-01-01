@@ -209,7 +209,43 @@ def make_voice(kind: str, **kw) -> Voice:
         return GeminiTTS(kw.get("key"), kw.get("voice", ACCEPTED_VOICE), kw.get("model", GEMINI_TTS_MODEL))
     if kind in ("qwen", "qwen-tts"):
         return QwenTTS(kw.get("cli"), kw.get("model"))
+    if kind in ("c3", "voxcpm", "voxcpm2"):
+        return VoxCpmTTS(kw.get("bin"), kw.get("model"))
     raise ValueError("unknown voice backend: %s" % kind)
+
+
+class VoxCpmTTS(Voice):
+    """Candidate three: VoxCPM2 fine-tuned on Cairene Egyptian, run by llama-tts.
+
+    A different family from the two voices Salem rejected: a model trained for
+    Egyptian Arabic rather than a multilingual voice reading it. No key, no GPU,
+    no Python model stack. The weights are cc-by-nc-4.0, so this backend is a
+    candidate under test, never the shipped default.
+    """
+
+    name = "c3"
+
+    def __init__(self, bin_path: str = None, model: str = None, timeout: int = 1800):
+        self.bin = bin_path or os.environ.get("LLAMA_TTS_BIN", "")
+        self.model = model or os.environ.get("VOXCPM_MODEL", "rassmos/egyptian-arabic-tts-GGUF:Q8_0")
+        if not self.bin or not os.path.exists(self.bin):
+            raise RuntimeError("LLAMA_TTS_BIN must point at the llama-tts binary")
+        self.timeout = timeout
+
+    def synth(self, scene_id: str, text: str, out_path: str) -> str:
+        import subprocess
+        os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+        env = dict(os.environ)
+        d = os.path.dirname(os.path.abspath(self.bin))
+        env["LD_LIBRARY_PATH"] = d + ":" + env.get("LD_LIBRARY_PATH", "")
+        cmd = [self.bin, "-hf", self.model, "-p", speakable(text), "--output", out_path]
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout, env=env)
+        size = os.path.getsize(out_path) if os.path.exists(out_path) else -1
+        if p.returncode != 0 or size < 2000:
+            out = ((p.stderr or "") + " | " + (p.stdout or "")).strip()
+            raise RuntimeError("c3 tts failed for %s: rc=%s size=%s out=%s" % (
+                scene_id, p.returncode, size, out[-500:]))
+        return out_path
 
 
 class QwenTTS(Voice):
