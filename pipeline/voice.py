@@ -26,9 +26,67 @@ ACCEPTED_VOICE = "Sadaltager"
 
 # The narration is written for the ear, not for the reader: nothing to strip but
 # stray markdown, and the voice must never read a bullet or a bracket.
+#
+# A small voice reads a numeral inside a sentence as a different word than a
+# person would: "8" comes out as a bare digit or a mangled syllable. Write the
+# number the way an Egyptian says it, before it reaches the voice.
+ONES = {0: "صفر", 1: "واحد", 2: "اتنين", 3: "تلاتة", 4: "أربعة", 5: "خمسة", 6: "ستة",
+        7: "سبعة", 8: "تمانية", 9: "تسعة", 10: "عشرة", 11: "حداشر", 12: "اتناشر",
+        13: "تلاتاشر", 14: "أربعتاشر", 15: "خمستاشر", 16: "ستاشر", 17: "سبعتاشر",
+        18: "تمنتاشر", 19: "تسعتاشر"}
+TENS = {20: "عشرين", 30: "تلاتين", 40: "أربعين", 50: "خمسين", 60: "ستين", 70: "سبعين",
+        80: "تمانين", 90: "تسعين"}
+HUNDREDS = {100: "مية", 200: "ميتين", 300: "تلتمية", 400: "ربعمية", 500: "خمسمية",
+            600: "ستمية", 700: "سبعمية", 800: "تمنمبية", 900: "تسعمية"}
+
+
+def _int_words(n: int) -> str:
+    if n in ONES:
+        return ONES[n]
+    if n in TENS:
+        return TENS[n]
+    if n in HUNDREDS:
+        return HUNDREDS[n]
+    if n < 100:
+        ten, one = (n // 10) * 10, n % 10
+        return ONES[one] + " و" + TENS[ten]
+    if n < 1000:
+        rest = n % 100
+        head = HUNDREDS[(n // 100) * 100]
+        return head + (" و" + _int_words(rest) if rest else "")
+    if n == 1000:
+        return "ألف"
+    if n < 1000000:
+        thousands, rest = n // 1000, n % 1000
+        head = ("ألف" if thousands == 1 else (_int_words(thousands) + " آلاف" if thousands <= 10 else _int_words(thousands) + " ألف"))
+        return head + (" و" + _int_words(rest) if rest else "")
+    return str(n)
+
+
+def speak_numbers(text: str) -> str:
+    """Digits that a reader would say out loud, written the way an Egyptian says them.
+
+    Only what is safe: a whole number up to a million, and a half after it. Times,
+    versions, codes and anything else with a dot or a letter stays as it is, because
+    a wrong reading is worse than a literal one.
+    """
+    t = str(text or "")
+
+    def half(m):
+        return _int_words(int(m.group(1))) + " ونص"
+
+    def whole(m):
+        return _int_words(int(m.group(0)))
+
+    t = re.sub(r"(?<![\w.,:/%])0*(\d{1,6})\.5(?![\w.,:/%])", half, t)
+    t = re.sub(r"(?<![\d.,:/%])\d{1,6}(?![\w.,:/%])", whole, t)
+    return t
+
+
 def speakable(text: str) -> str:
     t = str(text or "")
     t = re.sub(r"[*_#`>]+", " ", t)
+    t = speak_numbers(t)
     t = re.sub(r"\s+", " ", t).strip()
     return t
 
