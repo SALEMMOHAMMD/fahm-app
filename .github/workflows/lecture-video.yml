@@ -109,6 +109,16 @@ jobs:
           echo "smoke exit=$?"
           ls -la /tmp/smoke.wav || echo "no wav written"
 
+      # candidate three: llama.cpp's llama-tts plus the VoxCPM2 Cairene GGUFs.
+      # Only fetched when the run asks for that voice.
+      - name: candidate three voice
+        if: steps.armed.outputs.armed == 'true' && (inputs.voice == 'c3' || vars.FAHM_VOICE == 'c3')
+        run: |
+          mkdir -p "$HOME/llama"
+          curl -sSfL -o /tmp/llama.tar.gz "https://github.com/ggml-org/llama.cpp/releases/download/b13880/llama-b13880-bin-ubuntu-x64.tar.gz"
+          tar xzf /tmp/llama.tar.gz -C "$HOME/llama"
+          find "$HOME/llama" -name llama-tts -type f | head -3
+
       - name: build one lecture
         if: steps.armed.outputs.armed == 'true'
         env:
@@ -121,6 +131,8 @@ jobs:
         run: |
           BIN="$(find .voice/audiocpp -name audiocpp_cli -type f | head -1)"
           export QWEN_TTS_CLI="$PWD/$BIN"
+          C3BIN="$(find "$HOME/llama" -name llama-tts -type f 2>/dev/null | head -1)"
+          if [ -n "$C3BIN" ]; then export LLAMA_TTS_BIN="$C3BIN"; echo "c3 bin=$C3BIN"; fi
           D1="$(dirname "$BIN")"; D2="$(dirname "$D1")"
           export LD_LIBRARY_PATH="$PWD/$D1:$PWD/$D2:$PWD/$D2/lib:$PWD/$D2/lib64:$LD_LIBRARY_PATH"
           python -m pipeline.worker
