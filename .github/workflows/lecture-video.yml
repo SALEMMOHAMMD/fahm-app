@@ -95,6 +95,20 @@ jobs:
             echo "armed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: voice smoke test
+        if: steps.armed.outputs.armed == 'true'
+        run: |
+          BIN="$(find .voice/audiocpp -name audiocpp_cli -type f | head -1)"
+          echo "bin=$BIN"
+          ls -la "$BIN" .voice/model.gguf
+          export LD_LIBRARY_PATH="$PWD/$(dirname "$BIN"):$PWD/.voice/audiocpp:$LD_LIBRARY_PATH"
+          "$PWD/$BIN" --help 2>&1 | head -40 || true
+          "$PWD/$BIN" --task tts --family qwen3_tts --model "$PWD/.voice/model.gguf" \
+            --backend cpu --text "اختبار سريع للصوت" --speaker egyptian_speaker \
+            --language auto --out /tmp/smoke.wav 2>&1 | tail -30 || true
+          echo "smoke exit=$?"
+          ls -la /tmp/smoke.wav || echo "no wav written"
+
       - name: build one lecture
         if: steps.armed.outputs.armed == 'true'
         env:
