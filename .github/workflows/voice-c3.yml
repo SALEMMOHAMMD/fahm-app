@@ -1,0 +1,38 @@
+name: voice c3
+
+# Candidate three: the VoxCPM2 Cairene Egyptian voice, one scene, one file.
+# A different model family from the two Salem rejected, and it runs on llama.cpp's
+# own llama-tts, so no Python model stack and no key.
+on:
+  workflow_dispatch: {}
+
+concurrency:
+  group: voice-c3
+  cancel-in-progress: false
+
+jobs:
+  c3:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: system deps
+        run: |
+          sudo apt-get update -qq -o Acquire::Retries=3 || true
+          sudo apt-get install -y -qq ffmpeg || echo "ffmpeg missing"
+          command -v ffmpeg && ffmpeg -version | head -1
+
+      - name: llama.cpp binaries
+        run: |
+          mkdir -p "$HOME/llama"
+          curl -sSfL -o /tmp/llama.tar.gz "https://github.com/ggml-org/llama.cpp/releases/download/b13880/llama-b13880-bin-ubuntu-x64.tar.gz"
+          tar xzf /tmp/llama.tar.gz -C "$HOME/llama"
+          find "$HOME/llama" -name "llama-tts" -o -name "llama-*" -type f | head -20
+          BIN="$(find "$HOME/llama" -name llama-tts -type f | head -1)"
+          test -n "$BIN" && "$BIN" --help | head -20 || echo "no llama-tts in this build"
+
+      - name: the scene
+        run: |
+          export LLAMA_DIR="$HOME/llama"
+          python3 -m pipeline.voice_c3
