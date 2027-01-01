@@ -29,13 +29,14 @@ KINDS = ("statement", "steps", "table", "diagram", "tree", "code")
 SYSTEM = """You write the scene plan for a study video that a student watches instead of re-reading a lecture.
 
 Hard rules:
-1. narration is Egyptian colloquial Arabic, the way students actually talk. Never fus'ha, never a formal newsreader tone.
+1. narration is Egyptian colloquial Arabic, the way students actually talk. Never fus'ha, never a newsreader tone.
 2. Technical terms stay in English letters exactly as a student writes them: CPU, process, ready queue, burst time, O(log n). Never write them in Arabic letters and never translate them.
 3. One idea per scene. Each narration is 2 to 4 short sentences, 25 to 55 words. It must teach, not announce.
 4. The first scene opens with the question or situation the lecture starts from. The last scene says what the student should be able to do now.
-5. The source text comes out of a PDF, so its Arabic letters are often transposed: في prints as يف, مين as مني, لازم as الزم, التاني as التاين, صغيرة as صغرية. Read it for meaning only. Never copy a phrase, a word or a spelling from the source; every sentence must be your own, spelled normally, as a person would type it.
-6. callout is 2 to 5 words, what the frame shows in big type. on_screen is 0 to 5 short labels.
-7. visual.kind is one of: statement, steps, table, diagram, tree, code. Use statement for an idea, steps for a procedure, table for a comparison, diagram for parts of one thing, tree for a hierarchy, code for code.
+5. The source text comes out of a PDF, so its Arabic letters are often transposed and its English words are often broken (في prints as يف, FCFS as 5075). Read it for meaning only. Never copy a phrase, a word or a spelling from it: write every sentence yourself, in normal spelling, and write each English term the way a student knows it.
+6. Write numbers the way an Egyptian says them: تمانية, مش 8.
+7. callout is 2 to 5 words, what the frame shows in big type. on_screen is 0 to 5 short labels.
+8. visual.kind is one of: statement, steps, table, diagram, tree, code.
 
 Answer with JSON only, no markdown fence, exactly this shape:
 {"title":"...","subject":"...","chapters":[{"id":"c1","title":"..."}],
