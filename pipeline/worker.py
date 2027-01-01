@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import tempfile
@@ -209,11 +210,28 @@ def build(job: dict) -> dict:
 
 def main() -> int:
     done = []
+    held = {"id": None}
+
+    def release_on_term(signum, frame):
+        # a cancelled job must not leave its lecture leased for the next 40 minutes
+        if held["id"]:
+            try:
+                jobs({"op": "release", "id": held["id"]})
+                print("released %s on signal %s" % (held["id"], signum), flush=True)
+            except Exception as e:
+                print("could not release %s: %s" % (held["id"], e), flush=True)
+        raise SystemExit(143)
+
+    signal.signal(signal.SIGTERM, release_on_term)
+    signal.signal(signal.SIGINT, release_on_term)
+
     for _ in range(BATCH):
         only = os.environ.get("FAHM_ONLY_ID", "")
         job = jobs({"op": "claim", **({"id": only} if only else {})})
         if not job.get("id"):
+            print("nothing waiting", flush=True)
             break
+        held["id"] = job["id"]
         try:
             done.append(build(job))
         except Busy as e:
@@ -222,6 +240,7 @@ def main() -> int:
         except Exception as e:
             jobs({"op": "fail", "id": job["id"], "error": str(e)[:400]})
             done.append({"id": job["id"], "error": str(e)[:200]})
+        held["id"] = None
     print(json.dumps({"processed": done}, ensure_ascii=False))
     return 0
 
