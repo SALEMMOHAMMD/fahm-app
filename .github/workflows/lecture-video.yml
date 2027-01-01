@@ -1,0 +1,98 @@
+name: lecture video
+
+# Upload a lecture, get a video. Nothing here holds a secret: the queue, the signed
+# URLs and the row updates all go through the `jobs` function, and the voice runs on
+# the runner itself. Exits in seconds when the queue is empty.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: lecture-video
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: system deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: python deps
+        run: pip install --quiet pymupdf pillow arabic-reshaper python-bidi
+
+      - name: fonts
+        run: |
+          mkdir -p pipeline/fonts
+          base="https://github.com/IBM/plex/raw/master/packages"
+          for w in Regular Medium SemiBold Bold; do
+            curl -sSfL -o "pipeline/fonts/IBMPlexSansArabic-$w.ttf" "$base/plex-sans-arabic/fonts/complete/ttf/IBMPlexSansArabic-$w.ttf"
+          done
+          for w in Regular Medium; do
+            curl -sSfL -o "pipeline/fonts/IBMPlexMono-$w.ttf" "$base/plex-mono/fonts/complete/ttf/IBMPlexMono-$w.ttf"
+          done
+          ls -la pipeline/fonts
+
+      # the keyless Egyptian voice: a GGUF model and a small CPU binary, cached
+      - name: voice model cache
+        id: voicecache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .voice/audiocpp
+            .voice/model.gguf
+          key: qwen-egy-tts-v1
+
+      - name: voice model
+        if: steps.voicecache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .voice
+          curl -sSfL -o /tmp/ac.tar.gz "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.10-preview/audio-v0.9.10-preview-bin-ubuntu-x64-cpu.tar.gz"
+          mkdir -p .voice/audiocpp && tar -xzf /tmp/ac.tar.gz -C .voice/audiocpp
+          curl -sSfL -o .voice/model.gguf "https://huggingface.co/abdelfattah-khaled/Qwen3-TTS-12Hz-1.7B-Base-Egy-Arabic-GGUF/resolve/main/qwen3-tts-12hz-1.7b-egy-arabic-q8_0.gguf"
+          ls -la .voice
+
+      # the keyless voice is Salem's decision, not ours: the workflow does nothing
+      # until the repository variable FAHM_VOICE is set to "qwen" (or another voice).
+      - name: voice approved?
+        id: armed
+        run: |
+          if [ -z "${{ vars.FAHM_VOICE }}" ]; then
+            echo "FAHM_VOICE is not set: the queue is left untouched."
+            echo "armed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "armed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: build one lecture
+        if: steps.armed.outputs.armed == 'true'
+        env:
+          FAHM_VOICE: ${{ vars.FAHM_VOICE }}
+          FAHM_BATCH: "1"
+          QWEN_TTS_CLI: ${{ github.workspace }}/.voice/audiocpp/audiocpp_cli
+          QWEN_TTS_MODEL: ${{ github.workspace }}/.voice/model.gguf
+        run: |
+          BIN="$(find .voice/audiocpp -name audiocpp_cli -type f | head -1)"
+          export QWEN_TTS_CLI="$PWD/$BIN"
+          D1="$(dirname "$BIN")"; D2="$(dirname "$D1")"
+          export LD_LIBRARY_PATH="$PWD/$D1:$PWD/$D2:$PWD/$D2/lib:$PWD/$D2/lib64:$LD_LIBRARY_PATH"
+          python -m pipeline.worker
+
+      - name: keep the last run's log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worker-log
+          path: /tmp/fahm/**/plan.json
+          if-no-files-found: ignore
+          retention-days: 2
