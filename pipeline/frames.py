@@ -19,6 +19,11 @@ import re
 from typing import Any, Dict, List, Tuple
 
 from PIL import Image, ImageDraw, ImageFont
+from PIL import features as _pil_features
+
+# a Pillow built with libraqm (the CI wheel, and this machine) shapes and orders
+# Arabic itself; a Pillow without it needs the manual reshaper + bidi pass.
+_HAS_RAQM = bool(_pil_features.check("raqm"))
 
 try:  # Arabic shaping is optional at import time so the module can be inspected
     import arabic_reshaper
@@ -66,9 +71,13 @@ ARABIC_RE = re.compile(r"[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]"
 
 
 def shape(text: str) -> str:
-    """Arabic shaping + bidi reorder, so PIL draws it the way a reader sees it."""
+    """Arabic that PIL draws the way a reader sees it.
+
+    The two routes must never both run: handing pre-reordered text to a raqm
+    build reverses it, which is exactly how the first CI video came out mirrored.
+    """
     text = str(text or "")
-    if not _HAS_SHAPING or not ARABIC_RE.search(text):
+    if _HAS_RAQM or not _HAS_SHAPING or not ARABIC_RE.search(text):
         return text
     return get_display(arabic_reshaper.reshape(text))
 
