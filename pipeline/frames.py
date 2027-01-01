@@ -371,11 +371,14 @@ def render(scene: Dict[str, Any], out_path: str, chapter_title: str = "", idx: i
     y = top
     if on_screen:
         f_lab = font("semibold", 26)
+        # RTL list: the bullets sit on one right-hand line and the labels run left
+        # from it, whatever their length.
+        bullet_x = W - 64
         for lab in on_screen[:3]:
             s = shape(lab)
             wpx = draw.textlength(s, font=f_lab)
-            draw.ellipse([W - 64 - wpx - 30, y + 12, W - 64 - wpx - 20, y + 22], fill=ACCENT)
-            draw.text((W - 64 - wpx, y), s, font=f_lab, fill=INK)
+            draw.ellipse([bullet_x - 12, y + 13, bullet_x - 2, y + 23], fill=ACCENT)
+            draw.text((bullet_x - 30 - wpx, y), s, font=f_lab, fill=INK)
             y += 44
 
     callout_h = 0
