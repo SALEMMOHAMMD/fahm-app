@@ -179,8 +179,12 @@ class QwenTTS(Voice):
         os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
         cmd = [self.cli, "--task", "tts", "--family", "qwen3_tts", "--model", self.model,
                "--backend", "cpu", "--text", speakable(text), "--speaker", self.speaker,
-               "--language", "auto", "--out", out_path]
+               "--language", "auto", "--log", "--out", out_path]
         p = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout)
-        if p.returncode != 0 or not os.path.exists(out_path) or os.path.getsize(out_path) < 2000:
-            raise RuntimeError("qwen tts failed for %s: %s" % (scene_id, (p.stderr or p.stdout or "")[-300:]))
+        size = os.path.getsize(out_path) if os.path.exists(out_path) else -1
+        if p.returncode != 0 or size < 2000:
+            # say exactly what happened: a silent failure is useless in CI
+            out = ((p.stderr or "") + " | " + (p.stdout or "")).strip()
+            raise RuntimeError("qwen tts failed for %s: rc=%s size=%s model=%s out=%s" % (
+                scene_id, p.returncode, size, os.path.exists(self.model), out[-500:]))
         return out_path
