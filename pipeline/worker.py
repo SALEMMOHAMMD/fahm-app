@@ -128,11 +128,19 @@ def explain(text: str, title: str, subject: str) -> dict:
 
 
 def plan_for(text: str, title: str, subject: str) -> dict:
-    """The app's own function when it has allowance, a keyless endpoint after that."""
+    """The app's own function when it answers, a keyless endpoint after that.
+
+    Any failure falls through, not only a spent allowance: `explain` has answered
+    a bare {"status":"failed"} and hung past its timeout, and a lecture must not
+    die because the first route is down.
+    """
     try:
         return explain(text, title, subject)
     except Busy as e:
         print("explain is %s; asking the keyless endpoint" % e, flush=True)
+    except Exception as e:
+        print("explain did not answer (%s: %s); asking the keyless endpoint"
+              % (type(e).__name__, str(e)[:160]), flush=True)
     return plan_remote.generate(text, title, subject)
 
 
