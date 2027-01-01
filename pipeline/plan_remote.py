@@ -37,6 +37,7 @@ Hard rules:
 6. Write numbers the way an Egyptian says them: تمانية, مش 8.
 7. callout is 2 to 5 words, what the frame shows in big type. on_screen is 0 to 5 short labels.
 8. visual.kind is one of: statement, steps, table, diagram, tree, code.
+9. narration is in Arabic letters (Egyptian colloquial) even when the source is English. An English lecture is still explained in Egyptian Arabic; only the technical terms stay in English letters, with a space on both sides.
 
 Answer with JSON only, no markdown fence, exactly this shape:
 {"title":"...","subject":"...","chapters":[{"id":"c1","title":"..."}],
@@ -80,6 +81,23 @@ def _extract_json(raw: str) -> dict:
     return json.loads(t[i : j + 1])
 
 
+AR = re.compile(r"[\u0600-\u06FF]")
+LAT = re.compile(r"[A-Za-z]")
+
+
+def spaced(text: str) -> str:
+    """Arabic glued to a Latin term (المفتاحEqual) reads as one broken word."""
+    t = re.sub(r"(?<=[\u0600-\u06FF])(?=[A-Za-z])", " ", text)
+    t = re.sub(r"(?<=[A-Za-z])(?=[\u0600-\u06FF])", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def arabic_share(plan: dict) -> float:
+    narr = " ".join(str(s.get("narration") or "") for s in plan.get("scenes") or [])
+    letters = len(AR.findall(narr)) + len(LAT.findall(narr))
+    return (len(AR.findall(narr)) / letters) if letters else 0.0
+
+
 def _clean(plan: dict, title: str, subject: str) -> dict:
     chapters = plan.get("chapters") or [{"id": "c1", "title": title}]
     cid = chapters[0].get("id") or "c1"
@@ -94,8 +112,8 @@ def _clean(plan: dict, title: str, subject: str) -> dict:
         scenes.append({
             "id": "s%d" % n,
             "chapter_id": s.get("chapter_id") or cid,
-            "narration": narr,
-            "callout": re.sub(r"\s+", " ", str(s.get("callout") or "")).strip()[:60],
+            "narration": spaced(narr),
+            "callout": spaced(str(s.get("callout") or ""))[:60],
             "highlight": "",
             "on_screen": [str(x)[:40] for x in (s.get("on_screen") or [])][:5],
             "duration_sec": None,
@@ -123,10 +141,15 @@ def garbled(plan: dict) -> list:
     return bad
 
 
-def via_pollinations(text: str, title: str, subject: str, timeout: int = 240, tries: int = 2) -> dict:
+def via_pollinations(text: str, title: str, subject: str, timeout: int = 240, tries: int = 3) -> dict:
     last = None
     for attempt in range(tries):
-        note = "" if attempt == 0 else "\n\nThe last answer copied the source's broken spelling. Write it again from scratch, in normal Arabic spelling, in your own words."
+        if attempt == 0:
+            note = ""
+        elif attempt == 1:
+            note = "\n\nThe last answer copied the source's broken spelling. Write it again from scratch, in normal Arabic spelling, in your own words."
+        else:
+            note = "\n\nThe last answer was in English. Write every narration sentence in Egyptian Arabic letters. English is allowed only for technical terms such as BST, O(log n), node."
         body = {
             "model": "openai",
             "messages": [
@@ -140,10 +163,16 @@ def via_pollinations(text: str, title: str, subject: str, timeout: int = 240, tr
         raw = ((j.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
         plan = _clean(_extract_json(raw), title, subject)
         bad = garbled(plan)
-        if not bad:
+        share = arabic_share(plan)
+        if not bad and share >= 0.35:
             return plan
         last = plan
-        print("attempt %d still copied the source in %d scenes" % (attempt + 1, len(bad)), file=sys.stderr)
+        if bad:
+            print("attempt %d still copied the source in %d scenes" % (attempt + 1, len(bad)), file=sys.stderr)
+        else:
+            print("attempt %d came back %.0f%% Arabic, not an Egyptian explanation" % (attempt + 1, share * 100), file=sys.stderr)
+    if last is not None and arabic_share(last) < 0.35:
+        raise RuntimeError("the keyless endpoint kept answering in English; no video was made")
     return last
 
 
